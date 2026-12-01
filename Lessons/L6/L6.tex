@@ -26,188 +26,289 @@
 \newtheorem*{invariant}{Invariant}
 \theoremstyle{definition}\newtheorem*{definition}{Definition}
 
-
+\usepackage{soul}
+\definecolor{hlY}{HTML}{FFF3A0}\definecolor{hlG}{HTML}{C8F2C2}\definecolor{hlP}{HTML}{E6D2F7}\definecolor{hlB}{HTML}{CFE3FF}
+\newcommand{\hly}[1]{{\sethlcolor{hlY}\hl{#1}}}
+\newcommand{\hlg}[1]{{\sethlcolor{hlG}\hl{#1}}}
+\newcommand{\hlp}[1]{{\sethlcolor{hlP}\hl{#1}}}
+\newcommand{\hlb}[1]{{\sethlcolor{hlB}\hl{#1}}}
 \newcommand{\img}[3]{\begin{center}\fcolorbox{gray!50}{white}{\includegraphics[width=#1]{board/#2}}\\[-2pt]{\footnotesize\textcolor{gray}{#3}}\end{center}}
-\newcommand{\notinnotes}{\textcolor{warn}{\textbf{[not in your notes]}}}
+\newcommand{\board}[3]{\img{#1}{#2}{Board, #3 (recording \texttt{L\_06.MP4})}}
 \newcommand{\extra}{\textsuperscript{\textcolor{warn}{[extra]}}}
+\newcommand{\lastyear}{\textsuperscript{\textcolor{warn}{[last year's notes]}}}
 
-\title{\textbf{CPC --- Lecture 6 (provisional)}\\[2pt]\large Majority with insertions and deletions, Misra--Gries heavy hitters, puzzles, Binary search}
-\author{Competitive Programming and Contests --- Monday 05/10/2026}
+\title{\textbf{CPC --- Lecture 6}\\[2pt]\large Majority with insertions and deletions $\cdot$ Misra--Gries heavy hitters $\cdot$ a chessboard puzzle $\cdot$ binary search for the answer (start)}
+\author{Competitive Programming and Contests --- Monday 05/10/2026 (recording \texttt{L\_06.MP4}, 100 min)}
 \date{}
 
-\begin{document}
+\begin{document}\sloppy
 \maketitle
 \vspace{-1.5em}
+\noindent\textbf{Sources.} Recording \texttt{L\_06.MP4} (file metadata: recorded \textbf{05/10/2026}; 99:35, complete; downloaded from Teams on 28/11) and its automatic
+transcript \texttt{L6\_transcript.txt} (not revised); the prof's board (frames of the recording, \texttt{board/l6\_*.jpg}); your notes \texttt{notes.md}, taken in class
+(they match the recording). Pictures of last year's notes (\texttt{Lessons/L5/Pearls\_2025.pdf}, \texttt{Binary\_search\_2025.pdf}) are marked \lastyear.
+The prof's 2026 notes on the first half of this lecture: \url{https://pages.di.unipi.it/rossano/blog/2026/pearls/} (sections ``Supporting insertions and deletions'' and ``Misra--Gries'').
+\extra{} marks my additions (not said in the lecture).\\
+Highlights: \hly{general / to remember}, \hlg{good (works, efficient)}, \hlp{bad (pitfalls, costs)}, \hlb{definitions and key results}.
+
 \begin{warnbox}
-\textbf{PROVISIONAL.} The recording of L6 is not available yet. Sources: your \texttt{notes.md} \textbf{taken during the lecture of 05/10}
-(they fix what was covered and in which order), the professor's notes of last year
-(\texttt{Lessons/L5/Pearls\_2025.pdf} p.\,14--17 and \texttt{Binary\_search\_2025.pdf} p.\,1--4, in this folder) and his blog note on binary search.
-It will be redone on the recording.\\
-\textbf{Covered on 05/10 according to your notes}, in this order: majority with deletions (bit counters) $\to$ Misra--Gries $\to$ dominoes on the
-chessboard $\to$ the car and the fuel $\to$ binary search for the answer $\to$ social distancing (where your notes stop).\\
-\textbf{Not in your notes} (kept from last year's notes / the blog, marked \textcolor{warn}{\textbf{[not in your notes]}}): Alice \& Bob, the binary search
-code and integer square root, exponential search. They may have been skipped or postponed.\\
-\textbf{Previous}: L5 ended with Boyer--Moore, which supports insertions; deletions were announced for this lecture (\texttt{Lessons/L5/L5.pdf} \S3.2).\\
-\textbf{Not included}: \texttt{Binary\_search\_2025.pdf} p.\,5--13 (two pointers, sweep line, closest pair of points, frogs and mosquitoes): in 2025 they were the following lectures.
+\textbf{This replaces the provisional version of 05/10}, written from your notes and last year's notes before the recording was available. What changed:
+\begin{itemize}[nosep]
+\item \hlp{The chessboard puzzle was only \emph{stated}}: ``we will discover next lecture''. Its solution (and the follow-up with two squares of different colours) is in \texttt{Lessons/L7/L7.pdf} and \texttt{L8.pdf}.
+\item \hlp{The car and the fuel was only \emph{stated}} (``think about it''), as motivation for the technique: the solution with binary search is in \texttt{L7.pdf}.
+\item Social distancing was stated and solved \emph{in outline} (binary search over $d$ + greedy check); the refinement ``$d^*\le\ell/c$'' is left as a question (answered in L7).
+\item \hlp{Not in this lecture}: Alice \& Bob (L8), the binary search code, integer square root and exponential search (not in L6--L8 nor in any later recording so far; they stay in the appendix, from the blog).
+\end{itemize}
 \end{warnbox}
 
-\noindent Code: \texttt{Lessons/L6/src/lib.rs} (\texttt{cargo test -p l6}).\\ Exercises: \texttt{Lessons/L6/practice}, E22--E27 (\texttt{cargo test -p practice\_l6}).
+\noindent Code: \texttt{Lessons/L6/src/lib.rs} (\texttt{cargo test -p l6}). Exercises: \texttt{Lessons/L6/practice}, E22--E27 and the new E73 (\texttt{cargo test -p practice\_l6}).
 
 \tableofcontents
 
 %======================================================================
-\section{Majority element: supporting insertions and deletions}
-\textbf{Recap from L5.} Boyer--Moore keeps a candidate $c$ and a counter: it finds the majority element (if any) in $\Theta(n)$ time and $O(1)$ space,
-with a second pass to verify it.
+\section{Recap: Boyer--Moore (0:00--7:30)}
+This lecture is still about the series of \hly{algorithms that use (almost) constant extra space} and solve problems that look impossible in that space.
+\begin{definition}
+The \hlb{majority element} of $A[1,n]$ is an element occurring at least $\frac n2+1$ times. Report it if it exists, otherwise any element.
+\end{definition}
 \begin{itemize}[nosep]
-\item \textbf{Insertions}: appending a new element does not break the algorithm: process it as one more step (Boyer--Moore supports dynamic insertions).
-\item \textbf{Deletions}: Boyer--Moore cannot undo. It does not keep any information about the elements different from the candidate, so after a deletion
-      it does not know what the candidate should have been; it would have to be rerun on the whole array.
+\item Trivial: a hash map (dictionary) of the occurrences: linear time, but \hlp{space proportional to the number of distinct elements} (linear in the worst case).
+\item \hlb{Boyer--Moore}: candidate $c$ and counter $z$ (``the votes received by the candidate''). Initially $c=A[0]$, $z=1$. Scan left to right: if $A[i]=c$, $z\mathrel{+}=1$,
+      otherwise $z\mathrel{-}=1$; if $z=0$, $c=A[i]$ and $z=1$. \hlg{Linear time, constant extra space}, three or four lines of Python.
 \end{itemize}
-Problem: support insert$(x)$, delete$(x)$ (only of an element currently present) and ``report a candidate'' (correct if a majority element exists,
-anything otherwise), \emph{without storing the array}.
-
-\subsection{Idea: one pair of counters per bit}
-\img{0.55\linewidth}{pearls2025_p14.png}{Prof.'s notes of last year, \texttt{Pearls\_2025.pdf} p.\,14}
-For each bit position keep how many elements have a $0$ and how many a $1$ in that position. The majority element occurs more than $n/2$ times, so in
-\emph{every} bit position its bit is the majority one: the $i$-th bit of the candidate is the most frequent value in position $i$.
-\begin{itemize}[nosep]
-\item insert$(x)$ / delete$(x)$: for each bit of $x$, increase / decrease the corresponding counter;
-\item report: for each position take the more frequent bit.
-\end{itemize}
-\textbf{Example} $A=[5,3,1,1,2,3,1,1,1]$ (3 bits): the counts give $001=1$. After deleting five $1$'s and inserting a $3$ (the set becomes $\{5,3,2,3,3\}$)
-the counts give $011=3$.
-\begin{keybox}
-$O(\log u)$ time per operation and $O(\log u)$ space, where $u$ is the largest element (number of bits). The array is never stored.
-\end{keybox}
-\noindent\extra{} As for Boyer--Moore, if there is no majority element the candidate can be anything (it may even be a value that is not in the set).
+\board{0.6\linewidth}{l6_boyer_moore.jpg}{7:40: the run on $A=[5,3,1,1,2,3,1,1,1]$; the arcs pair each occurrence of 1 with an element it ``kills''}
+\textbf{Why it works} (the arcs): the majority element has enough occurrences to kill every other element (each occurrence is paired with a different element), so at the end
+\hly{if a majority element exists, $c$ is it}. \hlp{$z$ is not its number of occurrences} (other elements kill some of them). If the majority is not guaranteed,
+\hly{a second pass} counts $c$ and checks.
 
 %======================================================================
-\section{Misra--Gries heavy hitters}
-\img{0.55\linewidth}{pearls2025_p16.png}{Prof.'s notes of last year, \texttt{Pearls\_2025.pdf} p.\,16}
-\textbf{Generalization}: given $A[1,n]$, find the elements that occur at least $\frac nT+1$ times (there are at most $T-1$ of them).
-Application mentioned in the lecture (your notes): \textbf{heavy hitters in a network}, i.e.\ keeping track of the senders that congest it, by source/destination IP,
-with memory much smaller than the stream.
-Keep a set $K$ of at most $T$ candidates with counters:
+\section{Insertions? Deletions? (7:35--11:55)}
+\begin{itemize}[nosep]
+\item \textbf{Insertions: yes.} The answer does not depend on the order of the elements (it is permutation independent): inserting anywhere is like appending at the end,
+      and Boyer--Moore just processes the new element.
+\item \textbf{Deletions} (remove one occurrence of an element currently present): \hlp{no}. Boyer--Moore keeps only one candidate and one counter: if deletions kill
+      the candidate and its counter reaches 0, some other element should become the candidate, but \hlp{we know nothing about the other elements}.
+\end{itemize}
+It seems we must keep the occurrences of all the elements. \hly{Surprisingly, no}: there is an algorithm supporting both insertions and deletions without storing them,
+using logarithmic (instead of constant) space.
+
+%======================================================================
+\section{Majority with bit counters (12:40--27:40)}
+\hlb{Idea: use the binary representation of the numbers.} For every bit position keep two counters: how many elements have a 0 and how many a 1 there.
+If a majority element exists, it has enough occurrences to ``win the election'' in every position: \hlb{its $i$-th bit is the majority bit of position $i$}.
+\board{0.7\linewidth}{l6_bitcounters.jpg}{23:20: $A=[5,3,1,1,2,3,1,1,1]$ in binary (columns), counters per bit and the majority bits $001=1$}
+Example (most significant bit first): 8 zeros and 1 one $\to 0$; 6 zeros and 3 ones $\to 0$; 1 zero and 8 ones $\to 1$: the candidate is $001=1$.
+(The transcript says at 16:55 ``its most significant bit is one'': a slip, the board says 0.)
+
+\paragraph{Is it better than Boyer--Moore? No (asymptotically).} Every element is scanned bit by bit:
+\begin{keybox}
+time $\Theta(n\log u)$, space $\Theta(\log u)$, where \hlb{$u$ is the maximum in $A$} (``if the max is huge you need a lot of bits'').
+\end{keybox}
+\paragraph{Open question from the prof (20:40--22:50).} Which one is faster in practice? This one may be very competitive with \hly{SIMD} instructions (many bits at once,
+one register for the zeros and one for the ones) and it has no \texttt{if}, while Boyer--Moore's \texttt{if} may cause \hlp{branch mispredictions}.
+\hly{``More a project to do in Rust: if you do it, send me an email''} (exercise E73 is a starting point).
+
+\paragraph{Deletions: just decrease the counters.}
+\board{0.6\linewidth}{l6_deletions.jpg}{27:40: delete five 1's ($D$ above the array): the counters become $3|1$, $1|3$, $1|3$, so the candidate is $011=3$}
+After deleting the five 1's the set is $\{5,3,2,3\}$ and the counters give $011=3$. \hly{3 occurs exactly half of the time}: it is not a majority (a tie), but the algorithm
+already reports it, and if we insert another 3 it becomes the majority. Insertions likewise just increase the counters.
+
+\paragraph{Q\&A (26:00--27:40).} There is \hlp{no final check}: we only report the majority element if it exists, an arbitrary value otherwise. To also check, you need the
+real occurrences (an adversary can move the majority at every step by deleting one element and inserting another): \hlp{not possible in logarithmic space}.
+
+%======================================================================
+\section{Misra--Gries heavy hitters (28:00--50:30)}
+\subsection{The problem: what do we have to find?}
+\begin{definition}
+Given an array $A$ of $n$ elements and a number $T$, find \textbf{all} the elements occurring \textbf{more than $n/T$ times}, i.e.\ at least $\lfloor n/T\rfloor+1$ times:
+the \hlb{heavy hitters}.
+\end{definition}
+(The board writes ``at least $\frac nT+1$ times'': with integer division it is the same thing.)
+
+\textbf{Example\extra.} $A=[5,3,1,1,2,3,1,1,1]$, $n=9$, $T=3$: we need at least $\lfloor 9/3\rfloor+1=4$ occurrences. The element 1 occurs 6 times (yes), 3 twice, 5 and 2 once (no).
+\textbf{Answer: $\{1\}$.}
+\begin{itemize}[nosep]
+\item There are \hly{at most $T-1$ heavy hitters}: $T$ elements with more than $n/T$ occurrences each would need more than $n$ positions. There may be fewer, or none.
+\item $T=2$ is the majority problem (more than half of the array).
+\item The constraint: \hly{one left-to-right scan and memory proportional to $T$}, not to the number of distinct elements (otherwise a hash map of all the counts is enough).
+\end{itemize}
+\paragraph{Why it matters: streaming.} E.g.\ inside a \hly{router}, looking at packets: the elements are the IP addresses of the senders (or destinations) and we want
+the ones \hly{congesting the network}, without memory for all of them. At any time we can say ``these are the candidates'': if a heavy hitter exists it is among them.
+\paragraph{History.} The solution was published by Misra and Gries (``maybe in the eighties'', in fact 1982\extra), forgotten, and rediscovered by two papers independently when
+the problem became hot in network and database analysis (the prof says ``around 2005--2006''; \extra{} the papers by Karp--Shenker--Papadimitriou and Demaine--L\'opez-Ortiz--Munro are of 2002--2003).
+Surprisingly, it is an easy generalization of Boyer--Moore.
+
+\subsection{The data structure: what do we use?}
+\hlb{One dictionary $K$: element $\to$ counter} (in Rust, \texttt{HashMap<i64, usize>}). Nothing else.
+\begin{itemize}[nosep]
+\item The keys of $K$ are the \textbf{candidates}; after each element has been processed there are \hly{at most $T$} of them.
+\item The counter of a candidate is a number of ``lives''. \hlp{It is not its number of occurrences.}
+\end{itemize}
+
+\subsection{The algorithm}
+Read the elements one at a time. For each element $e$:
+\begin{enumerate}[nosep]
+\item if $e$ is already in $K$, add 1 to its counter;
+\item otherwise insert $e$ with counter 1;
+\item if now $K$ has \textbf{more than $T$ keys}, subtract 1 from \textbf{every} counter (the new one too) and remove the keys that reach 0.
+\end{enumerate}
+\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[language=Python,keywordstyle=\color{accent}\bfseries,morekeywords={for,in,if,else,del,len}]
+K = {}                      # element -> counter
 for e in A:
     if e in K:
-        K[e] += 1
+        K[e] = K[e] + 1
     else:
         K[e] = 1
         if len(K) > T:
-            for k in K.keys():
-                K[k] -= 1
+            for k in list(K):
+                K[k] = K[k] - 1
                 if K[k] == 0:
                     del K[k]
 \end{lstlisting}
+\end{minipage}
+\noindent(Pseudocode from the board. \extra{} Two changes to make it run in Python: the first line, and \texttt{list(K)} instead of \texttt{K.keys()}, because you cannot delete keys while iterating over them.)
 
-\subsection{Running time}
-\img{0.55\linewidth}{pearls2025_p17.png}{Prof.'s notes of last year, \texttt{Pearls\_2025.pdf} p.\,17}
-The naive analysis gives $O(T\cdot n)$ (the ``decrease all'' loop costs $T$ and may run at every step). Actually it is $\Theta(n)$: the total cost of the
-``decrease all'' loops cannot exceed the number of elements of the array, because each decrement cancels a previous increment and there are only $n$ increments
-(amortized argument, the same kind used for the deque in L3 and for the lazy heap in L2).
-With $T=2$ the threshold is $\frac n2+1$: it is exactly the majority element problem.
+\paragraph{Python digression (35:20).} \hlp{Never write \texttt{for i in range(len(A))}} to scan an array: \texttt{for e in A}. (He sees it a lot in his course for
+data science students.)
+
+\paragraph{Step by step\extra.} $A=[5,3,1,1,2,3,1,1,1]$, $T=3$. In $K$, \texttt{1:2} means ``element 1, counter 2''.
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+step & read $e$ & what happens & $K$ afterwards\\
+\midrule
+1 & 5 & new & \texttt{\{5:1\}}\\
+2 & 3 & new & \texttt{\{5:1, 3:1\}}\\
+3 & 1 & new & \texttt{\{5:1, 3:1, 1:1\}}\\
+4 & 1 & already in $K$: $+1$ & \texttt{\{5:1, 3:1, 1:2\}}\\
+5 & 2 & new, 4 keys $>3$: all $-1$ & \texttt{\{1:1\}} \quad(5, 3, 2 removed)\\
+6 & 3 & new & \texttt{\{1:1, 3:1\}}\\
+7 & 1 & $+1$ & \texttt{\{1:2, 3:1\}}\\
+8 & 1 & $+1$ & \texttt{\{1:3, 3:1\}}\\
+9 & 1 & $+1$ & \texttt{\{1:4, 3:1\}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The candidates at the end are \textbf{1 and 3}. 1 is a heavy hitter; \hlp{3 is not} (it occurs only twice): a false positive.
+
+\subsection{Second pass: from candidates to the answer\extra}
+The guarantee is only one way: \hly{every heavy hitter is in $K$}, but not everything in $K$ is a heavy hitter. So scan $A$ again, count the real occurrences of the
+candidates only, and keep those with at least $\lfloor n/T\rfloor+1$: here 1 occurs 6 times (keep), 3 occurs 2 times (drop). In a real stream you cannot read the data twice,
+and you keep the candidates.
+
+\subsection{Why a heavy hitter cannot disappear}
+In class: as in Boyer--Moore, every occurrence of an element we must report kills some other element, and there are enough of them to survive. \extra{} In numbers:
+\begin{enumerate}[nosep]
+\item A ``subtract 1 from all'' round happens when $K$ has $T+1$ different keys: it throws away \textbf{$T+1$ occurrences}, one for each of those elements.
+\item The array has only $n$ occurrences, so there are \textbf{at most $n/(T+1)$ rounds}.
+\item One round removes at most 1 from the counter of a given element $x$.
+\item A heavy hitter has more than $n/T$ occurrences, which is more than $n/(T+1)$: it gains more than the rounds can take away, so \hlg{its counter is positive at the end}.
+\end{enumerate}
+In the example: at most $9/4$, so at most 2 rounds (there was 1); element 1 has 6 occurrences.
+\paragraph{Size of $K$.} In class: adding a new element decreases the others, so some of them get killed. \extra{} When a $(T+1)$-th key appears, the new key has counter 1, so the round removes at least that one: $K$ goes back to at most $T$ keys.
+
+\subsection{Running time: amortization (41:00--50:30)}
+\board{0.45\linewidth}{l6_misra_gries.jpg}{50:40: the cost of an iteration of the inner loop on $k$ is charged to an earlier occurrence of $k$}
+The naive bound is $O(n\cdot T)$: $n$ elements times the inner loop over $K$ ($|K|\le T$). Students tried to find a bad case; the right point of view is
+\hlb{not to look at the current element $e$, but at the element $k$ whose counter is decreased}: if we decrease $K[k]$, an earlier occurrence of $k$ increased it.
+Charge the cost of the decrement to that occurrence. \hlb{We cannot decrease a counter more often than the element occurred}, so the total cost of all inner loops is
+at most $n$:
 \begin{keybox}
-$\Theta(n)$ time, $O(T)$ space. \extra{} The candidates left in $K$ may include false positives: a second pass counting them gives the exact answer
-(\texttt{l6::misra\_gries}, \texttt{l6::heavy\_hitters}).
+Misra--Gries: \hlg{$\Theta(n)$ time}, $O(T)$ space.
+\end{keybox}
+\hly{General lesson}: when a loop inside another loop looks suspicious, either the algorithm is slow (cost = product of the iterations) or the cost of the inner loop must be
+\hly{amortized over something that happened before}, often the insertion of the element you are now deleting. We will see this argument over and over again.
+\extra{} Code of the whole algorithm, second pass included: \texttt{misra\_gries} and \texttt{heavy\_hitters} in \texttt{Lessons/L6/src/lib.rs}
+(\textbf{spoiler} for exercise E23).
+
+\paragraph{Written notes.} Instead of writing all this again, the prof gave last year's notes on Teams (50:35): pages 14--17 of \texttt{Pearls\_2025.pdf} (in \texttt{Lessons/L5}).
+\img{0.48\linewidth}{pearls2025_p16.png}{\lastyear{} \texttt{Pearls\_2025.pdf} p.\,16: Misra--Gries}
+\img{0.48\linewidth}{pearls2025_p17.png}{\lastyear{} \texttt{Pearls\_2025.pdf} p.\,17: running time}
+
+%======================================================================
+\section{Puzzle: dominoes on a mutilated chessboard (51:30--60:20)}
+\hly{Puzzles are completely optional}: not asked at the exam, solutions discussed in the next lectures. Why puzzles: he loves them, and code interviews used to ask them
+(they stopped because candidates know them by heart). Digression on \hly{Martin Gardner} (mathematical games column in Scientific American, in Italy ``Le Scienze'';
+\emph{The Annotated Alice}).
+\board{0.4\linewidth}{l6_chessboard.jpg}{60:00}
+An $8\times8$ chessboard without the \textbf{top-left and bottom-right} squares: \textbf{can it be covered with dominoes} ($2\times1$, horizontal or vertical, one piece per square)?
+\hlp{Not solved in this lecture} (``we will discover next lecture''): see \texttt{L7.pdf} (parity argument) and \texttt{L8.pdf} (two squares of different colours).
+
+%======================================================================
+\section{Techniques and a checklist (60:30--64:00)}
+In this lecture and the next ones: \hly{three super easy but powerful techniques} (binary search for the answer, then two pointers and sweep line in L7).
+\begin{keybox}
+\hly{Keep a checklist of techniques} (written or mental) and go over it before attacking a problem: pick the most promising ones and try them.
+Interview problems rarely need original ideas; \hlb{a harder problem is one that needs several techniques stacked one after the other}.
+Once you know a technique, a new problem that needs only it looks like ``just another example''. Tip for interviews: pretend you don't know, reason, then
+``discover'' the technique.
 \end{keybox}
 
 %======================================================================
-\section{Puzzles}
-\subsection{Dominoes on a chessboard}
-\img{0.45\linewidth}{bs2025_p1_chessboard.png}{Prof.'s notes of last year, \texttt{Binary\_search\_2025.pdf} p.\,1}
-An $8\times8$ chessboard with two \textbf{opposite corners removed}: can it be covered with dominoes ($2\times1$)?
-\textbf{No}: each domino covers one black and one white square, but the two removed corners have the same colour, so 30 squares of one colour and 32 of the
-other remain.
-\img{0.3\linewidth}{bs2025_p1_chessboard2.png}{Same page: the follow-up}
-\textbf{Follow-up} in the notes: remove two squares of \emph{different} colours. \extra{} Then a covering always exists (Gomory's theorem: the board
-can be traversed by a closed path visiting every square once; removing one black and one white square cuts it into two paths of even length, each covered
-by dominoes along the path).
-
-\subsection{Alice \& Bob \notinnotes}
-\img{0.5\linewidth}{bs2025_p1_alicebob.png}{Prof.'s notes of last year, \texttt{Binary\_search\_2025.pdf} p.\,1}
-$2n$ numbers in a row; Alice and Bob alternately take a number from one of the two ends (Alice first); each wants the largest sum.
-In the notes' example $10,2,100,1,5,6,3,4$ a naive play gives Alice $10+2+3+6=21$ and Bob $4+100+1+5=110$.
-\textbf{Is there a strategy for Alice to get always at least as much as Bob?}
-\img{0.5\linewidth}{bs2025_p14_alicebob.png}{Prof.'s notes of last year, \texttt{Binary\_search\_2025.pdf} p.\,14}
-\textbf{Yes}: sum the numbers in odd positions ($10+100+5+3=118$) and in even positions ($2+1+6+4=13$) and take all those of the larger class.
-Alice can always do it: if she takes position 1 (odd), both ends left are even, so Bob must take an even one, and then Alice can take an odd one again, and so on
-(symmetrically for even). She gets the larger of the two sums, hence at least half of the total.
+\section{The car and the fuel (64:00--72:30): only the statement}
+\board{0.62\linewidth}{l6_car.jpg}{72:00}
+A car starts at the beginning of a straight track with points $p_1,\dots,p_n$; the last one is the \textbf{goal}. Input: the distances $d_1$ (start to $p_1$), $d_2$ ($p_1$ to $p_2$), \dots;
+$F$ = fuel consumed per km; $f_i$ = litres you can refill at $p_i$; \hly{the tank has infinite capacity}.
+Compute \hlb{$G^*$ = the minimum amount of fuel in the tank at the beginning} needed to reach the goal (you can only refill when you reach a point).
+\hlp{The prof stops here on purpose}: ``don't ruin everything by presenting the optimal solution''. With the technique below the problem becomes ``an old problem'':
+the solution is in \texttt{L7.pdf} (and \extra{} \texttt{l6::min\_initial\_fuel}, \texttt{min\_initial\_fuel\_linear}).
 
 %======================================================================
-\section{Binary search for the answer}
-\subsection{The car and the fuel}
-\img{0.5\linewidth}{bs2025_p4.png}{Prof.'s notes of last year, \texttt{Binary\_search\_2025.pdf} p.\,4}
-Statement from your notes. A car starts at the beginning of a road; along the road there are points $p_1,p_2,\dots$, the last one is the goal.
-We know the distances $d_1,d_2,\dots,d_n$ (start to $p_1$, then between consecutive points); the car consumes $F$ litres of fuel per km; at each point $p_i$
-it can refill $f_i$ litres. Compute $G^*$, the \textbf{minimum amount of fuel in the tank at the beginning} that lets the car reach the goal.
-It introduced the technique of the next subsection: ``with $G$ litres at the start I reach the goal'' is false for small $G$ and true from $G^*$ on.
+\section{Binary search for the answer (72:36--77:35)}
+Binary search: compare with the \textbf{middle} element because, whatever the answer, it excludes half of the candidates (the next element would exclude none in the worst case).
+What are we asking? A \hlb{predicate}, e.g.\ ``is the current element less than the key?''. On a sorted array its answers are
+\board{0.5\linewidth}{l6_bs_answer.jpg}{78:00}
+\[ T\,T\,T\,\dots\,T\,F\,F\,\dots\,F \]
+and we look for the \hlb{point where the answer changes} (the last $T$ or the first $F$, depending on the predicate; it may also be $F\dots F\,T\dots T$).
 \begin{keybox}
-\extra{} Solution written by me (how the professor solved it is not in your notes): check a given $G$ with one scan (subtract $F\,d_i$, fail if the tank
-goes negative, add $f_i$), $\Theta(n)$, and binary search $G$ in $[0, F\sum d_i]$: $\Theta(n\log(F\sum d_i))$. Here also a direct $\Theta(n)$ formula exists:
-$G^*=\max_i\big(F(d_1+\dots+d_i)-(f_1+\dots+f_{i-1})\big)$ (clamped at 0). Both in \texttt{l6::min\_initial\_fuel}/\texttt{min\_initial\_fuel\_linear},
-tested against brute force. Assumption: no tank capacity limit. \emph{Unclear without the recording}: if $G$ were instead the \emph{capacity} of the tank
-(refuelling as much as fits), the same binary search on $G$ would apply.
+\hlb{Binary search for the answer}: it applies to any problem, not only searching, where \hly{a predicate is true up to some point and false from there on}: binary search
+finds the changing point with a logarithmic number of evaluations of the predicate.
 \end{keybox}
 
-\subsection{The technique}
-Your notes: at each step of the search look at the candidate answers as an array of booleans
-\[ [\,T,T,T,\dots,T,T,F,F,\dots,F\,] \]
-and look for the position where $T$ turns into $F$.
-\img{0.55\linewidth}{bs2025_p2.png}{Prof.'s notes of last year, \texttt{Binary\_search\_2025.pdf} p.\,2}
-When the candidate answers form a range and there is a \textbf{monotone predicate} (true for all values up to the answer, false after it, or vice versa),
-binary search on the range finds the answer with $\Theta(\log(\text{range}))$ evaluations of the predicate instead of trying all values.
-\begin{lstlisting}
-fn binary_search_range<T, F>(low: T, high: T, pred: F) -> Option<T>
-where
-    T: Num + PartialOrd + FromPrimitive + Copy,
-    F: Fn(T) -> bool,
-{
-    let mut low = low;
-    let mut high = high;
+%======================================================================
+\section{Social distancing (78:00--99:20)}
+\board{0.62\linewidth}{l6_social.jpg}{94:20: $n=5$ intervals on $[0,\ell]$, $c=8$ people; $d^*$ = max min distance}
+\textbf{Problem} (designed during the pandemic): $n$ \hly{non-overlapping intervals} of different lengths on a line, the last one ending at $\ell$; place $c$ people on the intervals
+(anywhere you like) so that \hlb{the minimum distance between two people is maximized}: $d^*$ = max min distance. In the example $c=8$, $n=5$, and the placement on the board is
+not optimal (moving one person to another interval increases the minimum distance).
 
-    let mut ans = None;
+\paragraph{Students' ideas (82:00--89:00).} Put people at the leftmost and rightmost points, then recursively in the middle; divide $[0,\ell]$ into $c$ blocks of size $\ell/c$ and put
+one person at the beginning of each block. Prof: \hlp{the regions may not be equally dense} (all intervals at the two ends, nothing in the middle) and then these are far from the optimum;
+\hlp{these are heuristics}, ``the beginning of a long journey'' with original ideas, not binary search.
 
-    while low < high {
-        let middle = low + (high - low) / FromPrimitive::from_u64(2).unwrap();
+\paragraph{Binary search for the answer (89:00--94:00).} Guess a distance $d$ and ask: \hly{can the people be placed with minimum distance at least $d$?} If $d^*=100$, for $d=10$ yes,
+for $d=1000$ no: \hlb{yes for every $d\le d^*$, no for every $d>d^*$}, and $d^*$ is the last yes. Start with $d=\ell/2$: if no, discard $(\ell/2,\ell]$; if yes, go right.
+\hlb{$\log\ell$ evaluations} of the predicate.
 
-        match pred(middle) {
-            true => {
-                low = middle + T::one();
-                ans = Some(middle)
-            }
-            false => high = middle,
-        }
-    }
-
-    ans
-}
-\end{lstlisting}
-\noindent (Blog code, generic via the \texttt{num} crate; in \texttt{l6::binary\_search\_range} it is specialized to \texttt{u64} to avoid the dependency.)
-
-\subsection{Social distancing}
-$n$ disjoint intervals of integer points on a line $[0,\ell]$ and $c$ people ($c=5$ in the notes): place the $c$ people on
-points of the intervals so that the \textbf{smallest distance between any two of them is maximized}.
-\begin{itemize}[nosep]
-\item For a \textbf{target distance} $d$ ($d=10$ in the notes) we can check greedily whether $c$ people fit at distance $\ge d$: scan the sorted intervals
-      and place each person on the leftmost valid point. $\Theta(n+c)$ time.
-\item The predicate ``$c$ people fit at distance $\ge d$'' is monotone: if $d$ is feasible, every smaller distance is.
-\item Binary search for the answer: $d>d^*$ is infeasible ($F$), $d\le d^*$ feasible ($T$). In the lecture (your notes): start from $\ell/2$, then
-      $\ell/4$, $\ell/8,\dots$: $\log\ell$ iterations, each a linear scan, so $\Theta(n\log\ell)$. Last year's notes use the slightly tighter range $[0,\ell/c]$.
-\end{itemize}
-\img{0.5\linewidth}{bs2025_p3.png}{Prof.'s notes of last year, \texttt{Binary\_search\_2025.pdf} p.\,3}
+\paragraph{Evaluating a target $d$ (94:00--98:00): greedy.}
+\board{0.6\linewidth}{l6_social_check.jpg}{99:20: target $d$; the first person on the leftmost point, the next one at distance $d$ or at the beginning of the next interval}
+Place the first person at the \textbf{leftmost possible point}; place the next one at distance $d$ if that point is inside an interval, otherwise \textbf{at the beginning of the next
+interval}; and so on. If a placement exists, this one is valid (it maximizes the possibilities): if $c$ people fit, $d$ is feasible, otherwise not.
+\hlg{Linear time, $\Theta(n+c)$.}
 \begin{keybox}
-Social distancing: $\Theta\big((n+c)\log\frac{\ell}{c}\big)$ time (plus sorting the intervals).
+Social distancing: $\log\ell$ evaluations, each $\Theta(n+c)$: $\Theta((n+c)\log\ell)$ (``$n\log\ell$''; at 98:43 he says ``$n\log n$'', a slip).
 \end{keybox}
-\noindent\extra{} \textbf{Bug in the blog code} (\texttt{select\_intervals}): it searches $d$ in $[1,l]$ where $l$ is the \emph{number of points} of the
-intervals; with gaps between intervals the answer can be larger. Example: intervals $[1,1],[4,5],[9,12],[14,16]$, $c=2$: $l=10$ but the answer is $15$
-(people at $1$ and $16$). The notes' bound $\ell/c$ uses the length of the line, which is the right one. \texttt{l6::select\_intervals} is the blog code
-with this fix and an early stop when $c$ people are placed (so each check is $\Theta(n+c)$); tested against brute force.
+\paragraph{Left as a question (98:50).} ``\hly{$\log\ell$ can be improved a bit}: there is no need to try $\ell/2$ if $c=8$. Think about it, we will keep discussing next lecture.''
+(On the board: a segment of length $\ell/c$ and ``$\times2$''.) The answer, $d^*\le\ell/c$ hence $\Theta((n+c)\log(\ell/c))$, is in \texttt{L7.pdf}.
+\img{0.45\linewidth}{bs2025_p3.png}{\lastyear{} \texttt{Binary\_search\_2025.pdf} p.\,3: social distancing}
 
-\subsection{Binary search: code, square root, exponential search \notinnotes}
-On a sorted array, compare the key with the middle element and keep only the half that can contain it: $\Theta(\log n)$ (divide and conquer).
-Code from the professor's blog note (\url{https://pages.di.unipi.it/rossano/blog/2023/binarysearch/}):
+\paragraph{End.} ``See you on Wednesday'', in room X2 (a trial: ``we decide if we like it or not'').
+
+%======================================================================
+\section{Exercises}
+\textbf{Course page, row of 05/10/2026} (``Binary search for the answer''; references: Rossano's notes, USACO Guide, two pointers technique):
+\emph{Find First and Last Position of Element in Sorted Array}, \emph{Find the minimum in a rotated sorted array}, \emph{Search for a peak in an (unsorted) array}.
+\hlp{The page row is the prof's plan; in class this year only the technique and social distancing were done} (two pointers came in L7).\\
+\textbf{Said in class}: think about the chessboard and the car (solutions next lecture); improve the $\log\ell$ of social distancing; (optional project) Boyer--Moore vs bit counters with SIMD, in Rust.\\
+\textbf{Practice} (\texttt{Lessons/L6/practice}): E22 bit counters, E23 Misra--Gries, E26 social distancing (done in class); E24, E25, E27 (binary search code, square root,
+exponential search) are \emph{not} from this lecture; \textbf{new E73}: majority with bit counters on a static array vs Boyer--Moore (the prof's question).
+
+%======================================================================
+\appendix
+\section{Not done in class: binary search code, integer square root, exponential search \extra}
+These were in the provisional version (from the prof's blog \url{https://pages.di.unipi.it/rossano/blog/2023/binarysearch/} and \texttt{Binary\_search\_2025.pdf} p.\,2--4);
+\hlp{they were not covered in the lecture of 05/10 nor, so far, in later ones}. Kept here because the course page links the blog for this date.
 \begin{lstlisting}
 fn binary_search<T: Ord>(arr: &[T], key: T) -> Option<usize> {
     let mut low = 0;
@@ -225,20 +326,12 @@ fn binary_search<T: Ord>(arr: &[T], key: T) -> Option<usize> {
     None
 }
 \end{lstlisting}
-\noindent\texttt{low + (high - low)/2} instead of \texttt{(low + high)/2}: the latter can overflow (a famous bug of real implementations).
-Variant: to report the \textbf{first occurrence}, on \texttt{Equal} save \texttt{ans = Some(middle)} and continue on the left with \texttt{high = middle}
-(\texttt{l6::binary\_search\_first}).
-
-\paragraph{Integer square root.} $\lfloor\sqrt v\rfloor$ is the last $x\in[0,v]$ with $x^2\le v$, and $x\mapsto [x^2\le v]$ is monotone:
-\texttt{binary\_search\_range(0, v + 1, |x| x * x <= v).unwrap()}. \extra{} For huge $v$, \texttt{x * x} and \texttt{v + 1} overflow: the version in
-\texttt{l6::sqrt} uses \texttt{checked\_mul}.
-
-\paragraph{Exponential (binary) search.}
-When the answer $t$ has no known upper bound (or the bound is much larger than $t$):
 \begin{itemize}[nosep]
-\item \textbf{Phase 1}: try the powers of 2, $2^0,2^1,2^2,\dots$, until the predicate first becomes true (i.e.\ we passed $t$): $\Theta(\log t)$ steps;
-\item \textbf{Phase 2}: binary search in $[2^i,2^{i+1}]$: $\Theta(\log t)$ steps.
+\item \texttt{low + (high - low)/2} instead of \texttt{(low + high)/2}: the latter can overflow. First occurrence: on \texttt{Equal} save \texttt{middle} and continue left (\texttt{l6::binary\_search\_first}).
+\item Integer square root: the last $x$ with $x^2\le v$ (\texttt{l6::sqrt}, with \texttt{checked\_mul}).
+\item Exponential search: try $2^0,2^1,\dots$ until the predicate changes, then binary search in $[2^i,2^{i+1}]$: $\Theta(\log t)$ (\texttt{l6::exponential\_search}).
+\item \hlp{Bug in the blog's \texttt{select\_intervals}} (social distancing): it searches $d$ in $[1,l]$ with $l$ = \emph{number of points}; with gaps the answer can be larger
+      (intervals $[1,1],[4,5],[9,12],[14,16]$, $c=2$: $l=10$, answer 15). Fixed in \texttt{l6::select\_intervals} (range = length of the line).
 \end{itemize}
-Total $\Theta(\log t)$, independent of how large the universe is. \extra{} \texttt{l6::exponential\_search}.
 
 \end{document}

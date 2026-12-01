@@ -273,3 +273,66 @@ mod tests {
         }
     }
 }
+
+// =====================================================================
+// Aggiunto il 28/11/2026, dopo aver rifatto L6 sulla registrazione.
+
+/// E73 — Maggioranza con i contatori per bit su un array statico (L6, 12:40-22:50).
+/// Il prof: Θ(n log u) contro il Θ(n) di Boyer-Moore, ma senza `if` e adatto a SIMD:
+/// "quale dei due è più veloce in pratica? Se lo fai in Rust mandami una mail".
+/// `majority_bits`: per ogni bit b (0..64) conta gli elementi con il bit a 1 e costruisci il
+/// candidato con i bit di maggioranza. `boyer_moore`: candidato di Boyer-Moore.
+/// Entrambi restituiscono la maggioranza se esiste, altrimenti un valore qualsiasi.
+/// (Facoltativo, fuori dai test: confronta i tempi su n = 10^7 con `std::time::Instant`,
+/// compilando con `--release`.)
+pub fn majority_bits(a: &[u64]) -> u64 {
+    let mut ones = [0usize; 64];
+    for &x in a {
+        for (b, c) in ones.iter_mut().enumerate() {
+            *c += ((x >> b) & 1) as usize; // niente if: incremento di 0 o 1
+        }
+    }
+    let n = a.len();
+    (0..64).filter(|&b| ones[b] > n - ones[b]).map(|b| 1u64 << b).sum()
+}
+
+pub fn boyer_moore(a: &[u64]) -> u64 {
+    let (mut c, mut z) = (a[0], 0usize);
+    for &x in a {
+        if z == 0 {
+            c = x;
+            z = 1;
+        } else if x == c {
+            z += 1;
+        } else {
+            z -= 1;
+        }
+    }
+    c
+}
+
+#[cfg(test)]
+mod tests_e73 {
+    use super::*;
+    use crate::util::Rng;
+
+    #[test]
+    fn e73_majority_bits_vs_boyer_moore() {
+        assert_eq!(majority_bits(&[5, 3, 1, 1, 2, 3, 1, 1, 1]), 1);
+        assert_eq!(boyer_moore(&[5, 3, 1, 1, 2, 3, 1, 1, 1]), 1);
+        let mut rng = Rng(73);
+        for _ in 0..2000 {
+            let n = 1 + rng.below(30);
+            let maj = rng.below(1000) as u64;
+            let mut a: Vec<u64> = (0..n).map(|_| rng.below(1000) as u64).collect();
+            // forza una maggioranza: almeno n/2 + 1 copie di `maj`
+            for i in 0..n / 2 + 1 {
+                a[i] = maj;
+            }
+            let p = rng.permutation(n);
+            let a: Vec<u64> = p.iter().map(|&i| a[i]).collect();
+            assert_eq!(majority_bits(&a), maj, "{a:?}");
+            assert_eq!(boyer_moore(&a), maj, "{a:?}");
+        }
+    }
+}

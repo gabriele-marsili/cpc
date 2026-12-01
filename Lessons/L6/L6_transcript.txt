@@ -1,0 +1,896 @@
+# Trascrizione automatica (sherpa-onnx, parakeet-tdt-0.6b-v2) di L_06.MP4 (lezione del 05/10/2026), generata il 28/11/2026: NON rivista, contiene errori di riconoscimento.
+[000:00] So uh
+[000:04] We
+[000:06] We are still discussing the problem that we introduced in the last lecture.
+[000:13] Uh this belongs to the series of of algorithms about uh constant uh space.
+[000:20] Uh so algorithm takes uh constant space and are able to solve
+[000:26] surprisingly able to solve problems that we believe are impossible in that amount of space.
+[000:33] Uh the algorithm we discussed last lecture.
+[000:35] called the Boyermore.
+[000:37] And uh in solving uh a problem
+[000:40] Which asked our uh
+[000:43] given an array like this one.
+[000:46] Uh find that they
+[000:49] majority element uh in the array, if it exists.
+[000:53] A majority element is an element which occurs uh half of the time plus one.
+[001:01] So in this case one is the majority element.
+[001:05] So the algorithm is required to report the majority element if it exists.
+[001:12] Uh otherwise uh
+[001:15] Any other element?
+[001:16] India right.
+[001:18] Once we have the candidate final candidate element
+[001:22] we can scan the array again to check if it is the majority element
+[001:28] Or no.
+[001:29] If it is not, we just say okay.
+[001:32] doesn't exist, otherwise we have we we have it.
+[001:37] Okay, so the the trigger library to solve this problem uh uses uh hash maps.
+[001:44] Dictionary in path.
+[001:47] Collective currencies are all the elements at the end.
+[001:50] We check all the collected elements and we check if any of them
+[001:57] Uh
+[002:00] So at least half of the time.
+[002:02] Okay?
+[002:04] Unfortunately this algorithm is of course a linear time, but
+[002:09] uh takes a time uh space proportional to the number of distinct elements, which in the worst case may be uh linear.
+[002:19] That's the three bits.
+[002:21] Boyer-Moore algorithm is quite surprising because it is it is able to report the majority element in linear time as the other algorithm but requires
+[002:35] constant additional space. So we have the array plus couple of variables and that's enough.
+[002:42] uh to find the majority element.
+[002:45] Okay?
+[002:47] Posterior well, there he is.
+[002:52] Uh we keep the counter C and the counter Z.
+[002:57] Initially, C is equal to the first element in the array, and zero is equal to one.
+[003:05] 'Kay.
+[003:06] Z is like the vote, number of votes received by the candidate element so far.
+[003:14] Initially we have one ball.
+[003:17] Then we process the head from left to right
+[003:20] Editing we check one element, current element in the array, and we compare it to the county.
+[003:28] If it is equal to candidate, we vote for it, incrementing the counter z by one.
+[003:37] If, like in this case, the c the current element is different than the candidate, we decrement
+[003:44] We won b we vote against it.
+[003:48] Getting it if you can't say.
+[003:52] And if the counter reaches zero,
+[003:56] We change our mind and we change the candidate and we set its counter z.
+[004:03] Okay.
+[004:04] So candidate is fine.
+[004:06] Oh yeah.
+[004:07] Calidan is one.
+[004:09] Process 3.
+[004:12] Definite the counter because three is different than five
+[004:17] Handy.
+[004:19] The counter reaches zero, so we replace uh the uh count with three and z we st and we set it to mark.
+[004:30] Then we we process one, again different different than the candidate, we change uh the candidate and set z to one, now the candidate is one, when we we process the next one, the candidate is equal to the current element, which is one, we increment uh the counter z by one, so candidate is still one, counter z is equal to two.
+[004:56] And we go on like this. Super easy algorithm.
+[005:02] Summarized here, in Python can be implemented with three or four lines of code.
+[005:12] And uh
+[005:18] Here is a the running full running example.
+[005:29] Okay here uh we show the proof, why it is correct.
+[005:34] This correct? Because uh the cat the the majority element, since uh it occurs at least half of the time plus one, half uh plus one times in the array, then uh each occurrence of so we have enough occurrences of the majority element to kill a non-majority element.
+[005:59] So we connect each occurrence of the majority element with another element and the mean is that this occurrence is used to kill the contribution of this one. So if this one is the candidate element, this one is reducing the counter by one.
+[006:20] This one serves to kill this one, and so on. So we have enough currencies of the candidate element to kill all the other known candidate elements. Okay? And that's enough to prove the correctness of the argument. At the end, if there is a majority element, the c the candidate will be equal to the candid to the majority element. Okay? The counter is not the number of currencies of that majority element.
+[006:48] Okay? Because other elements are not different from the majority element and may kill it. Uh but uh one other pass is enough to compare to to to check if the majority element
+[007:02] Indeed, that is the one you had a call.
+[007:05] Okay.
+[007:08] Is this okay to everybody? I I'm seeing if new faces, if it is not okay for you, is because uh you didn't watch the recording we had on. So join the team group to to see what's the uh the previous uh four four four lectures. Okay?
+[007:35] Okay, so we conclude the last lecture by uh trying to to
+[007:44] uh generalize these ideas, okay to other cases.
+[007:49] The first question is, he still designed the month.
+[007:54] Uh
+[007:56] working properly even if we allow to insert a new element in them, right? That was the last uh last uh question.
+[008:08] And uh so you you want to uh to insert the element uh in any position of this array.
+[008:16] Okay?
+[008:19] Is this algorithm?
+[008:21] Working
+[008:24] in this case as well.
+[008:27] Well, by by the property o by what we want to solve, well, doesn't matter actually if we insert an element in the middle of these two or we assume it's appended at the end of the array. Okay? Because the solution is permutation independent. We don't care about the position of the array. The only point is that the number of occurrences of the array.
+[008:52] elements in the array. So inserting an element in this position is equivalent to appending it at the end. So is the algorithm able to work even if we allow to append the element at the end of the array? And the answer is yes, because the algorithm doesn't care about the positions of the element, we just uh feed the new element
+[009:18] and we update the counter and the candidate accordingly to the element we inserted. So uh if we allow an insertion at the end, so a pen a pending element well the algorithm works properly. Okay? What about deletions?
+[009:40] Can we modify the algorithm to allow deletions?
+[009:50] Uh so by the additions I mean I want to remove uh an occurrence of one element uh which exists in the current version of the array. Uh for example I want to remove uh three or I want to remove uh one occurrence of one
+[010:08] Is this possible with the algorithm?
+[010:13] Well, unfortunately, since the algorithm is keeping track of only one counter and one candidate, uh we cannot let it work after deletions. Why? Well, because we are not taking care of uh other elements which are different than the candidate.
+[010:36] Okay.
+[010:39] So for example, if with our deletions we we kill occurrences of the candidate, the cal we we can of course reduce its counter by one every time, but once we reach a counter equal to zero, what we need to do?
+[010:58] Well
+[010:59] Another element must become the new candidate, potentially, uh but we don't know anything about them. So we don't know anything about the other elements.
+[011:12] Which one we do we choose?
+[011:15] Well we don't know.
+[011:17] Okay.
+[011:20] So apparently to solve the problem with deletions, so I want to report the candidate uh majority element, which is the majority element if it exists, otherwise any other element. Apparently, to solve this problem with both insertions and deletions, I need to keep track of all the occurrences of the other elements. Because if after a lot of deletions you kill the current majority,
+[011:49] you want to know what's the new majority element, which may be any other element.
+[011:55] Do you agree?
+[011:57] So that's that's apparently correct.
+[012:02] But actually, surprisingly enough, there exists another algorithm which is able to support both operations.
+[012:12] party voting sessions and deletions.
+[012:17] without the need of storing all the occurrences of the other elements.
+[012:23] Problem is support
+[012:28] The intelligence shot.
+[012:38] Sessions and meditations.
+[012:42] Okay, let's see what the algorithm is doing.
+[012:47] On this uh uh running example.
+[012:57] We are no longer using uh
+[013:01] uh constant extra space
+[013:05] and linear time, but actually the space increases from constant to logarithmic.
+[013:14] Which is reasonably good anyway. Okay? Compare it to what uh actually the trivial solution is doing, storing a counter for each possible element, which may be uh maybe much more.
+[013:29] Okay. And uh
+[013:34] And the idea is using something
+[013:40] We already seen in some of the previous solutions we discussed.
+[013:46] in some other lecture. Okay, we use the binary representation of the numbers.
+[013:55] Uh so this is uh
+[013:58] Five, this is of course not three, this is three.
+[014:03] This is one, this is one, this is two.
+[014:09] Mm-hmm.
+[014:10] One.
+[014:12] One
+[014:19] Okay, we are using the Bayer representation of the numbers.
+[014:24] And we uh we use uh
+[014:31] Log encounters.
+[014:39] My son is
+[014:42] Playing uh with dueling.
+[014:46] You know what Duolingo is? Because that uh advertisement at top.
+[014:51] That's why I'm telling this.
+[014:53] You know what tooling is?
+[014:56] It's a hub to learn uh languages, natural languages.
+[015:02] English.
+[015:04] You will see a lot of these appearing during the lecture because of
+[015:10] Uh him, okay?
+[015:15] Uh okay. Our log encounters one for each bit of the numbers we have in our array.
+[015:28] So for every position in the binary representation, we remember the counters for zeros and ones.
+[015:38] Okay?
+[015:41] So we have uh one for the most significant bit.
+[015:56] Okay.
+[015:59] So we start processing our numbers.
+[016:03] And uh uh from left to right.
+[016:06] and we keep counting uh the number of zeros and ones for each position of bits. Okay? So here we store the number of
+[016:22] Zeros. How many zeros do we have in the first uh position?
+[016:32] 1, 2, 3, 4, 5, 6, 7, 8.
+[016:37] Eight zippers and one.
+[016:41] 'Kay.
+[016:45] Uh
+[016:48] Okay, what's the most significant bit of the majority element?
+[016:55] If there exists a majority element, its most significant bit is one.
+[017:00] Or Jida.
+[017:06] There.
+[017:08] Why?
+[017:11] Well, because it's enough to to to see that the majority element uh has uh n divided by two plus one occurrences, so it means it has enough occurrences to influence the final uh counter.
+[017:29] Which will be majority?
+[017:32] Okay? So its bid i has enough occurrences to influence the election.
+[017:40] Right?
+[017:42] Yeah.
+[017:46] don't see enough happy happy faces.
+[017:49] More fun.
+[017:51] Okay. What about the second bit?
+[017:56] Well, there are one, two, three, four, five
+[018:02] Six
+[018:03] Six zeros and uh only three ones.
+[018:08] What's the second bit of the majority element? Zero.
+[018:14] Okay?
+[018:15] What's there?
+[018:17] What's the the last one? There are one, two, three, four, five, six, seven, eight ones and just one zero.
+[018:28] Yeah.
+[018:30] This is the binary representation of the majority element, which is the number one.
+[018:37] Do you agree?
+[018:39] Okay.
+[018:41] So this is an alternative algorithm to find a majority element in a array.
+[018:49] Uh in a given order.
+[018:51] Is it better than the previous one?
+[018:53] No, it is not. Why? Because we need for every element
+[019:00] To uh
+[019:02] For every element we need to increment the uh
+[019:09] For a reality we need to go over it by our presentation and then remember that what's called.
+[019:21] It's not better than the previous one.
+[019:24] Uh because it takes uh no relative time for each element in our alignment.
+[019:30] And nobody could say this.
+[019:33] over. So it's and logen time and logen space.
+[019:41] Okay? You agree?
+[019:44] Okay, actually the time
+[019:48] is uh
+[019:50] n log u
+[019:54] where u is the number of
+[019:59] Uh distinct elements or maybe it's better to say is equal to the max
+[020:08] in A, okay? If the max is super is huge, then uh you need a lot of bits.
+[020:18] In the bio.
+[020:20] So this is the running time and space.
+[020:25] is equal to
+[020:27] Log
+[020:30] So asymptotically is worse than the previous argument.
+[020:37] You agree?
+[020:39] In practice I don't know how much slower it is.
+[020:44] If somebody has uh some time,
+[020:48] And uh would like to use some prompt on uh clone or
+[020:55] use the old style way to program.
+[020:59] Uh it's uh interesting question if uh this algorithm can be made uh
+[021:07] Super efficient with uh CMD operations.
+[021:11] Why why? Well, because you can uh process many bits at once.
+[021:16] and uh increments the counter.
+[021:21] much more quickly than just just doing one
+[021:27] Because you can usually use a register to store the currencies of one, the currencies of zero, currencies of one, currencies of zero for example. And then given the barometer of the number, you can increment only one of the two.
+[021:44] Okay, maybe.
+[021:47] That's interesting. Uh uh
+[021:51] More project to do in Rust. If you're doing this, send me an email, I will be very interested in the result of this.
+[022:04] Okay.
+[022:09] Uh so the point is
+[022:12] These are not asymptotically better than the previous one.
+[022:17] In practice, may be very competitive. We don't know.
+[022:22] But the question now is, uh it may be very competitive, especially because we are processing uh SIMD.
+[022:29] And the other one as uh if.
+[022:34] which may introduce uh branch misprediction, so it may be uh it may be uh become slower.
+[022:44] Okay, so interesting open question, which one of the two is faster in practice?
+[022:51] Okay, but uh so s from a synthetical point of view, this is uh logarithmic uh factor words than the previous one. But can we support uh insertion and deletions here?
+[023:07] Indeed we can.
+[023:09] Uh how? Well, simply if it is a delection, a deletion just reduce the counter by one.
+[023:22] Okay?
+[023:24] So let's uh
+[023:31] Let's assume uh we uh delete uh so this is the operation uh delete uh
+[023:40] Uh delete one, delete one, delete one, delete one.
+[023:48] And delete one
+[023:54] Yeah, we are killing the majority element, all its occurrences.
+[023:59] Uh this corresponds to uh reduce this by five, so it's uh three now.
+[024:08] This is uh one and this is uh uh no, no, this is uh three. So after these five deletions, the counters become three, one, one, three, one, three. Okay? So the uh
+[024:28] Expected majority element, if any, in the array now, is uh
+[024:34] Zero
+[024:36] one one, which is equal to three.
+[024:42] Okay? So we we change the result.
+[024:48] In their way, inductive ones.
+[024:52] So this and the and three is uh pretty close to be the majority, okay?
+[025:00] Curves half of the time not plus one.
+[025:04] Okay, it's a tie.
+[025:07] It occurs exactly as the other ones.
+[025:10] But the algorithm already understood that uh that's uh that's the result. Indeed, if you insert another current three, uh three will remain the majority element reported by the algorithm and will become the majority element in the
+[025:26] Okay? You see the power off?
+[025:30] It's uh three is the algorithm is the result of the algorithm, which is not the majority element because it's missing one occurrence according into our formula. Okay, but uh yeah.
+[025:43] Questions?
+[025:59] The division uh is constant no directly time each division.
+[026:16] So meaning of
+[026:28] Uh yes, yes, we are we are we are in a scenario in which we want only to report the majority element if it exists or an arbitrary element otherwise.
+[026:42] There is no check at the end. Of course, if you are checking its linear time, there is no other way.
+[026:49] Do this.
+[026:51] Okay? Because uh you need to keep track of the occurrences of the element uh
+[026:58] for sure to check. Okay, because I I can change uh the majority element after every insertion and deletion. So I can play adversarially play to delete one element, insert another element, to move uh the majority element on the other side and so on. And uh so the majority element may be different at every step. And so to check every time in constant time you need the the real occurrences of the
+[027:27] Or the numbers. At that show.
+[027:30] So to have the also the check you need to keep track of the occurrences.
+[027:37] In logarithmic space it's not possible.
+[027:44] Other questions?
+[027:50] Okay, let me conclude this um
+[027:56] This uh a series of lectures.
+[028:03] Uh with uh
+[028:13] uh with uh another variant of the
+[028:22] with another variant of the
+[028:25] of the problem.
+[028:29] in which uh we are uh
+[028:32] Mm. Still given uh
+[028:35] in array A of one uh of one n element.
+[028:41] Find
+[028:44] There.
+[028:48] T minus one at most t minus one element.
+[028:55] of A
+[028:56] That
+[029:00] The cool
+[029:02] At list.
+[029:06] n divided by T plus one times.
+[029:14] Okay, what is this? This is just uh a generalization of the majority element problem.
+[029:22] In the majority element problem, T capital T is equal to two.
+[029:28] And you want to report the only element which may occur in the array half of the time plus one.
+[029:39] You see this?
+[029:41] Here is a generalization in which we want to find the top elements, the ones that occur most of the time, such that uh each of the p minus one element uh occurs n divided by p plus one.
+[030:00] Okay?
+[030:04] Of course there may be fewer than t minus one, no?
+[030:08] So we are guaranteed to find all of them if they occur at least n divided by t plus one of the time.
+[030:17] These are called heavy eater.
+[030:21] These elements are called heavy eaters because they are the ones that occurs most of the time. This problem uh is particularly important in uh a streaming uh in its streaming version in which uh you see a lot of uh elements one after the other. So for example you are looking at packets uh in the network, okay? And uh uh the elements are the
+[030:47] I P addresses of the
+[030:51] Sender, for example.
+[030:53] or the destination.
+[030:55] And you want uh to keep track of what are the senders that are uh congesting uh your routers, for example, the most.
+[031:06] Okay?
+[031:07] So if there are s some anomaly anomaly behaviour, some of the center or some of the destination may be very frequent.
+[031:17] Okay?
+[031:18] So you are inside of a router, you you don't have uh enough memory to keep track of all the all the uh
+[031:27] standards uh you are uh managing. So instead of keeping track of all of them, you want to keep track of just few of them.
+[031:41] And at the end actually not at the end. At every single uh time you can say, Okay, these are the candidates I believe are uh
+[031:55] the heavy eater I've seen so far.
+[032:00] I'm guaranteeing that if an evictor exists, it's in the candidate pool, otherwise it's an arbitrary element. Okay? This is more and more than enough for most of these checking tasks in routers, for example. Okay?
+[032:22] For sure you can do more because you are uh memory constraint. So you can't uh you can't uh keep track of everything. Okay?
+[032:32] Is this convincing?
+[032:34] Okay.
+[032:35] Uh
+[032:38] Yeah, uh solution for this problem has been rediscovered at least uh three times. So there is uh a paper originally written by Mins Ranev in Greece, um I don't remember, maybe in the eighties.
+[032:54] Uh nobody considered this paper anymore, so after this p publication. And then uh the problem of uh this aviator dec detection came uh super hot uh around uh two thousand five, two thousand six, because the problem occurs often in network uh analysis and database analysis and so on.
+[033:20] These statistics uh becomes uh crucial in many scenarios.
+[033:25] So the problem became hot again, and two papers independently in the same period rediscovered this algorithm that I'm going to present you. Okay?
+[033:39] And uh what is the most surprising fact is that this algorithm has been rediscovered twice, but this is uh a easy generalization on the Moore uh Boyer-Moore algorithm about majority elements that we just discussed. Okay? So super easy algorithm which uh is uh a easy
+[034:05] generalization of the uh Boyer Remour algorithm.
+[034:11] Okay, guess what?
+[034:15] Uh we
+[034:18] Keep
+[034:20] So in the Boyermoor algorithm, T is equal to two. So we have just one candidate.
+[034:28] keep track of.
+[034:30] And indeed the algorithm is keeping track of this candidate, together with the counter.
+[034:37] Here we have more items to report.
+[034:40] We report t minus one of them.
+[034:43] What we do? We keep a set of counters and candidates.
+[034:49] Uh we keep a set K of T candidates
+[034:59] with uh counted
+[035:06] Now
+[035:07] Four
+[035:10] E in A, let me use uh pseudocode which is Python like, okay? For every element uh in uh the array A.
+[035:22] By the way, is somebody of you using uh four e
+[035:29] In uh
+[035:31] range leni while is writing a a for loop in Python
+[035:41] Hmm.
+[035:44] Okay. Nobody.
+[035:46] Okay. This is something you don't have to use, okay? It's very terrible practice in Python for E ranges.
+[035:56] Okay.
+[036:04] Um sorry for the regression, but I care about this a lot.
+[036:11] Uh I'm teaching a course uh in uh algorithm and data structure for data science, the other master degree. It's for students that are uh coming from uh other master uh other bachelor degrees which which are not uh computer science related, so like economics and stuff like that. I'm teaching Python, that's why I've seen these kind of loops
+[036:38] A lot actually. Now I
+[036:43] So interested in saying this. Okay, so.
+[036:48] If the element is in our
+[036:53] Current set of candidates.
+[036:56] What do you believe we are doing?
+[036:59] What do you think we are doing?
+[037:01] increments the corresponding counter.
+[037:14] Otherwise
+[037:18] What do we do?
+[037:26] We include uh it uh in uh the set of counters with uh occurrence n uh one
+[037:37] Okay.
+[037:39] And uh if uh
+[037:42] len of k is greater than t
+[037:49] So we have uh more than uh T candidates.
+[037:59] Then if len uh sorry uh for
+[038:07] K in.
+[038:10] K dot keys
+[038:15] Okay, this is just a way to say, okay, it's in the keys of uh the uh dictionary we are uh s using uh to store the candidate set. Then we uh decrement uh
+[038:32] Uh the
+[038:35] occurrence by one
+[038:38] If the
+[038:43] uh occurrence is equal to zero, we just uh delete it.
+[038:56] Wait, wait, wait, wait.
+[039:00] Okay, yes, yes, K. I'm using K. Right.
+[039:06] Okay.
+[039:14] Focus.
+[039:23] Is this okay?
+[039:26] What are they?
+[039:28] That's you at the end.
+[039:33] Is is uh K the size of K growing too much?
+[039:41] No.
+[039:44] No, because uh see you can't uh add the too many elements uh in the set because every time you add a new element you are decreasing the occurrences of the other ones, so for sure some of them will be killed.
+[040:00] So you cannot add too many distinct elements because an element to survive must uh be inserted must be seen k k many times uh to survive the other to enter. Okay?
+[040:17] the the array will be uh will be so the size of the set will be under control.
+[040:27] And uh do you have any doubts about your correctness?
+[040:34] Well the correctness follows the similar uh part of the of the majority element algorithm, so Boyermoorth. Uh because every occurrence of known uh so every occurrence of an element you would like to report uh uh is killing some other element.
+[040:56] You have enough of them to for him to survive.
+[041:01] Yeah.
+[041:03] And uh what about the running time?
+[041:10] Too much or not?
+[041:16] What?
+[041:17] Uh this opening for the model.
+[041:20] There are three occurrence key elements in the sector.
+[041:25] Uh
+[041:26] Paradally
+[041:28] Uh it will be n it could be n times t time.
+[041:36] She's not uh good, yeah, because he's it's not uh
+[041:40] Mm.
+[041:41] linear as we would expect.
+[041:47] Is this uh the case? So it's n times t.
+[041:53] So the the answers here are yes or no because of this argument.
+[042:03] So the point is, is this group expensive?
+[042:08] Or is there any way to let the overall complexity be under control?
+[042:20] So we are iterating over the elements in our current candidate set.
+[042:25] For each of them we are killing uh so we are removing one occurrence, so we are decreasing dec decrementing the counter, corresponding counter.
+[042:34] The set K is guaranteed to have no more than T elements.
+[042:42] Okay? So if you we stop here, it's n because of the element in the array times t because of this for loop.
+[042:51] Okay, we need an extra argument uh to say okay this for loop is not that expensive.
+[043:18] set only the master
+[043:25] So
+[043:27] So
+[043:28] So he
+[043:33] We won't make uh the army.
+[043:41] So why
+[043:43] The o the iterations of these loopholes
+[043:49] are under control and the running time is not more than linear overall.
+[043:56] case where every element is different.
+[044:00] Uh this move.
+[044:03] Are you sure that uh the all the elements are distinct? Is uh the worst case? No, no.
+[044:16] But uh for sure we can need more than
+[044:20] Elements.
+[044:25] Again, we can remove at least uh with this look it is possible we delete more than one element, which means we don't one
+[044:36] Okay, uh let's uh
+[044:41] Let me say something else. Okay.
+[044:45] We are tempted to consider this loop and consider the cost when the element is so with our focus on the current element which does not which does not occur in the set.
+[045:05] Okay? So our point of view is we focus uh on the current area, which is not in the set, and see how many occurrences we need to for it.
+[045:21] Help? You see the point?
+[045:25] So we with these are starting from
+[045:28] Okay, this element must be in set. How many elements uh are in the current set K why this happened?
+[045:38] or how much often it happens and the current element uh is uh not in our channel, that's uh your worst case, where your worst case is coming from. You are trying to maximize the number of times we enter this loop, right? But the correct point of view is to consider the cost here.
+[045:59] What's the cost we have?
+[046:01] V. So the iteration. Okay? And the iteration is done for some element K and we are decreasing it and then removing it from this time.
+[046:12] To care about what the A E is. Let's focus on this.
+[046:19] Yeah.
+[046:20] If this need to be done,
+[046:24] Yeah.
+[046:25] Decrease the number the the the the the occurrence is okay by what? What does it mean?
+[046:33] What?
+[046:36] You have seen K before in their bed.
+[046:40] Okay.
+[046:42] So you can emotise the course of removing it.
+[046:47] on that occurrence.
+[046:50] You see?
+[046:51] So so my idea so let's uh focus on this cost.
+[046:59] Okay. In my array, so I'm here in the array.
+[047:02] For some element E, I don't care.
+[047:06] What I'm sure is that since I'm entering here for K, it is that previously, so I'm here.
+[047:15] Previously in the array, there must be an occurrence of k.
+[047:22] Okay? So I'm saying, okay, I'm not accounting for this constant for this area, but I'm counting for this host for this area.
+[047:34] Okay.
+[047:36] Are you with me? So this is cost and time.
+[047:40] And I'm accounting for the cost and time cost on these opponents, okay? Which is previously in the in the account.
+[047:48] Okay.
+[047:50] I like him.
+[047:52] Okay.
+[047:55] What does it mean? What's the running time?
+[048:01] Lean, wife.
+[048:03] Because I cannot okay. Um
+[048:15] Exactly. We we cannot decrease a counter if the corresponding element does not occur in the alpha form.
+[048:23] How many occurrences of lose element we have? Linear in the element.
+[048:27] Okay? So every time we do something, it's because something has been accepted before.
+[048:37] Okay? So that's the right crucial point of view. Do we do not focus on this, we focus upon this.
+[048:47] And uh actually this is not something new. We already seen something of this, okay? And we are going to see this argument uh over and over again. Because every time, most of the time, in which we have a a for loop
+[049:02] Inside another loop which looks suspicious, there may be two options.
+[049:10] The algorithm sucks, it's too slow, you are using two loops and it's terrible. Or the algorithm is not that bad, but you have to uh amortize the cost of the for loop
+[049:25] to some other event, usually is the insertion of some uh some element while you are deleting it. You are deleting something, you amortize the cost of deleting to the insertion that occurs before. Okay, this is a common argument. So if you have a loop and the loop in another loop inside, the cost is either the number of i iterations of this times the number of iterations of this, and that's the traditional way to
+[049:55] They are great.
+[049:57] Like in this case would be n times t.
+[050:03] If you believe the algorithm is actually faster, you can do this, but you have to amortize the cost of the iterations of the inner loop over something that occurs before. Usually deletion
+[050:18] Not usually, often the issues amortized over the previous insertion of the same. Okay?
+[050:29] Uh so that's linear.
+[050:35] Okay. I'm uh I decide to to do the following. I'm uh providing uh you so I'm giving you the uh notes I've taken last year.
+[050:50] in uh the team scruple.
+[050:53] Uh because I don't want now to start uh writing once again what I just uh told you.
+[051:00] Okay? If you want uh everything written uh is the in the last uh last uh year notes. And you can find them uh on
+[051:12] On the uh
+[051:17] Is this fine?
+[051:20] Okay.
+[051:23] Okay. Questions?
+[051:29] Okay, sometimes uh I love uh to present uh puzzles to you.
+[051:36] And uh there are puzzles around notes uh here and there. Uh puzzles which are sometimes related to the topic we discussed, sometimes completely unrelated. Uh I'm giving the puzzles completely uh optional. So I'm presenting the puzzle, you may want uh to think about uh the puzzles or not, I don't care.
+[052:02] Just believe that sometimes the puzzles are unresistible, you can't think about them, so that's why I'm presenting them. And in the next lectures, we will discuss the solutions together. But I'm not asking the solution during the exam, okay? So completely optional.
+[052:28] So
+[052:29] So let me present uh the puzzle I discussed last year.
+[052:37] Um
+[052:46] This is a puzzle I read in the in one of the books by Martin Gardner. Do you know what who Martin Gardner was?
+[053:00] Uh he was uh a journalist.
+[053:06] uh that uh started presenting uh puzzles and mathematical stuff in uh Scientifico of America, which is a
+[053:17] Magazine.
+[053:19] that in Italian has been printed uh like lescience.
+[053:23] Okay, so Leschence corresponds to Scientific American, so it's the Italian version. They are not translating all the articles, they are translating a few of them.
+[053:36] Okay.
+[053:38] Anyway, Martin Gardner has this part in the Scientific Americas that was discussing about mathematical or computer science in general puzzles and starting from the in the seventies, I guess. He was very very popular among mathematicians in America.
+[054:04] and in the world as well, so influenced many of them. Even if he was just a journalist actually at in the end becomes a nice mathematician.
+[054:19] So all the the articles uh he wrote, one amount for many decades has been uh collected into different many different uh books and many of them has been translated in Italian as well, and many other languages.
+[054:38] So if you want, you can uh
+[054:42] download some of them
+[054:44] Just uh to have a demo on what uh
+[054:47] Musting has uh
+[054:51] uh presented.
+[054:53] And uh he also uh had uh a publication of uh Alicia in the Wonderful Land, I think uh is the correct uh uh title in English, Alicia and Praise del Meravid for for you Italian.
+[055:10] you may be more familiar with. He he he he he present he he published uh an annotated version of uh Alice in the Wonderland.
+[055:22] With the many mathematical aspects that were in the book. Okay?
+[055:32] And there are many there there are actually many of them because uh the author of Alice in the Wonderland was actually uh a very expert mathematician that uh wrote a lot of book on puzzles.
+[055:48] That Martin Garden later on published once again. Okay, so.
+[055:56] Yeah.
+[055:59] Why I'm saying this, I don't know.
+[056:01] Maybe some of you get interested and take a look to the books.
+[056:06] Ah trees
+[056:10] Eight, okay, and my
+[056:13] I am drawing uh a chessboard.
+[056:20] So there are
+[056:22] Blacker
+[056:32] Oh no.
+[056:34] Very boring.
+[056:41] Maybe I could cut and paste.
+[056:45] Can I do?
+[056:53] Oh.
+[056:54] No image, no image.
+[056:58] Yes.
+[057:01] saving a lot of time.
+[057:12] Okay. Is this okay? No. One is missing.
+[057:17] Okay, we have our chessboard.
+[057:22] And d do you know the dominoes? Dominos are uh
+[057:33] two sides rectangles with
+[057:36] with numbers on them, like five and three, you know?
+[057:43] domino. Okay. And you can place of cords uh vertically or horizontally.
+[057:51] For example, this is another one. Okay? So each domino is covering two cells, either horizontally or vertically.
+[058:03] Question.
+[058:05] If we exclude the the top and the bottom, top right, top left and bottom right.
+[058:12] Is it possible?
+[058:17] To call them
+[058:21] The board
+[058:27] With uh
+[058:30] Uh dominoes?
+[058:37] Yeah?
+[058:38] Here is the question. Okay, why I'm giving you puzzles? Because I love them, first. Second, because uh in code interviews originally they were giving uh puzzles.
+[058:53] They stop doing puzzles because they're most of the time already known by the candidate.
+[058:59] Not because they are not good. Okay? There are few puzzles out there and it's easy to
+[059:08] Um
+[059:10] Be I mean
+[059:11] To know all of them, okay to memorize all of them.
+[059:16] Okay? Uh but still uh they are very very nice and very satisfactory way.
+[059:24] So the question here is quite easy.
+[059:27] remove the left top, top left and right bottom uh cell. Is still possible to cover the whole board with dominoes? Yes or no? Of course each cell contains
+[059:45] uh exactly one domino, okay? One piece of the domino. Okay, you cannot uh uh ma mm move uh many of them on top.
+[059:56] Is it possible or not? We will discover next lecture.
+[060:00] Uh so in the meanwhile uh you can think about it.
+[060:06] Um
+[060:10] during the lunch.
+[060:18] Questions?
+[060:24] Okay.
+[060:26] We can move on to the
+[060:30] Uh real topic of uh
+[060:33] Today's lecture.
+[060:37] We will sell l see later on.
+[060:43] Okay, in uh today's lecture
+[060:48] I would like to uh present three
+[060:54] I'm not sure if I'm going to do everything today, but uh from today in this lecture and to tomorrow and Wednesday lecture we will do this. So I'm going to present three different super easy techniques
+[061:09] But uh those techniques are easy and super powerful.
+[061:13] It's worth to to know them.
+[061:15] Especially if you want to apply for interviews, one nice things you should do is to have a checklist
+[061:26] with all the techniques you know.
+[061:29] And you must have a big checklist with a lot of techniques. And uh when once you are faced with a problem, you go over your checklist and check whether the
+[061:42] current technique can be applied ma makes any sense to be applied in that particular product.
+[061:49] This is something you should
+[061:53] Okay? A checklist, go over the checklist. Could be real checklist or a mental checklist, I don't care. But uh it's super important to go over the list.
+[062:06] uh before starting thinking about the problem. You select the most promising uh techniques and once you uh
+[062:19] Yo
+[062:21] Select the most promising one, you start attacking the problem with those techniques.
+[062:27] They may work and usually if the checklist is is good uh enough it it is the case because uh especially the problem given a code interview are not uh are not uh
+[062:42] Regional
+[062:44] So problem that needs original contributions. The difficulty usually is that you need many techniques one after the other.
+[062:55] So a harder problem is not a j a problem that needs new techniques to be applied, but actually a problem that needs a technique first, then another one, then another one.
+[063:07] If you know many of them
+[063:10] The easiest problem that are given
+[063:13] Not the problem. The the problems given at at the interviews, which are usually easiest problem,
+[063:19] The easier problem, not easiest. Uh uh
+[063:24] can be attacked with this those technique. So the difficulty in the interviews is to master many techniques. Okay? But the approach works once you know many of them.
+[063:35] Okay? So in this lecture we are going to introduce three different techniques which are very easy to master and uh uh s may save your life.
+[063:50] Many thanks.
+[063:52] Okay.
+[063:53] To show you how powerful is the first technique, let me briefly introduce a problem.
+[064:02] Then we stop with this problem.
+[064:06] So you may think about the you can think about the problem a couple of minutes.
+[064:11] Just to uh to understand uh where your m your mind is moving, and we can discuss together where your mind is.
+[064:20] moving, so what it is trying to do.
+[064:24] We stop with that problem, I will uh introduce another problem, show the technique, then we come back to the problem and see that actually the problem is trivial once you know the technique.
+[064:35] Okay?
+[064:38] So don't ruin everything by presenting the optimal solution immediately, okay?
+[064:45] Um
+[064:47] Okay, so we have a cargo
+[064:54] Now I must
+[064:56] Drawing
+[064:58] Just to let you appreciate I'm uh
+[065:02] I how I'm good at drawing stuff. Here's the car.
+[065:10] Uh car uh from the eighties probably.
+[065:14] No longer have I am putting these to let you understand that the car is moving in that way. Okay?
+[065:22] Okay, now the car starts from the
+[065:26] Beginning of a track.
+[065:30] in which uh we have uh
+[065:33] Several points.
+[065:42] during our straight track.
+[065:48] The last point uh is the goal.
+[065:53] Fall into here.
+[065:55] And what we know is the distance between those uh
+[066:02] point points in that
+[066:05] So this is this is distance this is the distance D one from the beginning.
+[066:13] Distance two
+[066:16] V two D3
+[066:19] Default
+[066:21] And uh
+[066:23] The
+[066:24] Five.
+[066:29] Okay.
+[066:33] Okay. Then we know that the car is spending uh a certain ratio of uh fuel for every kil kilometers. So this is uh the amount of uh gasoline we are uh wasting per kilometer. Okay?
+[066:55] Yeah?
+[066:57] Okay.
+[067:00] Then
+[067:02] Uh at each of these points you can refill your tank by certain amount of gasoline.
+[067:13] Okay? So let me call this uh capital F just to distinguish it between uh F one. Capital F is the o how much uh gasoline the car is consuming per kilometre. F one is the number of liters you can
+[067:33] Uh refill uh by how much you can refill the tank.
+[067:39] The tank has an infinite capacity. So you are not limited in the amount of gasoline you can put in. Okay? These are the amount of liter at the first point, F two, F three, F four and so on.
+[067:54] Okay.
+[067:57] So the inputs for your program are the number of points, the distance between the first the beginning and the first point, beg the the first point and the second one and so on. F1, f2, f3 and so on for each point.
+[068:16] how much the car is consuming.
+[068:20] These are the inputs, and you must compute uh G
+[068:28] which is the mean
+[068:31] A mount
+[068:34] Of fuel
+[068:38] In uh
+[068:40] Our tank
+[068:43] At the
+[068:46] Big deep.
+[068:48] Let me better explain what the problem with us.
+[068:53] Okay? You start uh with a certain amount of gasoline inside. You ne you need it, okay? Because you you can refill only when you reach this point.
+[069:07] Okay. You start and you you reach this point.
+[069:12] Okay? And then you refill your car with F1.
+[069:18] You move on, some of the gasoline goes on because after consuming it, you refill by F two and so on.
+[069:28] Okay.
+[069:29] G star is the minimum amount you need in order to reach the goal.
+[069:36] Is this
+[069:39] Yeah.
+[069:41] Okay.
+[069:49] If you ruin uh the effect uh I'm going to
+[069:53] No, no, no, I'm joking, I'm joking.
+[069:57] Yeah.
+[070:00] Well not because
+[070:19] Satisfy all of the lectures.
+[070:24] Okay, because you n you already know the the technique and that's why. Okay, this is easy if you know the technique. If you don't know the tech the technique, this is uh a like a new problem that you have to solve. The point is that knowing the technique makes the problem old problems, even if you never seen the problems
+[070:49] Before.
+[070:51] Okay?
+[070:52] Especially if the problem needs just one technique.
+[071:00] It becomes, in your expert eyes, like just an example, a new example you never seen before, for that technique. So you immediately understand the technique you need to use. That's the point.
+[071:17] So it's crucial to know many techniques. So many problems look like s like examples of the technique you already know.
+[071:27] The hardest problem are the ones that need main techniques to be uh stacked one after the other. Okay? And the size of the stack uh u is usually related to the hardness of the problem.
+[071:44] Okay?
+[071:45] But uh problems that need just one technique are like oh, that's another example of that technique I already know. Okay? So you need especially if you want to apply to for interviews, you need to master many techniques. So every problem would be a easy one. And the great approach for the interviews once you know that well.
+[072:10] This is just an example of my search. Is to pretend you don't know the solution and start thinking about the problem. And at the end, you surprise the interviewer by saying, Oh, I can apply this. I can do something like this. Okay?
+[072:30] Did I convince you?
+[072:34] Okay.
+[072:36] Let's uh present the technique which is uh called
+[072:41] Uh binary.
+[072:44] Search.
+[072:46] For the
+[072:50] For the answer.
+[072:54] Okay.
+[072:59] Um okay. What is binary search? Well, bioresearch is the technique you use to search an element in a in the array. You have an array of elements and you check the middle element and uh you compare the element with the element you are searching for and depending on the result of the comparison you move uh either left or right. Every step you are excluding half of the remaining candidates.
+[073:25] Okay? You check the element in the middle exactly because of this. You are checking the element in the middle because there is the element that, no matter what the answer will be,
+[073:40] It allows you to exclude the half of the element.
+[073:44] Right?
+[073:46] That's why you're not uh asking for the next element. The next element uh is in the worst case excluding no element at all.
+[073:58] Okay, that's why we are using the element in the middle, because no matter what the answer is, you screwed alpha decambin. Right? Okay, you check the element uh in the middle.
+[074:10] And depending on the result, you go either left or right. But what what's the question you are you're asking?
+[074:19] Well, you ask, you have a predicate.
+[074:22] you have the element uh you would like to find and you ask you are asking uh the predicate is the current element
+[074:32] greater than or equal to my element.
+[074:38] If the answer is yes, I need to move on the left.
+[074:42] If the answer is no, I need to move it on the other side. Okay? The predicate could be is the ele current element less than? Okay, it's more or less the same. Okay?
+[074:56] But given my array
+[075:04] Here is my array.
+[075:07] Okay.
+[075:08] You have this predicate, okay?
+[075:11] I have an element to search for and I'm asking is the current element let's say less than?
+[075:20] The one I'm searching for?
+[075:22] Okay? And their ray is uh increasing, of course.
+[075:27] started in increasing way.
+[075:30] Okay, so uh with my predicate and uh assuming I can uh check every single element, the answer to my predicate uh will be uh will be let's say true, true, true, true, true, true, true, true, true, true.
+[075:49] Then false, false, false, false, false. And so on. Okay? So, since the array is sorted,
+[075:59] The the answer of the predicate will be like this.
+[076:02] For alpha so for for a prefix of the array, the answer will be true.
+[076:10] For the remaining part of the array, the answer is false.
+[076:14] And we buy and search what I'm looking for.
+[076:22] The point at which the answer changes.
+[076:26] Okay? Sometimes I'm interested in this element, sometimes I'm interested in that element, depends on the predicate and what I'm looking for. The there could be the opposite, so false up to this position and true up to this position, depends on the predicate we are using, but all the times I work. A
+[076:48] uh predicate which is uh true and then false and I'm looking for the changing point.
+[076:58] Okay?
+[077:00] Okay. This approach is used uh for searching an element in the array, but it can be applied to many other problems which are not related to search at all.
+[077:13] The only thing that we need to be satisfied is this behavior. So we have a predicate which is true up to a certain point, false from that point on, and I'm looking for the point at which the predicate changes its value. Okay?
+[077:35] Okay.
+[077:37] So
+[077:42] Let me okay, there are uh tools of problems that can be used uh with uh to with uh with with with can be uh solved uh using this uh this approach.
+[077:55] I'm presenting one of them.
+[078:02] Uh but of course there are many others.
+[078:06] Okay, this problem uh is uh as follows.
+[078:14] Okay, we have uh
+[078:18] Um
+[078:24] We have uh intervals.
+[078:29] non-overlapping intervals
+[078:34] with different lengths starting at different positions.
+[078:39] Okay.
+[078:40] The the intervals do not overlap.
+[078:44] And they are up to a certain position L. L is the point of the last the last point of the last interval.
+[078:54] Okay.
+[078:55] We have uh C
+[078:57] P person
+[079:03] Uh two place.
+[079:09] In this
+[079:13] Interrupt what.
+[079:20] Uh let's say n intervals, okay? Just to give a number of uh intervals.
+[079:29] Okay, so I can place a person here, a person here, here, here. So I'm free to place people as I wish.
+[079:39] I have C of them.
+[079:42] The problem was has been designed uh during the pandemic uh stuff a few years ago. And the problem was uh to place the t
+[079:58] uh persons in the intervals
+[080:04] So that their the minimum distance is maximized.
+[080:12] Okay? I want I'm free to place the people as I wish. I want to place them as
+[080:19] in a way that maximizes the minimum distance. What's the minimum distance? The minimum distance is the distance between the most closest pair of
+[080:32] Person like this. Okay? This is the minimal distance in my
+[080:39] In my okay, let me
+[080:44] Yeah I I place it the
+[080:47] people before. C in this case is equal to
+[080:52] Eight?
+[080:54] n is equal to one, two, three, five. So I have five intervals. C are the number of persons I have to place in the intervals. In this particular uh
+[081:08] Setting
+[081:11] I place the people like this and the minimum distance is this one.
+[081:17] Okay.
+[081:19] So this particular placement has as a result of this distance.
+[081:26] Which is not the best one, of course. But for example, instead of placing this here, I could place the same action here and I would have increased the minimum distance.
+[081:42] Is this clear?
+[081:44] Yes or no?
+[081:46] No?
+[081:48] Yes? Huh?
+[081:51] So this is the problem.
+[081:54] Any idea for the approach?
+[081:59] Bioresearch, that's uh the key word. How can we use bioresearch to solve this problem?
+[082:08] What we are are we buying researching for?
+[082:16] Okay.
+[082:21] So you want to okay.
+[082:24] Sure.
+[082:25] Uh you want to apply binary search idea of placing a person in the middle, that's uh what you are suggesting.
+[082:44] Okay, leftmost and rightmost.
+[082:49] Okay, this is because uh uh
+[082:53] You for sure uh yeah, you want to maximize the space uh for the other C minus two. Okay, and then what?
+[083:08] Mm.
+[083:18] I for example.
+[083:21] And then um
+[083:25] Midpoint of what? Midpoint in the line, so L divided by two.
+[083:33] or midpoint which is not the pot pot potentially not in an interval. So you have to select uh an interval.
+[083:42] But we are not using uh binary search at all.
+[083:50] No.
+[084:09] Who says
+[084:12] Yeah.
+[084:19] Say again.
+[084:24] 0 to L, which we divide into 8 parts.
+[084:28] Okay. Div divide uh into uh blocks of sides
+[084:37] L divided by eight. Yes. Uh so L divided by C in general? Yes.
+[084:45] And uh
+[084:46] Miss William.
+[084:52] We don't know if uh
+[085:00] The closest segment to the start of the work.
+[085:06] Uh okay, but um
+[085:09] So you see if I understand correctly, you are uh suggesting to divide the plane no, not the plane, the line into blocks of uh size L divided by eight, right? So you have these
+[085:28] Okay. What if uh the the regions are not equally dense?
+[085:43] Maybe that this is com this one is empty.
+[085:48] why you are dividing into regions of the same size if
+[085:53] The segments so the intervals are not equally distributed in those regions.
+[086:00] in those regions.
+[086:10] Okay, the e okay, the the best you can do is uh placing each uh person uh exactly at the beginning of the region.
+[086:24] Okay, I agree with this. But what if uh it's not possible?
+[086:37] Yeah, but uh so
+[086:40] If this is not dense enough. So if the so let's say all the intervals are here and here.
+[086:49] And these in the middle are completely empty.
+[086:55] You are quite far from the optimal.
+[087:00] Because this point is not an not in this case, okay? I'm assuming this is completely empty regions. This point is quite far from the final placement. And it must be very far because here is completely empty.
+[087:23] Well I understand your point but it seems to be uh that uh
+[087:29] It's uh a heuristic more than uh
+[087:34] So
+[087:35] What uh so if you don't know the technique I'm going to introduce now.
+[087:40] You are attempted to uh solve this problem as an optimization problem.
+[087:47] In which you are placing elements, exploiting some property.
+[087:55] of the optimal placing that we will have at the end.
+[087:59] Some I'm not saying you are in the right way, okay, I don't know. There may be a a solution which uh uses some of your approaches. Okay? Divide into regions, place the points depending on the density of the region, or start placing uh the first two points
+[088:20] person at the end of the the possible uh intervals and recursively go to place the p people uh inside uh of the other segments and so on. I'm not saying these are not uh
+[088:37] Possible solutions.
+[088:39] But you may admit that actually you are only at the beginning of a long, long journey in which you are trying to solve the problem with original original ideas and properties of the problem.
+[088:57] 'Kay.
+[089:00] Do you agree on this?
+[089:01] Okay.
+[089:03] So
+[089:04] The bin I search for the answer is the technique that says okay.
+[089:09] You want to know an answer.
+[089:13] In this case, what's the answer? G star.
+[089:17] Okay? G star uh oh, wait, where are you? No, G star was the form the previous plan. We are looking for D star.
+[089:27] Okay? Deep stuff.
+[089:33] Uh
+[089:36] Max
+[089:38] Max mean distance.
+[089:45] Okay, we have an optimization problem and we are looking for an optimal answer, this star.
+[089:52] Okay?
+[089:54] If D star is the answer we are looking for.
+[090:00] If we guess a different answer.
+[090:05] which is smaller than this star.
+[090:08] Is there any way to place the people in the intervals with uh a max mean distance hour distance D?
+[090:23] So you try against, okay? Is D possible? Is D.
+[090:29] Uh is is there any way to place the people at distance D?
+[090:34] uh from each other. And D is smaller than d star.
+[090:40] Can you find a way to place the people at this distance D?
+[090:47] Yes or no?
+[090:54] The question is not clear.
+[090:56] Oh you don't have the answer for my question.
+[091:01] So let's say this star, our target distance is one hundred.
+[091:06] Okay.
+[091:07] I ask you I ask you, is it possible to place the people at distance minimum distance ten?
+[091:17] If the answer is this star is one hundred, the answer is yes. Is it possible?
+[091:23] Okay? If I ask you, is it possible to place them at distance one thousand?
+[091:31] The answer is no.
+[091:33] For every distance which is smaller than this star,
+[091:37] The answer is yes. It's possible to place the people at that distance.
+[091:43] For all the people for all the distances which are larger than this arm, the answer is no, it's not possible.
+[091:50] Looks familiar.
+[091:53] The question is the predicate.
+[091:56] And the answer is yes, yes, yes, yes, yes. No, no, no, no, no.
+[092:01] What we are looking for? This star. And this star what's? It's a point at which the the last point at which the answer is yes.
+[092:12] Do you agree on this?
+[092:15] Yes or no?
+[092:17] Okay.
+[092:18] So
+[092:20] We are close to my research, right?
+[092:24] We are bio searching for the answer we are looking for.
+[092:28] The predicate is is this distance d
+[092:33] A possible valid distance.
+[092:36] And the answer is either yes or no.
+[092:42] Do you agree?
+[092:45] Okay. At which point you at which distance you will start from?
+[092:53] The one in the middle.
+[092:55] Is distance D L divided by two possible or not?
+[093:03] If the answer is no,
+[093:06] You exclude all the distances which are between L divided by two and L
+[093:13] And you
+[093:15] Continue on the first range of possible distances, from zero to l divided by two.
+[093:22] Do you agree on this?
+[093:24] If otherwise the answer is yes, the target distance D star is on the right and you go on on the right.
+[093:33] So we are bin researching for the answer. How many iterations of these
+[093:40] Evaluation of the predicate do we need?
+[093:43] Logarithm of L.
+[093:46] Do you agree on this?
+[093:49] Okay.
+[093:51] So we need log divi uh log of L steps.
+[093:57] Okay.
+[094:00] How much time does it take to evaluate the distance, a target a certain target distance D? So if I ask you, is it possible to place the people a distance d, certain distance d?
+[094:18] In our intervals, you have to answer me yes or no.
+[094:25] What's the algorithm for answering this? And what's the running time?
+[094:30] The running time of this algorithm times log L will be the final algorithm.
+[094:35] the final complexity of our app.
+[094:42] You agree on this?
+[094:44] Yes or no?
+[094:51] Okay.
+[094:52] How do we place people in our
+[095:02] Okay.
+[095:09] So I have a target
+[095:13] D. Let's say D is like this.
+[095:18] Okay? I have see people to place.
+[095:22] I want to know if D
+[095:25] So a placement in which every pe people is a distance D from each other is possible or not.
+[095:35] How can we evaluate this?
+[095:41] Are you with me?
+[095:45] Yes or no?
+[095:46] Okay, there is a very convinced yes which is done uh like this, okay? You almost touch your breast with your chin, like this. Okay? And I understand you are with me.
+[096:00] The opposite is like this, okay?
+[096:03] Are you with me?
+[096:05] Okay.
+[096:09] Okay, how do we place the people? We want to we want any placement.
+[096:20] Starting from where?
+[096:23] From the m leftmost point.
+[096:26] Last less most pos possible point which is close to what you were suggesting at the beginning. Up.
+[096:33] Okay.
+[096:36] Yeah, how much time okay, almost.
+[096:40] Almost finished. Okay?
+[096:43] And then what? Well, this time
+[096:47] We place the other one here.
+[096:49] Distance D. It may be in the middle of something. We cannot place a person here. We are going to place the person at the beginning of nasty next interval.
+[097:00] And so on.
+[097:02] Yeah?
+[097:03] If a placement exists, this is going to be a valid placement.
+[097:08] Do you agree on this? It's maximizing the possibilities, okay? Right?
+[097:14] So if I'm able to place C people like this, the answer will be yes, distance D is something doable.
+[097:23] Otherwise, the answer is no.
+[097:26] And I conclude. No. How much time time does it take to evaluate a D?
+[097:35] Yeah, linear uh in the number of uh
+[097:39] intervals plus the number of people. So it's n plus c. Okay, it depends on what which one of the two is the largest. Okay, so in linear time we can evaluate d.
+[097:55] Okay? So n log L time is the overall running time of our algorithm.
+[098:05] Do you agree?
+[098:07] So you start with L divided by two. Is L divided by two enough?
+[098:12] Yes or no? If yes,
+[098:15] Go on the right. If not, go on the left.
+[098:19] L divided by four is enough or not?
+[098:22] No, go on the right. L divided by eight is enough or not? And so on.
+[098:28] You agree?
+[098:30] Every time you evaluate uh a particular distance D, you have an answer which is yes or no in linear time.
+[098:38] You need just a a log L of them.
+[098:43] So the overall running time is n log n.
+[098:46] Actually, for this particular uh problem, uh log L can be improved a bit. There is no need to prove to try, for example, L divided by two if you have C equal to eight.
+[099:01] Think about this a bit. We will keep discussing the problem next lecture.
+[099:09] Sorry for the
+[099:11] More delay. See you on Wednesday. Room
+[099:18] X two
+[099:22] X2.
+[099:24] Uh we will try that room and we decide if we like it or not.
+[099:29] Okay.
+[099:30] Uh no
+[099:32] Thanks a lot.

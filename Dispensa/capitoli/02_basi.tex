@@ -1,0 +1,60 @@
+\chapter[Leaders, Kadane, numero mancante]{Primi problemi su array: leaders, Kadane, numero mancante}
+\label{cap:basi}
+\textit{Lezione L1 (16/09). Nella cartella di L1 non ci sono appunti né registrazione: questa scheda è scritta dalla pagina del corso e dagli esercizi, ed è più breve delle altre.
+Codice: \texttt{codice/src/basi.rs}. Esercizi: \texttt{practice} L1 E01--E03; problema del corso: Kadane (mandatory).}
+
+\section{Leaders in an array}
+\parte{Il problema}
+Un elemento è un \textbf{leader} se è \textbf{maggiore di tutti gli elementi alla sua destra} (l'ultimo lo è sempre). Trovarli tutti. Esempio: $[16,17,4,3,5,2]\to[17,5,2]$.
+\parte{Ovvia e ottima}
+Ovvia: per ogni elemento guarda tutti quelli a destra, \hlp{$\Theta(n^2)$}. Ottima: \hlb{scorri da destra tenendo il massimo visto finora}; un elemento è un leader se supera quel massimo. \hlg{$\Theta(n)$}.
+\codice{basi}{leaders}
+Gli stessi ``right leaders'' tornano nella sliding window con la deque (capitolo~\ref{cap:swm}).
+
+\section{Kadane: sottoarray di somma massima (mandatory)}
+\parte{Il problema}
+Dato $A$ con valori anche negativi, trovare la \textbf{somma massima di un sottoarray contiguo} (non vuoto). Esempio: $[-2,1,-3,4,-1,2,1,-5,4]\to6$, il sottoarray $[4,-1,2,1]$.
+\parte{Le soluzioni ovvie}
+Tutti i sottoarray con la loro somma: $\Theta(n^3)$. Fissando l'inizio ed estendendo la fine di uno alla volta, la somma si aggiorna in $O(1)$: $\Theta(n^2)$.
+(È l'idea ``la finestra successiva contiene un elemento in più'' che il prof richiama anche per il $k$-good segment.)
+\begin{idea}
+Tieni \hlb{la miglior somma di un sottoarray che finisce nella posizione corrente}. Quando arriva $x$: o \textbf{estendi} quel sottoarray, o \textbf{riparti} da $x$ (conviene quando la somma precedente è negativa).
+La risposta è il massimo di questi valori.
+\end{idea}
+\begin{center}\small
+\begin{tabular}{l*{9}{c}}
+\toprule
+$x$ & $-2$&1&$-3$&4&$-1$&2&1&$-5$&4\\
+corrente & $-2$&1&$-2$&4&3&5&\textbf{6}&1&5\\
+migliore & $-2$&1&1&4&4&5&\textbf{6}&6&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Perché funziona}: il miglior sottoarray che finisce in $i$ o è solo $A[i]$, o è il miglior sottoarray che finisce in $i-1$ più $A[i]$ (se ne prendessi uno peggiore che finisce in $i-1$, otterrei di meno).
+Il sottoarray ottimo finisce da qualche parte, quindi il massimo su tutti gli $i$ è la risposta.
+\begin{costo}$\Theta(n)$ tempo, $O(1)$ spazio.\end{costo}
+\codice{basi}{kadane}
+\begin{trappola}
+Inizializzare \texttt{best = 0} è sbagliato se tutti i valori sono negativi (la risposta è il più grande negativo), a meno che il problema ammetta il sottoarray vuoto.
+\end{trappola}
+
+\section{Missing number}
+$A$ contiene $n$ numeri distinti di $\{0,1,\dots,n\}$: quale manca? Esempio $[3,0,1]\to2$.
+\begin{itemize}[nosep]
+\item Ordinare: $\Theta(n\log n)$. Insieme dei visti: $\Theta(n)$ spazio.
+\item \hlb{Somma}: $\frac{n(n+1)}2-\sum A$. $\Theta(n)$, $O(1)$, \hlp{ma attenzione all'overflow}.
+\item \hlb{XOR}: $0\oplus1\oplus\dots\oplus n$ e poi XOR con tutti gli elementi; ogni valore presente si cancella ($x\oplus x=0$) e resta il mancante. \hlg{Niente overflow}.
+\end{itemize}
+\codice{basi}{mancante}
+
+\section{Domande d'orale}
+\begin{domanda}Leaders: soluzione lineare e perché funziona.\end{domanda}
+\begin{domanda}Kadane: algoritmo, esempio e correttezza.\end{domanda}
+\begin{domanda}Missing number in $O(1)$ spazio: due modi. Che problema ha la somma?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D1.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Da destra con il massimo corrente: un elemento è leader se supera tutto ciò che sta alla sua destra, cioè quel massimo.
+\item Somma corrente = $\max(x,\ \text{corrente}+x)$, risposta = massimo delle correnti. Il miglior sottoarray che finisce in $i$ estende il migliore che finisce in $i-1$ o parte da $A[i]$.
+\item Somma attesa meno somma, o XOR. La somma può andare in overflow; lo XOR no.
+\end{enumerate}

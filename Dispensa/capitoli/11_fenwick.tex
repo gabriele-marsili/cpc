@@ -1,0 +1,130 @@
+\chapter{Fenwick tree (Binary Indexed Tree)}
+\label{cap:fenwick}
+\textit{Lezioni L10 (19/10) e L11 (21/10). Codice: \texttt{codice/src/fenwick.rs}. Esercizi: \texttt{practice} L10 E46, L11 E47.}
+
+\medskip
+``Una delle strutture dati più eleganti del corso'': \hlg{entrambe le operazioni in $O(\log n)$, tre istruzioni ciascuna}, e \hlg{nessuno spazio oltre all'array}.
+È un albero binario implicito: la struttura sta tutta negli \emph{indici}, e ci si muove tra padri e figli con operazioni sui bit (da qui il nome \emph{Binary Indexed Tree}).
+Fenwick lo inventò per la compressione aritmetica, che ha bisogno di prefix sums su frequenze che cambiano.
+
+\section{Il problema}
+\begin{definizione}[Dynamic prefix sums]
+Dato $A[1..n]$, supportare \textbf{$\textsf{Sum}(i)=A[1]+\dots+A[i]$} e \textbf{$\textsf{Add}(i,v)$}: $A[i]\mathrel{+}=v$ ($v$ anche negativo).
+\end{definizione}
+\begin{center}\small
+\begin{tabular}{lcc}\toprule
+& \textsf{Sum}$(i)$ & \textsf{Add}$(i,v)$\\\midrule
+memorizzo $A$ & \hlp{$\Theta(n)$} & $O(1)$\\
+memorizzo le prefix sums & $O(1)$ & \hlp{$\Theta(n)$} (cambiano tutte quelle dopo $i$)\\
+\textbf{Fenwick tree} & \hlg{$\Theta(\log n)$} & \hlg{$\Theta(\log n)$}\\\bottomrule
+\end{tabular}
+\end{center}
+Le soluzioni ovvie convengono solo con uno squilibrio enorme tra il numero di \textsf{Sum} e di \textsf{Add}. Esempio di tutto il capitolo: $A=[3,2,-1,5,7,-3,2,1]$, posizioni $1..8$.
+
+\section{La costruzione, un passo alla volta}
+\parte{Passo 1: un problema più facile}
+\textbf{Problema rilassato}: \textsf{Sum}$(i)$ solo quando $i$ è una \textbf{potenza di 2}; \textsf{Add} ovunque.
+Le query possibili sono solo $\log n$ (checklist: \hly{poche query $\Rightarrow$ memorizza tutte le risposte}): $\textsf{Sum}(1)=3$, $\textsf{Sum}(2)=5$, $\textsf{Sum}(4)=9$, $\textsf{Sum}(8)=16$.
+\textsf{Sum} costa $O(1)$; $\textsf{Add}(i,v)$ aggiorna le risposte nelle potenze di 2 $\ge i$, cioè $O(\log n)$.
+Mettiamo questi nodi sotto una \textbf{radice finta} (posizione 0, valore 0). In binario sono \texttt{0001}, \texttt{0010}, \texttt{0100}, \texttt{1000}: \hlb{un solo bit a 1}.
+
+\parte{Passo 2: la stessa idea, ricorsivamente}
+Restano scoperti i pezzi tra due potenze di 2: $[3,3]$ e $[5,7]$. \hly{Si applica la stessa soluzione a ciascun pezzo}, con le posizioni relative al pezzo, e i nuovi nodi diventano figli
+della potenza di 2 che precede il pezzo. Per $[5,7]=[7,-3,2]$: si memorizzano $[5,5]=7$ (posizione \texttt{0101}) e $[5,6]=4$ (\texttt{0110}), figli di 4; poi $[7,7]=2$ (\texttt{0111}), figlio di 6.
+E $[3,3]=-1$ (\texttt{0011}), figlio di 2. Risultato:
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum width=12mm},
+  level distance=15mm, level 1/.style={sibling distance=30mm}, level 2/.style={sibling distance=18mm}, level 3/.style={sibling distance=15mm}, edge from parent/.style={draw,gray}]
+\node[fill=gray!10] {0\\\texttt{0000}}
+  child {node {3\\$[1,1]$\\\texttt{0001}}}
+  child {node {5\\$[1,2]$\\\texttt{0010}}
+     child {node {$-1$\\$[3,3]$\\\texttt{0011}}}}
+  child {node {9\\$[1,4]$\\\texttt{0100}}
+     child {node {7\\$[5,5]$\\\texttt{0101}}}
+     child {node {4\\$[5,6]$\\\texttt{0110}}
+        child {node {2\\$[7,7]$\\\texttt{0111}}}}}
+  child {node {16\\$[1,8]$\\\texttt{1000}}};
+\end{tikzpicture}
+\end{center}
+\hlb{La struttura è solo l'array $H=[0\,|\,3,5,-1,9,7,4,2,16]$}: $n+1$ interi, niente puntatori. Etichette e intervalli servono a noi per capire.
+\begin{definizione}[Le proprietà da ricordare]
+\begin{itemize}[nosep]
+\item \textbf{Livello} di un nodo = numero di bit a 1 della sua posizione: al più $\log n$ livelli.
+\item Sia $\mathrm{lsb}(i)$ il \textbf{bit meno significativo a 1} di $i$ (per $6=\texttt{0110}$ è $\texttt{0010}=2$). \hlb{Il nodo $i$ copre l'intervallo $(i-\mathrm{lsb}(i),\ i]$}:
+      il nodo 6 copre $(4,6]=[5,6]$, il nodo 8 copre $(0,8]$, il nodo 7 copre $(6,7]$.
+\item I \textbf{figli} di un nodo accendono un bit in più \emph{tra i suoi zeri finali}: i figli di \texttt{0100} sono \texttt{0101} e \texttt{0110}.
+\end{itemize}
+\end{definizione}
+
+\section{\textsf{Sum}$(i)$: salire verso la radice}
+\textsf{Sum}(7): si parte \textbf{dal nodo 7 stesso} e si usano nodi che insieme coprono esattamente $[1,7]$: $[7,7]$, $[5,6]$, $[1,4]$:
+\[ \textsf{Sum}(7)=H[7]+H[6]+H[4]=2+4+9=15. \]
+In binario: $7=\texttt{0111}\to6=\texttt{0110}\to4=\texttt{0100}\to0$. \hlb{A ogni passo si spegne il bit a 1 più basso: è il padre}. Quindi
+\[ \textsf{parent}(i)=i-\mathrm{lsb}(i). \]
+Perché funziona: il nodo $i$ copre $(i-\mathrm{lsb}(i),\,i]$ e il padre $p=i-\mathrm{lsb}(i)$ copre $(p-\mathrm{lsb}(p),\,p]$: \hlg{intervalli adiacenti, che si incollano} fino ad arrivare a 0.
+Ogni passo toglie un bit a 1: \hlg{al più $\log n$ passi}.
+
+\parte{Come si isola il bit più basso: $i\ \&\ (-i)$}
+In complemento a due, \hlb{$-i$ ha tutti i bit di $i$ invertiti, tranne il bit a 1 più basso e gli zeri dopo di lui} (perché $i+(-i)=2^N$: gli zeri finali restano 0, il primo 1 più 1 fa 0 con riporto,
+e ogni coppia invertita più il riporto fa ancora 0 con riporto). Quindi
+\[ \boxed{\mathrm{lsb}(i)=i\ \&\ (-i)} \qquad\text{es.: } 7=\texttt{0111},\ -7=\texttt{1001},\ 7\,\&\,{-7}=\texttt{0001}. \]
+Alternative citate dal prof: contare gli zeri finali e fare uno shift (\texttt{1 << i.trailing\_zeros()}, come nel codice del blog: funziona ma fa più del necessario);
+oppure il ``trucco dell'ingegnere'', una tabella di 256 voci con il bit più basso di ogni byte, consultata byte per byte (trucco molto usato, qui non serve).
+
+\section{\textsf{Add}$(i,v)$: i fratelli destri}
+$\textsf{Add}(5,10)$ deve aggiornare \hly{tutti i nodi il cui intervallo contiene 5}. \hlp{Salire verso la radice non va bene}: il padre di 5 è 4, che copre $[1,4]$ e non contiene 5.
+I nodi che contengono la posizione $i$ sono: \hlb{$i$ stesso, i suoi fratelli destri, i fratelli destri del padre, del nonno}, e così via (i fratelli sinistri finiscono prima di $i$).
+Per 5: i nodi 5, 6 e 8, che nell'albero non sono nemmeno collegati tra loro.
+In binario: $5=\texttt{0101}\to6=\texttt{0110}\to8=\texttt{1000}\to16$ (fuori). \hlb{Si aggiunge il bit più basso}:
+\[ i\gets i+\mathrm{lsb}(i). \]
+Aggiungendo $\mathrm{lsb}(i)$, il bit più basso si sposta a sinistra (il fratello destro); se ero l'ultimo fratello, il riporto sale e si arriva al fratello destro di un antenato.
+(L'idea di ``continuare ad aggiungere il bit più basso'' è venuta da uno studente; il prof: ``grazie a Fenwick, che l'ha inventato''.)
+
+\parte{Il costo di \textsf{Add}}
+Analisi pigra: al più $\log n$ fratelli per livello, $\log n$ livelli, quindi $O(\log^2 n)$: \hly{corretta, ma non stretta}.
+Meglio: \hlg{a ogni passo il bit più basso si sposta a sinistra di almeno una posizione}, e può farlo al più $\log n$ volte: \hlb{$\Theta(\log n)$}.
+(L'intuizione della lezione: per pagare $\log^2 n$ un nodo dovrebbe essere molto profondo \emph{e} molto a sinistra, ma i nodi profondi hanno tanti bit a 1, quindi stanno verso la fine dell'array.)
+
+\begin{costo}
+\textsf{Sum} e \textsf{Add} in $\Theta(\log n)$; spazio $n+1$ interi. Costruzione: $n$ \textsf{Add}, $\Theta(n\log n)$.
+$\textsf{RangeSum}(i,j)=\textsf{Sum}(j)-\textsf{Sum}(i-1)$.
+\end{costo}
+
+\section{Codice Rust}
+\codice{fenwick}{ft}
+\begin{rustbox}
+Su \texttt{usize} non esiste \texttt{-i}: \texttt{i.wrapping\_neg()} fa la stessa cosa in complemento a due. In alternativa \texttt{1 << i.trailing\_zeros()}.
+Le posizioni sono 1-based come alla lavagna; il codice del prof (blog) espone indici 0-based e fa \texttt{i + 1} all'inizio di ogni metodo.
+\end{rustbox}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item In \textsf{Add} con posizioni 1-based il ciclo è \texttt{while i <= n} (alla lavagna c'era $i<n$: la posizione $n$ va aggiornata).
+\item \texttt{i \&\& -i} è un AND \emph{logico}: serve l'AND bit a bit, \texttt{i \& -i}.
+\item La posizione 0 è la radice finta: con un Fenwick 1-based, \texttt{sum(0)} vale 0 e \texttt{add(0, v)} non finirebbe mai (\texttt{lsb(0) = 0}).
+\item Il Fenwick risolve bene le \emph{somme} (e operazioni invertibili). Per minimo e massimo serve il segment tree (capitolo~\ref{cap:segtree}).
+\end{itemize}
+\end{trappola}
+
+\section{Domande d'orale}
+\begin{domanda}Definisci il problema delle dynamic prefix sums. Perché le soluzioni ovvie non vanno bene?\end{domanda}
+\begin{domanda}Costruisci il Fenwick tree partendo dal problema rilassato. Che intervallo copre il nodo $i$?\end{domanda}
+\begin{domanda}Come funziona \textsf{Sum}$(i)$? Esegui \textsf{Sum}(7) sull'esempio.\end{domanda}
+\begin{domanda}Perché $i\,\&\,(-i)$ isola il bit più basso?\end{domanda}
+\begin{domanda}Come funziona \textsf{Add}$(i,v)$? Quali nodi tocca \textsf{Add}(5,10)? Perché il costo è $\Theta(\log n)$ e non $\log^2 n$?\end{domanda}
+\begin{domanda}Fenwick o segment tree: pro e contro.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D11.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item \textsf{Sum} e \textsf{Add}. Memorizzare $A$: \textsf{Sum} lineare. Memorizzare le prefix sums: \textsf{Add} lineare. Vanno bene solo con un forte squilibrio tra le operazioni.
+\item Rilassato: \textsf{Sum} solo sulle potenze di 2, risposte memorizzate. I pezzi scoperti si trattano ricorsivamente allo stesso modo e i loro nodi diventano figli della potenza di 2 precedente.
+      Il nodo $i$ copre $(i-\mathrm{lsb}(i),\,i]$.
+\item Si parte da $i$ e si sale al padre $i-\mathrm{lsb}(i)$ fino a 0, sommando: gli intervalli sono adiacenti e coprono $[1,i]$. $\textsf{Sum}(7)=H[7]+H[6]+H[4]=2+4+9=15$. $O(\log n)$.
+\item In complemento a due $-i$ inverte tutti i bit di $i$ tranne il bit a 1 più basso e gli zeri successivi; l'AND lascia acceso solo quel bit.
+\item Si aggiornano $i$, i fratelli destri suoi e degli antenati: $i\gets i+\mathrm{lsb}(i)$ finché $i\le n$. Per 5: 5, 6, 8.
+      A ogni passo il bit più basso si sposta a sinistra di almeno una posizione: al più $\log n$ passi.
+\item Fenwick: più semplice, più veloce, spazio $n+1$, ma solo per somme (operazioni invertibili). Segment tree: circa il doppio dello spazio, ma si adatta a minimo, massimo e a tante altre query.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L10 E46} --- Fenwick da zero, 1-based. Prima disegna a mano l'albero di $[3,2,-1,5,7,-3,2,1]$ e controlla $H$. \textbf{L11 E47} --- \texttt{lsb}, \texttt{parent}, i nodi visitati.
+\textbf{Update the Array} (mandatory) è nel capitolo~\ref{cap:fenwickapp}.

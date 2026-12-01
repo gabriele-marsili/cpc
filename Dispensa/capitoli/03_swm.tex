@@ -1,0 +1,125 @@
+\chapter[Sliding window maxima]{Sliding window maxima e le strutture dati classiche}
+\label{cap:swm}
+\textit{Lezioni L2 (21/09) e L3 (23/09). Codice: \texttt{codice/src/basi.rs}. Esercizi: \texttt{practice} L2 E04--E06, L3 E07, E08; problema del corso: Sliding window maximum (mandatory).}
+
+\section{Il problema e il metodo}
+\begin{definizione}[Sliding Window Maxima]
+Dati $A[1..n]$ e $k$, trovare il \textbf{massimo di ogni finestra} di $k$ elementi consecutivi (le finestre sono $n-k+1$, e scorrono di una posizione alla volta).
+\end{definizione}
+Esempio: $A=[1,2,3,1,4,5,2,3,1]$, $k=3$ $\to$ $3,3,4,5,5,5,3$.
+\begin{idea}[Il metodo del prof (per i colloqui e per il lavoro)]
+\begin{enumerate}[nosep]
+\item \hlb{chiarisci il problema con un esempio} (potresti notare una proprietà da sfruttare);
+\item \hlb{scrivi una soluzione banale} (corretta, niente di furbo);
+\item \hlb{capisci quali operazioni di base fa};
+\item \hlb{trova la struttura dati migliore che supporta esattamente quelle operazioni}.
+\end{enumerate}
+Dà in ``dieci minuti'' una soluzione spesso buona; quella ottima richiede proprietà del problema.
+\end{idea}
+
+\section{Dalla banale alla BST}
+\parte{Banale: $\Theta(nk)$}
+Per ogni finestra, scandisci i suoi $k$ elementi. $\Theta$ e non solo $O$: il limite è raggiunto da un'istanza di ogni taglia.
+\parte{Le operazioni}
+Da una finestra alla successiva \hlb{esce il primo elemento ed entra uno nuovo}: la finestra è un \textbf{multinsieme} su cui servono \hlb{togli un elemento, inserisci un elemento, dammi il massimo}.
+La banale è solo la struttura più ingenua (array non ordinato): $\Theta(k)$ per finestra.
+
+\parte{Max-heap con cancellazione pigra: $\Theta(n\log n)$}
+Il max-heap fa \textsf{Max} in $O(1)$, \textsf{Insert} e \textsf{ExtractMax} in $O(\log n)$, ma \hlp{non sa cancellare un elemento qualsiasi} (non si può cercare in un heap): le librerie non lo offrono.
+(Un heap fatto in casa con puntatori dalle celle ai nodi funzionerebbe, $\Theta(n\log k)$, ma il prof: ``non fatelo mai''.)
+\begin{idea}[Sii pigro]
+Non togliere l'elemento che esce. \hlb{Quando il massimo è fuori dalla finestra, estrailo e guarda il successivo}: è sicuro buttarlo per sempre, perché la finestra va solo a destra.
+Per sapere se è fuori, nello heap ci vanno \hlb{coppie (valore, posizione)}.
+\end{idea}
+\textbf{Il costo, con l'argomento giusto.} Lo heap può contenere fino a $n$ elementi, quindi ogni operazione costa $O(\log n)$. \hlp{Analisi sbagliata}: una finestra può estrarre fino a $n$ elementi, quindi $n\cdot n$.
+\hlg{Analisi giusta: conta le operazioni in totale}. Gli inserimenti sono $n$ e ogni elemento è estratto al più una volta: \hlb{$\Theta((\#\text{ins}+\#\text{estr})\log n)=\Theta(n\log n)$}.
+\begin{idea}[L'argomento che ritorna sempre]
+\hly{Quando sei pigro, un'iterazione può costare molto più delle altre: misura il costo complessivo.} Non puoi estrarre più di quanto hai inserito.
+\end{idea}
+\codice{basi}{swm_heap}
+
+\parte{BST: $\Theta(n\log k)$}
+Un BST bilanciato fa tutto: inserisci il nuovo, cancella chi esce, chiedi il massimo, $O(\log k)$ ciascuno. Con valori ripetuti serve un multinsieme (qui un \texttt{BTreeMap} valore $\to$ conteggio).
+\codice{basi}{swm_bst}
+
+\parte{Le strutture dati classiche}
+``Se c'è una cosa da ricordare di questo corso'': le strutture classiche, il problema che risolvono, le operazioni e il loro costo, e l'implementazione nel tuo linguaggio.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXl}\toprule
+problema & operazioni & struttura (Rust)\\\midrule
+coda con priorità & insert, max, extract-max & heap (\texttt{BinaryHeap})\\
+dizionario & insert, delete, search & hash map (\texttt{HashMap}, \texttt{HashSet})\\
+predecessore & le precedenti + min/max, successore, predecessore & BST (\texttt{BTreeMap}/\texttt{Set})\\
+coda a due estremi & push/pop in testa e in coda & deque (\texttt{VecDeque})\\\bottomrule
+\end{tabularx}
+\end{center}
+\hlb{Scegli la struttura che fa esattamente le operazioni che ti servono, e possibilmente non di più}: più operazioni vuol dire più lento (la hash map batte il BST se non servono ordine e successori).
+\emph{Digressione}: Rust usa B-tree e non alberi binari perché il collo di bottiglia è la memoria: meno livelli, meno linee di cache caricate, e ognuna usata tutta.
+
+\section{La soluzione lineare: la deque}
+\begin{idea}
+Una deque di \textbf{posizioni} con i valori \hlb{decrescenti dalla testa alla coda}. Per ogni nuovo elemento $y$: \hlb{dalla testa} togli chi è uscito dalla finestra;
+\hlb{dalla coda} togli tutti gli elementi $\le y$ (non saranno mai più il massimo: $y$ è più nuovo e almeno altrettanto grande); inserisci $y$ in coda. \hlb{Il massimo è la testa.}
+\end{idea}
+\parte{Passo per passo}
+$A=[1,2,3,1,4,5,2,3,1]$, $k=3$. Nella deque le coppie (valore, posizione), testa a sinistra.
+\begin{center}\small
+\begin{tabular}{clll}
+\toprule
+$i$ & entra & deque dopo & massimo\\
+\midrule
+0 & 1 & $(1,0)$ & ---\\
+1 & 2 & $(2,1)$ \quad(il 2 toglie l'1) & ---\\
+2 & 3 & $(3,2)$ & 3\\
+3 & 1 & $(3,2),(1,3)$ & 3\\
+4 & 4 & $(4,4)$ \quad(il 4 toglie 1 e 3) & 4\\
+5 & 5 & $(5,5)$ & 5\\
+6 & 2 & $(5,5),(2,6)$ & 5\\
+7 & 3 & $(5,5),(3,7)$ \quad(il 3 toglie il 2) & 5\\
+8 & 1 & $(3,7),(1,8)$ \quad(il 5 è uscito dalla testa) & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\parte{Perché funziona}
+\begin{definizione}[Right leader]
+Un elemento della finestra è un \textbf{right leader} se è maggiore di tutti quelli alla sua destra nella finestra (l'ultimo lo è sempre). Il massimo della finestra è un right leader.
+\end{definizione}
+\begin{enumerate}[nosep]
+\item \textbf{La deque è ordinata in modo decrescente.} Se due elementi consecutivi fossero $x$ (verso la testa) e $y$ con $x\le y$: se $x$ è arrivato dopo $y$ sarebbe dietro di lui (si inserisce in coda);
+      se è arrivato prima, quando è arrivato $y$ lo avrebbe tolto dalla coda. Assurdo.
+\item \textbf{La deque contiene tutti e soli i right leader della finestra.} \emph{Tutti}: un right leader non può essere tolto dalla coda, perché quelli che arrivano dopo sono più piccoli.
+      \emph{Soli}: un elemento con uno maggiore o uguale alla sua destra è stato tolto quando quello è arrivato; e la testa è sempre dentro la finestra, quindi anche tutto ciò che sta dopo di lei.
+\end{enumerate}
+Il massimo è un right leader, quindi è nella deque; la deque è ordinata, quindi è la testa.
+\begin{costo}
+Ogni elemento entra una volta ed esce al più una volta: al più $2n$ operazioni $O(1)$. \textbf{$\Theta(n)$}, spazio $O(k)$.
+\end{costo}
+\codice{basi}{swm_deque}
+\begin{rustbox}
+\texttt{VecDeque}: \texttt{front}/\texttt{back} per guardare, \texttt{pop\_front}/\texttt{pop\_back} per togliere, \texttt{push\_back} per inserire. In Rust le deque sono array circolari (in generale: liste di blocchi).
+\texttt{while let Some(\&h) = q.front() \{ if \dots \{ \dots \} else \{ break; \} \}}: il ciclo ``finché la testa soddisfa una condizione''.
+\end{rustbox}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Nella deque metti le \textbf{posizioni} (o le coppie), non solo i valori: altrimenti non sai chi è uscito dalla finestra.
+\item Con $<$ al posto di $\le$ in coda funziona ancora, ma la deque tiene dei duplicati inutili.
+\end{itemize}
+\end{trappola}
+Esercizio collegato (E08): \emph{next larger element} con uno stack, stessa idea.
+
+\section{Domande d'orale}
+\begin{domanda}Descrivi il metodo in quattro passi applicato alla sliding window maxima.\end{domanda}
+\begin{domanda}Perché lo heap da solo non basta? Spiega la cancellazione pigra e la sua analisi.\end{domanda}
+\begin{domanda}Le strutture dati classiche: quale problema, quali operazioni, quale struttura.\end{domanda}
+\begin{domanda}La soluzione con la deque: algoritmo, esempio, costo.\end{domanda}
+\begin{domanda}Dimostra che la deque contiene tutti e soli i right leader e che la testa è il massimo.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D2.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Esempio; banale $\Theta(nk)$; operazioni: inserisci, togli, massimo su un multinsieme; struttura: heap (pigro) o BST.
+\item Lo heap non cancella elementi arbitrari. Si lascia l'elemento e lo si estrae solo quando arriva in cima ed è fuori dalla finestra; ogni elemento è inserito una volta ed estratto al più una: $\Theta(n\log n)$.
+\item Coda con priorità $\to$ heap; dizionario $\to$ hash map; predecessore (con ordine, successori, min/max) $\to$ BST bilanciato; push/pop ai due estremi $\to$ deque.
+\item Testa: togli gli usciti; coda: togli i $\le$ del nuovo; inserisci; il massimo è la testa. $\Theta(n)$ perché ogni elemento entra ed esce al più una volta.
+\item Ordinata (altrimenti uno dei due avrebbe tolto l'altro); tutti i right leader (nessuno dopo è più grande, quindi non vengono tolti); soli (chi ha un maggiore a destra è stato tolto, e gli usciti stanno sopra la testa). Il massimo è un right leader ed è il più grande: la testa.
+\end{enumerate}

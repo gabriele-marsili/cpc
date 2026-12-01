@@ -1,0 +1,1012 @@
+# Trascrizione AUTOMATICA (sherpa-onnx, parakeet-tdt-0.6b) di L_02.MP4 (lunedì 21/09/2026), NON rivista: contiene errori di riconoscimento. Formato [MMM:SS] testo.
+[000:00] the recording on the teams.
+[000:04] Please come to the lecture, not just watch the video the the video recording of the lecture, because
+[000:13] Uh during the lecture we will uh uh discuss.
+[000:19] your dumps as well, so it's good idea to be
+[000:23] Uh to be here.
+[000:26] Okay.
+[000:30] The problem we are going to describe uh
+[000:33] Today
+[000:35] is called sliding window maximum.
+[000:40] quite quite popular problem.
+[000:42] And the solution we are going to describe uh is going to be uh can be uh modified uh to solve uh other variants.
+[000:53] 'Kay.
+[000:55] The problem uh is uh the following. We are given an array
+[001:00] A1.
+[001:02] N
+[001:03] Uh so n numbers.
+[001:07] And
+[001:11] Integer.
+[001:13] Okay.
+[001:17] The goal uh is to find
+[001:21] The largest
+[001:26] Element
+[001:30] Of
+[001:31] Each window
+[001:36] Of sides
+[001:39] Okay.
+[001:41] What does it mean? Let's see an example, just to clarify ourselves what uh uh it means. Let's say we have the array one, two, three.
+[001:55] One, four.
+[001:58] Five
+[001:59] Two.
+[002:01] Three, one.
+[002:03] And let's say k is equal to three. So this is our input, okay one array and one integer k.
+[002:11] The goal is to find the maximum
+[002:17] Value.
+[002:18] Uh initial.
+[002:20] Window or size K.
+[002:25] What does it mean? Window? A window is just uh
+[002:32] a subarray of size tree in this case.
+[002:38] Okay.
+[002:40] that slides over the array one position at a time.
+[002:45] So this is the first window.
+[002:48] Then we have the second window, third window, fourth window, and so on.
+[002:54] Okay. So this is the third window.
+[002:58] A second window, sorry. This is the the third one uh
+[003:04] Okay? So every time we let the window slide by one position to the relative.
+[003:12] Okay.
+[003:15] It could be that uh you could say okay, there is also
+[003:21] There are also other windows.
+[003:24] We try to
+[003:27] For example, like this.
+[003:32] And like this. So two extra windows that uh starts before the beginning of the array, which includes uh the first element.
+[003:42] Uh so
+[003:45] These windows as sides smaller than K. We can include this or not. Some algorithms that you are going to see prefers to have this, or others don't. It's actually.
+[003:59] Just a minor detail.
+[004:03] Okay? So for the moment let's assume we we don't have this these two extra bit.
+[004:11] Okay.
+[004:13] So for each of these windows we want to uh report the maximum element within the window.
+[004:21] Okay?
+[004:23] So uh what's the maximum in the first window?
+[004:28] Thank you.
+[004:31] What's the maximum in the second window?
+[004:33] Three. What's the maximum in the third window? Four.
+[004:37] What's the maximum in
+[004:40] The next window, five, and so on.
+[004:44] Yeah?
+[004:46] Okay. Is the problem clear?
+[004:50] Okay. So
+[004:53] So every time uh you are faced with a problem,
+[005:00] For example, during the interview.
+[005:03] Ah.
+[005:05] The good uh it's a good idea to
+[005:09] write an example
+[005:11] and try to clarify yourself what does uh the problem ask you.
+[005:16] Why? Well, because you can understand if there is a property that you can exploit.
+[005:24] Most of the time you need to exploit some property of the problem at hand in order to uh design a
+[005:34] Nice social.
+[005:37] Okay? So, first uh good idea is to
+[005:43] Write and run your exam.
+[005:45] Second good idea is to
+[005:49] Think about
+[005:50] a possible trivial solution.
+[005:54] Let's write our trivial solution here.
+[006:03] A trivial solution is the first solution you may
+[006:07] Think about
+[006:09] which solves correctly the problem.
+[006:13] It's trivial, so it's not uh something particular clever.
+[006:19] Something that is correct and solves the problem.
+[006:24] Can you think about any?
+[006:29] So we let just let the slide w window move one position at a time. And for every window, we scan the elements within the window and we compute explicitly the maximum. Okay, we know how to compute the maximum in a subarray, just
+[006:46] all the elements, uh we do this for every single window.
+[006:51] So we have a for loop that let the beginning of the window move one position at a time.
+[006:59] And uh uh we know the other uh
+[007:03] Element.
+[007:05] the ending position of the window because it's this one plus k
+[007:10] And we have another loop that iterates over the elements. Yeah? Is this convincing?
+[007:17] What's the running time of this solution?
+[007:28] Yeah.
+[007:30] For for every window, if we we have uh n minus k plus one of them, so order of order of n, we have uh to spend uh time proportional to the size of the window to compute the maximum.
+[007:46] Okay.
+[007:48] theta please. Do you know the difference between big O and theta?
+[007:54] When do we use uh
+[007:56] Tita?
+[008:00] Well, theta is used uh when uh you know that the algorithm is taking uh that time
+[008:07] And
+[008:11] m times k is an upper bound for the running time of the algorithm. And uh you know at least one instance of the problem of size n which takes exactly that time for the algorithm.
+[008:24] Okay, so you know that there is at least one instance for which the algorithm takes exactly this time, and for no other instance the algorithm is taking more than this.
+[008:36] Okay? So it's a more informative uh bound than just uh big O of n times k.
+[008:46] because big O n times k means that the algorithm performs
+[008:54] at least always better than this.
+[008:57] Or this idea.
+[008:59] Okay? With theta you're sure that uh the solution the bound uh is the best you you you you can hope for for that out.
+[009:08] Okay.
+[009:10] Okay. So let's write uh a python like uh
+[009:16] Um
+[009:19] Implementation of the trivial solution. We have the four E in
+[009:27] Range one
+[009:31] Hmm.
+[009:35] What is that I'm using the
+[009:38] In one based indexing, like in the corner, if you have to translate it into language.
+[009:46] Uh you have to
+[009:48] Take care of these.
+[009:50] We have uh
+[009:52] the maximum which is uh equal to the per first element in the in the in the window.
+[010:02] Then for j in
+[010:05] Range.
+[010:08] I i plus k
+[010:15] M equal max
+[010:20] between M and the current element.
+[010:27] In the window.
+[010:33] And then I append the marks. Okay?
+[010:38] Yeah.
+[010:39] Is this the shortest possible program in Python? Of course not. You can use uh Max uh directly on the window and uh it's uh replacing the essentially the wood body of the of the of the loop here. Are you familiar with Python?
+[010:59] Um yeah.
+[011:02] So
+[011:03] can be shorter, but these uh explicitly show that there is an inner loop that you have to
+[011:13] Okay.
+[011:15] Nothing uh easier than this.
+[011:19] Do you agree on this?
+[011:27] Okay.
+[011:28] So
+[011:30] Running example and think about the possible trigger solution is the
+[011:36] is the uh always a a nice starting point.
+[011:43] Okay.
+[011:44] So if you are faced with a new problem,
+[011:47] Running example, design material solution.
+[011:52] Then you may start thinking about properties of the problem in order to find a better solution.
+[012:01] Finding the best possible solution is usually very difficult.
+[012:08] But sometimes it's more than enough to design a solution which is
+[012:16] Maybe not the best.
+[012:19] possible solution, but something which significantly improved
+[012:24] The trivial solution using essentially no property of the problem.
+[012:34] But
+[012:35] uh this structure
+[012:37] that you can derive looking at the solution, the figure solution.
+[012:43] Let me better explain what I mean.
+[012:46] Okay. Uh what the trivial solution is doing is moving
+[012:53] Uh the slighting wind the slight
+[012:56] the window, one position at a time.
+[013:02] to the to the right.
+[013:04] Okay? So we have this window.
+[013:10] and we move it to the next window.
+[013:14] Okay.
+[013:16] What does it change from one window to the ne to the next one?
+[013:20] remove this in the middle.
+[013:23] What's the difference between uh the two windows?
+[013:30] Okay, the first element.
+[013:40] The first element of the
+[013:43] Previous window is removed.
+[013:48] And the last uh element of the new window is uh insert.
+[013:54] Yeah?
+[013:56] So we can think about a
+[013:59] a window to store a multi-set.
+[014:03] Of element.
+[014:04] Uh every time we move the window, we want to remove one element.
+[014:09] from the window.
+[014:12] and insert a new element.
+[014:17] Okay, so we have a multi-set, we want to remove an element from the multiset, insert a new element in the multiset, and
+[014:29] and ask for the maximum.
+[014:32] Yeah.
+[014:36] So
+[014:37] It's like uh we have uh
+[014:53] K elements and we have to perform a
+[015:24] Okay, that's uh that's what what the problem is asking us. Indeed, uh the previous previous trivial solution is trying to impl i is trying to implement uh
+[015:36] these three operations on a multi set. Okay, actually, that's the most trivial data structure solving the the problem with these three operations.
+[015:47] Do you agree with this?
+[015:49] What's what's the most trivial way to implement
+[015:53] Peace.
+[015:54] Store the three K the the K the K element in uh
+[016:00] in uh an array without uh any ordering.
+[016:05] If you want to remove an element, you just scan it, remove it.
+[016:09] If you want to insert just a pen at the end, once you want to report the maximum, scan the array.
+[016:17] once again and uh
+[016:20] Compute the maximum uh element you have seen so far.
+[016:25] Yeah? This is more or less what a trivial solution is is doing. And indeed the three operations requires k k times.
+[016:36] K time. Why? Because we have to scan the k element.
+[016:42] to compute the maximum and to remove the element.
+[016:46] Do you agree with this?
+[016:48] Okay.
+[016:50] Okay, so just uh by writing the trivial solution, we are able to understand uh that actually the core of the trivial solution is doing this.
+[017:04] And we realize that these three operations are implemented in the most trivial way.
+[017:10] So the next question is.
+[017:13] Is there any better data structure that we could use in order to store a multi-set subject to these three operations?
+[017:28] Okay.
+[017:29] Let's uh
+[017:31] Investigate
+[017:33] uh in our knowledge.
+[017:37] and try to understand uh if some of the classical data structures we are aware of are supporting these three operations.
+[017:49] Any idea?
+[017:52] Moxie.
+[017:54] Good point. We are dealing with the marks.
+[017:57] Maxhip is reporting in the Maxhip.
+[018:01] Okay.
+[018:02] Do you agree?
+[018:06] Okay. Do you remember what uh what the IP uh what's the problem the IPO was solving?
+[018:16] You remember the name of the problem?
+[018:33] Well, it's an implementation of a p priority.
+[018:38] It's no not the only way to implement the priority queue. There are many other ways. Pivona cheap and many others.
+[018:46] Okay. The binary heap you are probably aware of is just one.
+[018:53] Uh elegant.
+[018:56] simple uh uh implementation for this problem.
+[019:00] Okay? This problem has to
+[019:05] Store a set of values.
+[019:16] and support
+[019:21] What are the operations are supported uh by by the by the
+[019:26] Yeah.
+[019:27] Keep, so the private key problem.
+[019:31] Well you want to
+[019:33] Report the months.
+[019:36] So let's say we call the set S.
+[019:39] Max Escher
+[019:44] Return
+[019:46] Yeah.
+[019:47] Marks
+[019:52] In S
+[019:56] This is actually
+[019:59] max priority Q because it's possible to to have the mean priority Q.
+[020:06] What's the other operation that we want to support?
+[020:13] Insert exactly.
+[020:20] We want to insert x in a in uh a new element x in s.
+[020:32] What's the other operation?
+[020:38] Delete.
+[020:41] Remove
+[020:44] Re sure that uh the heap supports easily supports remove removing any element.
+[020:55] No.
+[020:58] Remove
+[021:00] In this case it's max priority view so remove the max.
+[021:05] Yeah?
+[021:08] Do you remember the hippo?
+[021:11] More or less.
+[021:12] It's a binary
+[021:15] Complete binary tree, actually stored like an array.
+[021:19] At the top uh we have the max.
+[021:23] because the property which is satisfied is the max keep property. The node a node contains a key every node contains a key which is greater than or equal to the key of the children.
+[021:41] Okay, so for every node
+[021:44] The key of the parent is greater than or equal to the key of the children.
+[021:50] This implies that the maximum is in the on the top.
+[021:54] Yeah? So to support max operation uh in constant time just report uh the element on on the top.
+[022:05] the first element in the right or in the hip.
+[022:10] What about the
+[022:12] The other operation is extract emaxu.
+[022:15] How is this supported? Do you remember it?
+[022:22] Do you remember there is a a function called the Maxipify?
+[022:27] which takes a node and assumes that uh right sa left subtree and right subtree are both valid IPs. We don't know anything about the key on the node.
+[022:40] And uh we fix everything to be a valid heap by moving this element, if needed, down in the tree.
+[022:50] Compared with the children if it is if it is uh smaller than
+[022:55] Some of them
+[022:58] Or both.
+[023:00] Uh move it uh sorry swap it with the largest element uh in the children and move uh down repeating exactly the same argument.
+[023:09] Maxifi takes uh look at it bitter.
+[023:13] They remember it, more or less.
+[023:15] Something. Okay.
+[023:18] Actually, it's not uh uh so important for us. The only thing you should always remember are the operations that are supported.
+[023:30] As MACSIP is implemented uh in the standard library of any programming language,
+[023:38] Uh you if you remember the operations, you know what's uh possible and what's impossible. Okay? In particular, uh the operation is uh
+[023:50] Extract.
+[023:53] Can call in any other way extract max from s which removes
+[024:02] The marks.
+[024:05] From
+[024:07] S. So we have this
+[024:10] This function max apply that fixes a rip. If you want to uh
+[024:16] to remove the maximum.
+[024:19] You swap it with uh with the rightmost uh
+[024:24] node, so the last element in the array.
+[024:28] Which is uh one of the smallest, but not the smallest, necessarily the smallest. You swap with the max, you remove the last element uh in the array.
+[024:39] And uh now everything is valid on the left, valid on the right. The element we don't know, probably it's uh it's not in its correct position since it's coming from the bottom of the tree. You call Maxify which fixes everything.
+[024:57] Sounds sounds reasonable.
+[025:01] Are you with me?
+[025:03] So let me
+[025:05] Let me s draw these, okay? So we have uh left
+[025:13] Right. Everything is a max valid maxhip. So the property this one is satisfied.
+[025:21] You swap with uh let's say this one, which is the assuming that it's exact, complete very complete tree.
+[025:31] Swap with this.
+[025:35] Okay? Now remove these.
+[025:38] And now a very small element is here.
+[025:42] You call Maxivi.
+[025:44] and it's valid call because everything here is a valid heap, everything here is a valid heap, and the only problem is at the root. It maximifies fix fixing everything. How? Just moving this key down the tree.
+[025:59] Yeah?
+[026:01] Sounds reasonable, right? Okay.
+[026:05] So that's how uh extract maxi is reported.
+[026:10] Insertion is is instead supported by adding a new element at the end of the of the array.
+[026:20] Okay.
+[026:22] So it will be one leaf in the tree.
+[026:26] And uh we try to push it up until it is possible.
+[026:32] Okay.
+[026:35] So why removing an arbitrary element is difficult?
+[026:44] Well, because to remove an element uh
+[026:47] You need to know its position.
+[026:50] To know its position, there are two options.
+[026:53] Either you are able to search it in the tree.
+[026:57] Or you keep the position of the elements.
+[027:02] Do you agree with me?
+[027:04] But in the heap there is no search operation, so you cannot search for an arbitrary heap.
+[027:11] So you cannot start from the root and move left and right as it happened with BST to search for the key. The only and so so this option is not possible. So you cannot find the node corresponding to a certain value that you you would like to remove.
+[027:32] Are you with me?
+[027:34] Yes?
+[027:38] So you cannot search for a key, so the only option is to keep the positions.
+[027:44] of the elements uh in uh in the
+[027:48] in the heap.
+[027:50] Okay.
+[027:52] But this is uh really hard to make it uh work in uh real life. So that's why standard implementation of the IP does not support it.
+[028:04] Okay.
+[028:06] Because in general to keep the position of an element, you need to search first the element, access its position, and uh have a link to the heap. But searching for an element requires another data structure, like a hash map or something, which is very expensive. And uh yeah. So there is no in the implement standard implementation there is no
+[028:29] implementation of uh general
+[028:34] Delete.
+[028:36] The only option you have is to instruct the maximum.
+[028:44] Okay.
+[028:50] Are it with me?
+[028:52] So with the heap
+[028:56] The running time of these operations are
+[029:02] uh logarithm of uh the sides of the
+[029:11] uh of the set we are indexing.
+[029:14] Because we need uh to traverse the three a part in the three to to support both of them.
+[029:23] Okay.
+[029:28] So uh
+[029:31] If you uh if you would like to
+[029:36] have an interview, it's a good idea to start from the classic data structure and refresh them and map each of these uh data structures to the corresponding uh
+[029:51] part of the standard library of the programming language you you would like to use. Okay? So you must able to use standard library
+[030:02] and uh know which uh the which operation is supported and which is not.
+[030:08] Okay? Because for most of the problem,
+[030:14] in which you need uh uh
+[030:17] Yeah.
+[030:19] regional solution.
+[030:22] The steps you have to do are
+[030:26] Clarify yourself what the problem is asking.
+[030:30] Design a trigger solution.
+[030:33] understand uh what are the basic operations the trivial solution are asking for.
+[030:47] Clarify what are the operations you need.
+[030:51] Okay? And file find the best data structure supporting these operations.
+[031:00] 'Kay.
+[031:03] So the heap
+[031:06] is the answer. Every student
+[031:10] give me since the beginning of this court. Why? Because of the presence of the monks.
+[031:17] Max trigger hip.
+[031:21] Hormets.
+[031:24] Okay? But the point is that uh a general delete is missing, so it's no not immediate to to use uh the heap.
+[031:39] Still we can do it.
+[031:41] We can use the EPU, but not directly, as you wish.
+[031:47] Okay? What's uh
+[031:50] So let me add the here
+[031:54] The big question you have to ask yourself once you reach this point.
+[032:01] The big question is uh
+[032:04] What's um
+[032:08] The best.
+[032:11] data structure.
+[032:16] Uh supports.
+[032:22] These
+[032:25] Operations
+[032:28] Okay, can you read what I'm writing? It's terrible and reading. And writing. I know. Okay? I forced I'm forcing myself every time to write uh better in a better way. But I as you can see I failed s from the beginning, okay? So.
+[032:48] Forgive me if there is something you cannot understand, raise your hand and ask me.
+[032:53] Uh
+[032:55] Okay.
+[032:58] So
+[033:01] We we are at this point, okay, we need these three operations and we would like to find the best uh data structure supporting these three operations.
+[033:11] So this this approach
+[033:16] So define what are the operations needed by a trivial solution and match with the best data structure.
+[033:25] means uh that you need to know
+[033:28] A lot of data structures.
+[033:30] Okay, to find to find the best uh the best match.
+[033:34] And a good starting point is to know the classic ones. That's why you should refresh yourself what are the
+[033:42] three, two, three data structure you have seen during the first year.
+[033:49] Okay. And uh that's why we are going to spend uh
+[033:55] a lot of time in introducing new data structures which are often useful uh in solving uh problems.
+[034:05] Okay, let me remark that this is very useful for the interviews.
+[034:11] This is also crucial in your working life as soon as you start your new job.
+[034:23] Okay? If you have if you are you are faced with a task to solve, which happens, uh unless you are not working uh for for developing the website of Ferro Viedro Stato, you are uh probably doing this uh you are uh uh
+[034:43] You are faced with a task that you would like to solve. It's a good idea to clarify yourself what the task asks.
+[034:51] Bye.
+[034:52] doing few examples.
+[034:55] Then understand what a solution is current solution or a trivial solution is doing and try try to clarify what are the basic operations that you need. Find the best data structure solving this problem and
+[035:10] get a reasonably, reasonably fast solution for your task.
+[035:17] Then the next step will be try to find an optimal solution. But a reasonably fast solution achieved with this approach is often enough for interviews and enough for your day life.
+[035:39] Good. So now uh we just realized that that uh if is not okay
+[035:49] for this because uh it doesn't support uh the first operation of these three.
+[035:55] Okay? Still uh it's possible to let it uh work anyway.
+[036:04] Uh
+[036:07] So let me write uh what we just realized.
+[036:28] Okay, we cannot delete uh arbitrary elements.
+[036:33] So one possibility would be to do the following. Since we are not in the general case, but actually we have
+[036:44] A sliding window.
+[036:47] We call the
+[036:49] Implement
+[036:51] our own version of the
+[036:53] Ipa?
+[036:56] So we have the
+[037:01] Let's say we have uh one, two, three, four, five, s five elements, so k is equal to five. We have a window of size uh one, two, three, four, five, one, two, three, four, five, six. So let's say we have six elements, so k is equal to five.
+[037:20] Six, sorry. Six.
+[037:23] We have six elements in the window.
+[037:26] We have six elements in the hip.
+[037:29] Uh we have our own implementation of the HIPAA.
+[037:33] We store in each node a p in in each cell
+[037:40] of the sliding window, a pointer to the node corresponding corresponding node to the in the hip.
+[037:48] So we have many of these pointers.
+[037:59] something like this.
+[038:01] 'Kay.
+[038:03] Each element is pointing to the corresponding node in the hip.
+[038:07] Are you with me?
+[038:09] Your own implementation of the HIPAA.
+[038:12] If I asked you to remove this, then this is possible.
+[038:17] Because you can follow the link, reach the node uh which is this one and you need to remove this node.
+[038:24] And this is possible.
+[038:28] Because uh you have the pointer to the node and you can remove a key in a particular node.
+[038:36] I is is the point clear? So it's not possible to support the lit operation on an arbitrary element. The only reason why this is not possible is because you can remove an element knowing its node, but you cannot find the node corresponding to an arbitrary node.
+[038:55] Okay? Because this is something the in the EPA is not supported.
+[039:00] If you keep these uh uh forest of pointers, then uh
+[039:08] Uh potentially it's possible. The standard library is not supporting this, so you have to make uh your own implementation.
+[039:16] Okay.
+[039:17] Isi is something you will do during the interview, re-implementing the heap from scratch, keeping pointers and uh stuff like that.
+[039:30] Okay.
+[039:32] Is this something that you would implement uh in uh in production code, your own implementation of the hip and uh uh spaghetti uh spaghetti pointers around uh your implementation of the hip?
+[039:50] Sure not.
+[039:52] Okay, so this uh
+[039:55] solution uh disqualify itself.
+[040:00] Just because of what
+[040:03] uh what we are saying.
+[040:05] Plus
+[040:07] Uh probably this isn this is not uh efficient from uh
+[040:12] practical point of view, even if the complexity would be okay.
+[040:18] Uh because uh because of many pointers uh jumping uh here and there, an heap implementation which is not uh fully optimized as the standard library would do, uh stuff like that. Okay? So never do this uh uh this kind of
+[040:40] solution unless you are forced to do this.
+[040:45] By the way, what's the complexity of this?
+[040:50] Is the is the solution clear? So we are uh we are uh
+[040:56] Applying these approach.
+[040:59] And we just developed a solution supporting these operations. What's the running time of our algorithm? n, because we have n steps in which we are doing these three uh operations.
+[041:16] one for each possible window. Do you agree with me? Okay. Now
+[041:21] For each of them
+[041:23] So for each iteration, I need to compute what's the running time of the operations.
+[041:31] Uh inserting a new element, report the maximum is constant time
+[041:36] So how much time does it take to insert an element?
+[041:41] Log of k.
+[041:44] Right?
+[041:45] How much time does it take removing an element?
+[041:48] Log key as well.
+[041:50] Because every time I'm removing an elephant, I'm following the link, and I always remove it from the bottom.
+[042:00] Following the curve reached this
+[042:03] Okay. Then there is an operation that allows me to uh reduce the key the value of the key.
+[042:11] And then uh we can delete the net after.
+[042:16] and the bottom.
+[042:18] 'Kay.
+[042:20] This is the
+[042:27] Say again? If we use the sample key.
+[042:39] Why? Because we can't believe the article in some of the
+[042:44] Yeah, yeah, exactly. So if you if you use okay if you are able to use the standard uh hip and without uh the deletion of an arbitrary element, if there is a way to let it work, then assuming that you d do not remove elements, the size of the hip may be up to n and the each operation takes a long time.
+[043:10] And the final training time will be n log n. Okay?
+[043:16] We are entering this in we are considering this in a in a moment because so far it's unclear how to use the standard IP without the deletion of an arbitrary element.
+[043:27] 'Kay.
+[043:32] Are you we we are all at the same page? Do you agree that uh this can be done uh more or less in some way which is a dirty trick and uh the operation requires log K time?
+[043:45] Final running time will be
+[043:48] Uh and log k.
+[043:52] Do we all agree on this?
+[043:54] Okay.
+[043:56] So and we all agree on the fact that this is uh something you will never implement.
+[044:04] for many different reasons.
+[044:08] Okay? Unreadable code, probably very slow, uh messy to modify it, unsure if it is correct, uh and so on. Many good reasons for not doing this.
+[044:23] So
+[044:26] What we were discussing is what if instead we use the standard implementation of the HIP?
+[044:36] Is it possible to support
+[044:39] More or less needs operations.
+[044:44] Width the standard hip.
+[044:47] which does not provide us uh a way to remove an arbitrary element.
+[044:54] So essentially what we what we have
+[044:58] We can insert a new item.
+[045:01] We can uh
+[045:02] ask for the maximum and we can extract the maximum. There is no way to remove an element.
+[045:10] Do we all agree?
+[045:11] Okay.
+[045:13] What does not being able to remove an element imply?
+[045:20] What's the implic implication of not removing an element?
+[045:26] We don't know if the element is in the window.
+[045:30] Okay.
+[045:31] What if the element is not in the window?
+[045:37] We have to discard it.
+[045:39] Okay.
+[045:40] And then
+[045:47] If it is in the in the window.
+[045:50] Okay? So let's work uh lazily. So we are so lazy that we do not remove the element.
+[045:58] Okay? If we extract the maximum and the maximum is not in the window,
+[046:04] Just throw it away and destruct the net max.
+[046:08] Okay? Throw it away means remove it.
+[046:14] We cannot remove arbitrary elements but we can remove the maximum. So if it is outside the window, remove it.
+[046:21] If the element is outside the window.
+[046:24] Is it correct to remove it forever?
+[046:27] or it will be useful later on.
+[046:32] No, the window is moving to the right. If an element is here, we'll be never again in the window. So throw it away safe.
+[046:44] Can we establish if an element is in the window or it's outside?
+[046:53] Okay. In the heap we can store uh
+[046:57] other auxiliary information together with the the value.
+[047:03] So we use the value as the key for the for the hip and the position as a satellite data.
+[047:12] Essentially we create a hippo with pairs.
+[047:17] Value position.
+[047:20] If I extract an element, check the position. If the position is on the left of the window, just throw it away and ask for the next one.
+[047:33] Yeah.
+[047:34] Okay, lazy approach. No delete uh when needed. So n if an an element uh is going outside the window, I'm not trying to remove it because there is no opportunity for me to remove it from the heap.
+[047:50] Instead we work lazily.
+[047:53] And we keep it in the hip blah.
+[047:55] We are going to remove it as soon as it becomes the current maximum and we understand it's not in the window, discard it and remove at that time.
+[048:07] Okay.
+[048:09] What's the running part?
+[048:14] What's the running time? We have to establish what's the cost of each operation.
+[048:20] Time proportional to the set we are storing.
+[048:24] logarithm of the sides of the set.
+[048:27] What's the size of the sack?
+[048:31] It's not K because we are working lazily.
+[048:35] Who would be an
+[048:37] Okay, so log n is the time of each operation.
+[048:41] Now that we know um what what's the cost of each operation,
+[048:46] So insertion takes log and time.
+[048:49] Distracting the maximum takes log and time.
+[048:52] The question is how many operations do we need?
+[048:58] How many sessions?
+[049:01] n. We insert an element every time we move the window and we are moving the window n times.
+[049:08] How many instructions do we are performing?
+[049:13] Why
+[049:17] We we remove an element every time we understand it's outside the window.
+[049:25] So we have a for loop that iterates over each window.
+[049:33] Every time we move the window and we extract we inserted a new element, of course, but already considered this and we are extracting uh asking for the max. If the max is outside the window, delete it.
+[049:48] Okay, how many times can we ask to extract the max for this window?
+[049:57] once or many times.
+[050:01] Potentially, many times. So it's no longer true that each
+[050:08] Window requires the same amount of work.
+[050:11] Because it could happen that yeah I'm p I'm particularly
+[050:16] Uh
+[050:19] uh I'm in a particular window that requires me to extract many, many maximum. Okay? Or I could be in a window which the max is within the window and there is no need to for extract any element.
+[050:36] Okay? So it's no longer true the time, running time of the algorithm is n times the cost of each window.
+[050:46] the maximum cost of a window.
+[050:49] Because there are bad windows for which the extractor requires we need a lot of instructions.
+[050:58] Are we on the same page? Okay. So what's the running time of the algorithm?
+[051:05] L again because of the of these insertions. And what about the
+[051:12] is duction.
+[051:17] If we compute uh
+[051:20] n times the maximum number of extraction will be n squared.
+[051:27] Right? Because there could be a window that requires us to extract n elements.
+[051:32] So that's a not very correct uh approach.
+[051:36] So what's the argument we have to use?
+[051:43] Are you with me?
+[051:47] Yes or no?
+[051:49] No.
+[051:52] Which part?
+[051:58] You didn't get the last part. Okay. So
+[052:05] So the algorithm
+[052:08] Moves the window.
+[052:11] Like the trivial one, no?
+[052:13] and uh a wiki page.
+[052:17] Do we all agree on this?
+[052:20] We have a heap with pairs, value, position, sorted by values.
+[052:26] Okay. So the max element the the element on on the top is the maximum value
+[052:35] Okay.
+[052:37] But the position uh so the value could be f be before the window or inside the window.
+[052:46] If it is outside the window, we want to remove it.
+[052:50] and keep asking for the next maximum, which itself could be outside the window.
+[052:57] If it is the case, remove it and ask for the next.
+[053:02] Keep doing this as soon as the uh no as soon as the current maximum is outside the window.
+[053:11] We stop when the current maximum is in the window and that's the answer for us.
+[053:17] Do we agree on this?
+[053:19] Okay.
+[053:21] So what's the running time of the algorithm?
+[053:26] Well, as far as insertion concern is concerned, well, the number of insertion is easy because for every time we move the window we have to insert an element. So the running time for the wi for the insertions for a window is log n.
+[053:44] because there are n elements in the heap and we perform just one insertion.
+[053:50] number of times we we are iterating over the array n times the cost of each
+[053:59] window for for the insertion part.
+[054:02] And look at it.
+[054:03] What about the instructions?
+[054:06] Well, the problem of be being lazy is that uh one window could have no structure at all.
+[054:15] And some windows may have many, many instructions.
+[054:19] Is this clear?
+[054:21] Yes? Okay. So what's the cost of the algorithm? We cannot use this the usual approach in which we multiply the number of times we are doing something times the maximum cost of that something. Because in this case we have n
+[054:41] Windows?
+[054:43] And the maximum cost of a window for what
+[054:47] is concerned the structure could be L log n.
+[054:52] Right? Because we could have an instruction in that window.
+[054:58] Do we all agree on this?
+[055:00] Is this clear?
+[055:03] Yeah.
+[055:04] So we need another argument to limit the cost of distractions.
+[055:14] or or if you prefer, we need to to look at the algorithm in a different way.
+[055:21] What's the cost of extracting the elements?
+[055:29] Say again?
+[055:31] Why?
+[055:38] Uh we are not extracting uh an element for each window.
+[055:44] Okay, let's assume uh
+[055:51] Um
+[055:52] Is it clear that we are not extracting one element for each window?
+[056:00] So we cannot limit the cost by looking at what happened in a window.
+[056:09] But we need to limit the number of instructions we are performing overall.
+[056:16] How many instructions are we performing overall?
+[056:27] Yeah. The point is that every element is not inserted twice.
+[056:32] And every element so cannot be extracted more than once.
+[056:38] We are extracting each element once.
+[056:42] And we are removing it.
+[056:45] At most once. Actually, the cost of extracting an element is no more than the cost of inserting.
+[056:54] Yeah?
+[056:57] Do you agree on this?
+[056:59] Okay, so it doesn't matter if a window takes uh many instructions. Overall, the number of instructions cannot be more than n.
+[057:10] Okay?
+[057:14] Okay. And so yeah.
+[057:16] Exactly.
+[057:18] Exactly. This is something you have to keep in mind every time we are we are lazy.
+[057:24] If we are lazy, it may happen that one iteration is much costly than other iterations.
+[057:33] And you need to measure the cost overall.
+[057:38] because that's what uh uh laziness uh implies.
+[057:43] This is uh okay. Bounding the number of operations is something that it's going to to happen uh many times in these codes, okay? And the argument is always the same. How many times we are inserting an element, how many times you are extracting that element.
+[058:00] Can
+[058:01] So bound the cost of something with respect to something else. Inserting n times.
+[058:07] cannot remove more than n times.
+[058:11] Okay.
+[058:13] So
+[058:16] Uh so now we need to write everything we said so far.
+[058:26] So
+[058:27] Lazy
+[058:29] Delipped.
+[058:35] Okay, so help me in uh writing the some
+[058:39] the the the the c the the solution we just discussed, okay? So we are sure we have we we understand everything.
+[058:48] Okay. What wa w what are we storing uh in the heap?
+[058:58] And
+[059:01] the index. Why why value and index? Value be because we are looking at the maximum and index because we want to say it's inside or outside the current width.
+[059:13] Hold.
+[059:53] Okay.
+[059:54] Now we know what we are storing it here in the heap.
+[059:59] How does the algorithm work?
+[060:06] what the algorithm is doing at every iteration.
+[060:16] Okay, at every
+[060:27] Insert the new element.
+[060:32] And then no?
+[060:38] Okay, so
+[060:40] So what we need to do is to check the current maximum.
+[060:44] and uh check if it is in the window. If it is in the window
+[060:49] We have the solution.
+[060:51] Otherwise destructive.
+[060:53] and do it again. So we have a while loop, right?
+[061:19] I'm going to close the door.
+[061:36] Okay.
+[061:38] Once we know that uh the max is in the window,
+[061:42] The max is the answer for our for our.
+[061:46] window. So report
+[061:55] That's all now. This is the idea.
+[061:58] Okay?
+[062:03] Okay.
+[062:05] So what's uh the algorithm?
+[062:12] Uh sorry, what's the time complexity of the algorithm?
+[062:22] Okay, it's
+[062:29] Uh logan.
+[062:34] Times
+[062:37] Well, times what?
+[062:39] times uh the number of insertions we are doing.
+[062:43] plus the number of instructions we are doing.
+[062:48] Yeah?
+[063:03] Okay, and that's the complexity of the algorithm.
+[063:07] Okay. How many insertions do we have?
+[063:18] Okay.
+[063:21] How many deletions do we have? So extractions.
+[063:30] Yeah.
+[063:31] cannot be more than the number of insertions.
+[063:37] because every element is inserted and removed once, at m inserted once and removed at most once.
+[063:47] So this is less than half.
+[063:53] So the overall complexity is
+[063:56] Enough.
+[063:58] No game.
+[064:05] That's all I love.
+[064:08] Okay.
+[064:11] Uh okay, so I'm pretty sure that uh I don't know how many algorithms uh c codes uh you have done in the last uh years.
+[064:23] There is uh aggregate engineering.
+[064:28] Okay, algorithmic design.
+[064:32] Okay. So
+[064:35] Bioinformatics.
+[064:38] Only few of you have done uh
+[064:42] one or two uh algorithm courses uh in the last years. So
+[064:50] It's okay if you are if if
+[064:53] given this uh scenario, it's okay if you are not uh
+[064:59] Fast enough in understanding these things, but it's something that you can learn.
+[065:05] uh pretty quickly, okay? Once we have done uh many exercises together, uh you will uh improve a lot in problem solving.
+[065:16] Okay? And it's very, very important to be able to, once you are faced with the task, understand what are the basic or classic data structures you have to use in order to make easy the solution of the problem task you have to solve.
+[065:34] Okay.
+[065:40] Okay. Uh
+[065:47] What do you think?
+[065:49] Uh Claude is able to understand uh
+[065:54] I also solve this problem with uh
+[065:59] Hippolyt.
+[066:04] Are you using uh
+[066:05] these kind of tools every day or not?
+[066:08] For coding? How many of you are using uh this for coding intensively?
+[066:17] It's something that uh everybody is doing now, so.
+[066:20] including industry.
+[066:25] Um
+[066:27] Yeah, okay, we will investigate this. As soon as we have all the solutions, uh we will try to ask uh okay, this is a very, very popular problem, so
+[066:39] Pro probably the the
+[066:43] This problem was already known at training times of probability.
+[066:47] all the possible solutions.
+[066:49] Uh yeah, but uh still interesting uh
+[066:55] Uh to to know what uh what uh
+[066:59] uh the the tools are doing now. In my experience, they are not uh very good at uh using uh algorithms.
+[067:09] I have to to to provide a lot of seeds in order to get what I want.
+[067:16] Usually they
+[067:18] go with the trivial solution.
+[067:23] still interesting.
+[067:25] Uh
+[067:26] Okay.
+[067:29] Sure.
+[067:30] This is uh what the
+[067:34] The our
+[067:37] Intuition
+[067:39] uh gives us so
+[067:41] We we heard maximum. We this m this keyword triggered us hip
+[067:51] And
+[067:52] Given
+[067:54] These uh
+[067:56] We
+[067:58] This data structure, we were unable to solve immediately, directly the problem, and
+[068:07] So we end up with this solution.
+[068:10] Okay. Which requires a bit of uh
+[068:14] A bit of some ideas in order to let it work. Okay?
+[068:23] But what if we were aware of all the data structures? So what do you need? Essentially you need to know three or four classic data structures and for each data structure you immediately know what's the problem they're solving.
+[068:41] What the priority queue asked for. Store a set, provide extract marks, report the max, insert any uh any possible element.
+[068:52] What are the next problems? Dictionary problem.
+[068:56] Dictionary problem is usually solved with hash functions.
+[069:04] The trivial usual solution for this. And what the problem is asking? Store a set.
+[069:14] We can insert an element, delete an element and search for an element.
+[069:22] together with auxiliary data data we want to store with each element, potentially. So it's essentially what the set and dictionary are providing us in Python.
+[069:35] Okay.
+[069:37] and what the map are usually giving us in uh other uh other langu languages. Okay. That's the the second problem, classic problem. What's the next one?
+[069:53] Okay, what are the data structures you you discussed during the first year?
+[070:01] Yep.
+[070:02] Hash map?
+[070:05] By research trees.
+[070:07] Okay. So
+[070:09] Keep priority queue.
+[070:12] hash map dictionary problem or an ordered map if you are using C
+[070:22] Unordered map, ordered maps.
+[070:26] Predecessor problem, which is usually solved with binary search trees. Okay?
+[070:32] Do you remember what the problem was providing us?
+[070:37] Okay, if there is something you should remember about these codes is what these classic data structures are providing us and what's the corresponding implementation in the language we are using, and what are the complexity of the operations.
+[070:56] Because these are classic data structures, not not because somebody decided, okay, let's classify this data structure as classic. No, it's because they are very popular and they're occurrent in every task we have we are solving. Okay?
+[071:14] It's not a mystery that every time you are using Python, sooner or later you will uh define the dictionary.
+[071:23] Okay? Yeah, but that's because mapping one element will to
+[071:30] corresponding value.
+[071:32] One key to the corresponding value is something which is needed very often in any problem. Okay?
+[071:44] Sure.
+[072:09] Okay. BST means bin SH trees. The first B means uh
+[072:15] Balanced.
+[072:16] Okay? There are many many ways to keep the BST balanced.
+[072:22] IBL T3s, two, three, threes.
+[072:27] Red and black trees and so on. How many of them do I remember?
+[072:33] None of that.
+[072:35] There is no way no no reason to remember the
+[072:41] Very technical details in each of these solutions. If you need to implement one, you read the the the the the idea once again.
+[072:51] uh but usually you you don't need. You just need to know the operations and uh use the standard implementation provided by uh your uh
+[073:05] programming language.
+[073:07] In Rust they implement uh uh uh B3.
+[073:13] Do you know what uh the B3 is?
+[073:16] It's a non-binary tree, essentially. It's uh a a tree in which the fun out is larger than two.
+[073:26] In a B binary tree, every node has at most two children. In a B tree, every node has at most B children.
+[073:38] Why increasing the number of children?
+[073:45] To reduce the number of levels.
+[073:48] Yeah.
+[073:54] Yeah. And what's the implication of this?
+[074:05] Okay, so if we have a binary tree
+[074:08] Uh the the height of the three is uh login base two of n.
+[074:16] Okay.
+[074:19] Uh
+[074:22] If uh it is uh
+[074:26] Uh
+[074:29] For now it is B.
+[074:33] log in base B of N. This is the number of levels.
+[074:39] But what's the cost of uh so so what
+[074:44] probably you you you you already remember the BST, okay? In the BST you have a node and the keys are such that all the ke the tree is built such that the all the keys in the left subtree are smaller than or equal to the key of the node and all the link the the node the the keys sorry in the right are greater than
+[075:09] the key in the node. Do you remember this? So you start from from the root and go down to the leaves. At each node you compare the key in the node with the the key you are looking for and you decide if you have to move left or right.
+[075:28] Do you remember this? Well, if you have the a binary tree, you need one key.
+[075:37] If you have uh a
+[075:39] B.
+[075:41] RE3.
+[075:44] Be we children.
+[075:46] How many keys do you need in an in the note?
+[075:53] Exactly.
+[075:55] Or if you want, it depends on the implementation, you need the B, B or B plus minus plus.
+[076:02] So what's the cost of deciding uh
+[076:05] to move uh
+[076:06] Wha So you have a key. You have B keys.
+[076:11] You compare the key with potentially all of them in order to decide in which children in which of the B children you have to move.
+[076:20] Okay.
+[076:21] So what's the cost of deciding in which shield uh I need to move?
+[076:30] B if you may do it trivially, scanning all of them or log B.
+[076:44] You can do linear scan or bioresearch.
+[076:50] In one case is B, in the other case is uh is uh log b.
+[076:57] Okay.
+[076:58] So the m the the complexity of the algorithm is not only the number of levels you have to traverse, but also the cost of each uh traversing each note.
+[077:11] In the case of two
+[077:14] Children?
+[077:15] The cost is constant because you need just to compare with the key and move left or right. But in case of B, it's not constant. It's uh log B.
+[077:25] So the complexity here is this times log b.
+[077:34] Okay? So it's not uh true that uh it's less.
+[077:44] Do you agree on this?
+[077:46] So fewer level doesn't mean faster.
+[077:50] From uh fastering okay.
+[077:54] Pure level doesn't mean so
+[077:57] Fewer comparisons.
+[078:01] So why we are we are using a a higher fan out.
+[078:10] Exactly. And that's uh the answer for every algorithm. Um
+[078:17] Not every, but most of them. The bottleneck is not the CPU. The bottleneck is the access uh to the memory. Okay? So if you have a B tree sorry, a binary tree, uh you have to access uh log n cache lines.
+[078:39] Okay.
+[078:41] Thus, each axis is unpredictable.
+[078:45] Because one t to in order to know which of the two I need to access, I need to compare the key and decide. So I cannot prefetch one of the two.
+[078:56] Okay, or I can prefetch both of them, but not just one of the two.
+[079:04] Okay, so I I load the cache line
+[079:09] to compare with just one key indication.
+[079:14] And I have log and
+[079:17] Cache line to load.
+[079:18] In case of B3,
+[079:21] I can
+[079:22] uh load the fewer cache lines because I'm uh
+[079:27] using all the data in the cache line.
+[079:31] From the CPO point of view I'm doing
+[079:34] The same number or more operations, but from a a cache point of view, I'm loading uh fewer cache lights. That's the the point. And that's why we are using uh B trees rather than binary sometimes.
+[079:52] Okay.
+[079:54] Is this convincing?
+[079:56] Okay. It's very good idea, especially if you want to
+[080:00] Very fast algorithms to keep cache lines and
+[080:06] memory in mind.
+[080:09] Uh because most of the time that's the bottom link.
+[080:13] Okay.
+[080:16] After this digression, let me
+[080:20] Let me uh
+[080:26] Let me present what are the
+[080:29] operations supported by
+[080:32] Uh
+[080:35] a solution to the predecessor problem, BSD in particular.
+[080:41] Okay, we are storing uh S.
+[080:44] And we support
+[080:52] the following operations.
+[080:55] Okay, insert.
+[080:59] Ex niasu.
+[081:03] Delete.
+[081:04] X from S
+[081:09] And search
+[081:14] x from x.
+[081:17] Okay.
+[081:19] All
+[081:20] Okay, these three operations are the one that
+[081:31] Define the dictionary
+[081:34] Problem.
+[081:36] uh I described it before, which is usually sold with ash
+[081:46] Map.
+[081:48] Okay? If you want to support insert, delete and search, use HMA.
+[081:55] Okay.
+[081:58] Then we have max and min.
+[082:08] Uh do you remember how to support min or max in a BST?
+[082:22] Yes, so so you start from the root, always go left until there is no other node.
+[082:31] Uh and that's the the mean.
+[082:34] Which cannot be which can be an internal node, not just a leaf. So it's not true that it's the leftmost leaf.
+[082:42] Because uh because if you ascent it like this
+[082:54] This is the mean, but it's not the leaf.
+[082:57] Always go left.
+[082:59] Always go right.
+[083:02] Uh and that's the mean and the max.
+[083:05] Cannot be, it's not always a leaf, can be an internal node, like in this case.
+[083:14] Do you agree?
+[083:16] You don't.
+[083:21] Yeah. No, no, no. This is not I mean, there are many other things here, okay? So th
+[083:28] Yes.
+[083:30] Balance doesn't mean that every internal node has two children. Balance means that for every node, the difference between the height of the left subtree and the height of the right subtree is more or less balanced.
+[083:46] More or less means uh
+[083:48] plus one, minus one, for example, mi it but it could be minus ten plus ten, okay? The only point is that must be somehow the difference between the height must be somehow kept under some some some bound.
+[084:06] Okay.
+[084:08] If this is the case, the the the tree must have logarithmic height.
+[084:14] Okay.
+[084:18] Something convincing.
+[084:20] So it doesn't necessarily mean
+[084:23] Perfect complete tree.
+[084:27] Perfect complete tree is balanced, but not every balanced tree is a perfect is a complete tree.
+[084:34] Okay.
+[084:40] Um yeah.
+[084:50] Finally, the two special operations.
+[084:56] Supported by a BST, so in the predecessor problem, are the
+[085:04] Predecessor and successor query.
+[085:09] Uh the predecessor asked for
+[085:13] The predecessor of a given key, X, which may not be in S in S.
+[085:21] X is in S or not, it doesn't matter.
+[085:25] And we are looking for the maximum element in the set.
+[085:32] Which is smaller than or equal to x. So the max y.
+[085:41] which is inex
+[085:45] And
+[085:47] X is
+[085:52] Y is smaller than or equal to x.
+[085:59] Okay.
+[086:02] The predecessor.
+[086:04] You see this? So if you have uh
+[086:08] S which is one, three, four, seven, eight. I give you x equal to five.
+[086:17] Okay.
+[086:19] These are all the elements in S which are smaller than or equal to five, and we are looking for the maximum, so four is the pre is the predecessor.
+[086:31] Okay.
+[086:35] Yeah, are you with me?
+[086:39] Okay, all the variations in ABST.
+[086:43] are supported in time proportional to the size of the set we are indexing.
+[086:53] Yeah?
+[086:56] Okay, so uh insert is uh start from the root, go down
+[087:04] till you end up in nothing, you insert the new node in that position and you connect it with its parent. Then potentially you rebalance the tree if needed.
+[087:19] Delete just go in the node you would like to delete. There are three cases based on the number of children of that node.
+[087:30] And uh based on the three cases if there is something you have to do. We don't want to enter into details here, but uh pretty easy. Uh min and max go left and go right, as we said. So always left or always light right. The successor and the predecessor are a little bit more harder, but can be supported as well.
+[087:54] all of them uh in logarithmic time.
+[087:59] Do you all uh remember this?
+[088:02] More or less.
+[088:03] Okay.
+[088:04] Question.
+[088:08] Okay.
+[088:09] Insertion, delete and search are supported by ABST.
+[088:15] But a subset of these just these operations is called the dictionary problem. And there is an hash mapper, hash based solutions, a lot of them actually. Solutions to support these three operations.
+[088:31] Uh maximine
+[088:34] Insertion and deletions are supported by a BST.
+[088:40] a limited uh subset of these operations are supported also by priority queues. So my question is, if there exists a solution, BST, which supports all the operations, why we have other
+[088:56] Two problems which are support which requires to support a subset of the operations and add some more restricted
+[089:07] Variant of them.
+[089:09] Why not always use the BST rather than HIP or HMAP?
+[089:18] I is the question clear? Just to make it more clear. Why if we have a DSD
+[089:25] Do we need HMAP or IPS?
+[089:30] if all the operations are already supported here.
+[089:34] Have you ever asked this question to yourself in the past?
+[089:41] Yeah, go on.
+[089:44] Search is that
+[089:48] Yeah, that's the exactly the point. So we have a subset of this problem.
+[089:54] problems, we are a subset of this.
+[089:57] Because we imagine that if we have fewer operations or less restrictions, well, we can have a faster solution.
+[090:13] That's exactly the point.
+[090:16] Indeed, if you have uh you only need insertion, deletion and search, it's better to use an hash map because it's faster.
+[090:25] If you need the max.
+[090:29] uh insert and you want to delete only the maximum element, it's better to use a heap.
+[090:37] Okay.
+[090:40] Probably it's faster, for sure it's smaller because you don't need to to store the structure of the three, just need to store a an array which represents the three.
+[090:52] Okay, so
+[090:54] So not only it's a good idea to
+[090:58] Extract from your task the basic operations you need.
+[091:05] But you only need to identify the solution which provides you exactly these operations and maybe not
+[091:16] Many of them, because as more operations you are supporting, slower you are.
+[091:23] Okay? So identify the solution, HMAP for example HIP or BST which provides this operation and potentially normal.
+[091:36] Okay.
+[091:40] Do you agree on this?
+[091:42] Some other restriction may be the
+[091:46] some property that you may uh have uh in your problem. For example, using uh integer key and small integer keys. In that case potentially a direct access could be better than a schmap variant out there.
+[092:04] or the D channel.
+[092:07] Huh? Are you with me? Good. So,
+[092:12] In this case uh
+[092:14] These operations are supported only by the BST predecessor program. So we need a BST.
+[092:23] Okay? Because we want to remove, insert and report the maximum.
+[092:28] All these operations are supported by the BST.
+[092:32] So what's the solution with BST?
+[092:36] Just trivial solution. Instead of keeping the the window uh just a sub-array.
+[092:46] Use a BST to store the window. Every time you insert a new key, you insert it in the BST. Every time you remove it, you remove it from the BST.
+[092:57] Nothing easier than this.
+[092:59] If you uh want to compute the maximum, just use the operation and you get it.
+[093:04] Okay?
+[093:06] So once we know who what's the solution that we had to reach,
+[093:15] Let's come back and uh
+[093:20] and uh show what uh what's the good approach once you are faced with the task.
+[093:26] Running example.
+[093:30] Trivia solution.
+[093:32] Extract what are the operations you need.
+[093:36] Identify what's the solution
+[093:41] That provides exactly that that operation.
+[093:44] 'Kay.
+[093:45] If you follow this approach, in ten minutes you get a
+[093:52] a good enough solution.
+[093:55] Okay? From S squared to what's the running time of the solution based on BST?
+[094:02] And locally.
+[094:04] This is the best we have seen so far.
+[094:07] Okay.
+[094:13] Gliding window maximum in
+[094:22] This amount of
+[094:26] Okay.
+[094:28] Solve.
+[094:30] We actually spent uh a lot of time today, almost two hours. Uh but in uh once you practice uh uh a bit with these kind of problems, which by the way are useful for interviews but are usual useful also in real life, okay? In your job
+[094:57] It's a good idea to decompose the task as done here to identify what are the basic operations you need, use the correct solution supporting that operation, get a reasonably fast solution for your task. Move on.
+[095:18] Okay? In ten minutes you can reach this point here. We spend two hours, but by spend uh two hours doing uh much more than this. Okay. Once you isolate the the operations and you are a clear picture what are the classic data structures, you reach this point uh in ten minutes and with the prompt to claude you have uh a solution to your task.
+[095:48] Okay.
+[095:52] Do you all agree on this?
+[095:55] Good questions?
+[095:58] Okay.
+[096:00] So let's stop here, but in the next lecture we will describe an optimal solution for this problem. So we can improve this solution by exploiting properties of the problem.
+[096:20] Doc solution for the blog.
+[096:22] This solution was okay. Indeed, the factor log k
+[096:30] from the optimal one, which takes uh linear time. Pretty good solution with uh essentially no effort.
+[096:38] We are going to see an optimal solution which is quite elegant.
+[096:43] But it needs uh more intellectual effort, okay. And you need to to think about the problem a lot.
+[096:53] Okay. Which is something will uh it's work to do.
+[096:59] If the task in your job is something which is repeated a lot.
+[097:04] If it is something you have to do once in a while, a quadratic solution will kill your application.
+[097:13] An L of A K will be super nice.
+[097:18] And there is no need to think uh to spend a lot ma many days on the problem to find a better solution. Okay? The optimal solution is needed only if this is in the hot loop in your application.
+[097:34] If not, this solution that you are able to find in ten minutes
+[097:39] is more than enough and you can move on.
+[097:42] Okay.
+[097:44] So in the next lecture we are going to see this, but I ask you, I'm going to ask you to take a look to the other problem that is in the slide.
+[097:55] lecture slide calling call it trapping rain water
+[098:01] Think about this problem, try to find a solution. We will discuss a solution for that problem in the next lecture.
+[098:08] Okay.
+[098:11] I really want your opinion about the lectures. So let me know how the

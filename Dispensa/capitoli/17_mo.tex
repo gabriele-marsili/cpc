@@ -1,0 +1,83 @@
+\chapter{Mo's algorithm}
+\label{cap:mo}
+\textit{Lezione L15 (registrazione del 16/11). Codice: \texttt{codice/src/mo.rs}. Esercizi: \texttt{practice} L15 E63, E64; problemi del corso: Powerful Array (mandatory), Tree and Queries.}
+
+\section{Perché serve}
+Il segment tree risponde a tutte le query che si ottengono \hlb{dividendo l'intervallo in sottointervalli e combinando le risposte}. \hlp{Alcune query non si combinano così.}
+Per alcune di queste c'è \textbf{Mo's algorithm}, con due condizioni: \hlb{query offline} (tutte note prima: si possono riordinare e poi restituire le risposte nell'ordine originale)
+e \hlb{nessun update}. (``Nessuno sa con precisione chi sia Mo.'')
+
+\parte{Un problema difficile: Powerful Array (CF 86D, mandatory)}
+$A$ di interi positivi, query $\textsf{power}(l,r)=\sum_{e} e\cdot K_e^2$, dove la somma è sui valori distinti $e$ di $A[l..r]$ e $K_e$ è il numero di occorrenze di $e$ in $A[l..r]$.
+Esempio: $A=[2,1,3,2,2,2,1,4]$, $\textsf{power}(1,6)=1\cdot2^2+3\cdot1^2+2\cdot3^2=25$.
+\hlp{Con un segment tree, per combinare due metà bisogna fondere i loro valori distinti}: una query costa quanto il numero di distinti, $\Theta(nq)$ in tutto. Obiettivo: \hlb{$\Theta((n+q)\sqrt n)$}.
+
+\section{Un problema più facile: Three or More}
+$A$ di \textbf{colori}; query $\textsf{three\_or\_more}(i,j)$ = quanti colori distinti compaiono \textbf{almeno 3 volte} in $A[i..j]$.
+Esempio: $A=[3,1,3,0,3,1,1,0,3,1,0,0]$: $(0,5)\to1$, $(1,9)\to2$, $(6,10)\to0$.
+Il segment tree fallisce di nuovo: le risposte 2 e 2 di due metà non fanno 4, lo stesso colore può essere contato due volte (o raggiungere 3 solo sommando le due metà).
+
+\parte{Passo 1: la soluzione ovvia}
+Per ogni query: contatori a zero, scansione di $A[i..j]$, \texttt{cont[A[k]] += 1}, e \hly{quando un contatore diventa esattamente 3, risposta $+1$}. \hlp{$\Theta(q\cdot n)$}.
+
+\parte{Passo 2: non ripartire da zero}
+\hlb{Passa dalla finestra della query precedente a quella successiva}, togliendo e aggiungendo elementi uno alla volta:
+\begin{itemize}[nosep]
+\item \texttt{add(k)}: contatore $+1$; se diventa 3, risposta $+1$;
+\item \texttt{remove(k)}: contatore $-1$; se diventa 2, risposta $-1$ (l'opposto di \texttt{add}).
+\end{itemize}
+Quattro cicli per query: allarga a sinistra, allarga a destra, restringi a sinistra, restringi a destra. \hlp{Nel caso peggiore è ancora $\Theta(qn)$} (query alternate lunghe e corte, a sinistra e a destra),
+ma \hly{il costo dipende dall'ordine delle query}: se avessero tutte lo stesso inizio, ordinandole per fine il costo totale sarebbe lineare.
+
+\begin{idea}[Passo 3: l'ordine di Mo]
+\hlb{Raggruppa le query per inizio in blocchi di $\sqrt n$ posizioni} (la query $(i,j)$ va nel gruppo $\lfloor i/\sqrt n\rfloor$), \hlb{ordina ogni gruppo per fine}, e risolvile in quest'ordine
+con il passo 2. In Python: \texttt{sorted(Q, key=lambda q: (q[0] // sqrt(n), q[1]))}.
+\end{idea}
+\begin{costo}
+\begin{itemize}[nosep]
+\item \textbf{Estremo destro}: dentro un gruppo le fini crescono, quindi si muove al più $n$ per gruppo; i gruppi sono $\sqrt n$: \hlb{$n\sqrt n$}.
+\item \textbf{Estremo sinistro}: resta dentro il blocco del gruppo, quindi si muove al più $\sqrt n$ \emph{per query}: \hlb{$q\sqrt n$} (più $O(n)$ per passare da un gruppo all'altro).
+\end{itemize}
+\textbf{Totale $\Theta((n+q)\sqrt n)$} chiamate di \texttt{add}/\texttt{remove}, più l'ordinamento. ``La magia: prendi un algoritmo super inefficiente, mettici davanti questo ordinamento, e diventa efficiente.''
+\end{costo}
+
+\section{Codice Rust}
+Il motore è generico: riceve lo stato e le funzioni \texttt{add}, \texttt{remove}, \texttt{risposta}. Ogni problema cambia solo queste tre.
+\codice{mo}{mo}
+\codice{mo}{three}
+\parte{Powerful Array con Mo}
+Basta scrivere \texttt{add} e \texttt{remove}: quando $K_e$ passa a $K_e+1$, il termine $e\cdot K_e^2$ diventa $e(K_e+1)^2$, cioè \hlb{aumenta di $e(2K_e+1)$}; togliendo, diminuisce di $e(2K_e-1)$.
+\codice{mo}{powerful}
+\begin{rustbox}
+\texttt{impl Fn(\&mut S, usize)}: un parametro che è una closure; \texttt{S} è il tipo dello stato, scelto da chi chiama.
+\texttt{struct Stato<'a> \{ a: \&'a [usize], \dots \}}: una struct che contiene un riferimento; \texttt{'a} dice che vive quanto l'array.
+\end{rustbox}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item L'ordine dei quattro cicli conta: \hly{prima allarga, poi restringi}, altrimenti la finestra può diventare ``negativa'' (\texttt{remove} su elementi mai aggiunti).
+\item Le risposte vanno rimesse nell'ordine originale delle query.
+\item La parte difficile è spesso \texttt{add}/\texttt{remove}: per l'RMQ servirebbe una struttura (heap con cancellazioni pigre o BST), $\Theta(\sqrt n\log n)$ per query: \hlp{peggio del segment tree}.
+      Mo conviene quando le risposte \emph{non si combinano} ma si aggiornano facilmente aggiungendo o togliendo un elemento.
+\end{itemize}
+\end{trappola}
+Mo funziona anche sugli alberi (esercizio \emph{Tree and Queries} nelle note del prof).
+
+\section{Domande d'orale}
+\begin{domanda}Quando si usa Mo's algorithm? Perché il segment tree non risolve Three or More o Powerful Array?\end{domanda}
+\begin{domanda}Descrivi \texttt{add} e \texttt{remove} per Three or More.\end{domanda}
+\begin{domanda}Perché spostarsi da una finestra all'altra è ancora quadratico nel caso peggiore?\end{domanda}
+\begin{domanda}Qual è l'ordine di Mo e perché dà $\Theta((n+q)\sqrt n)$?\end{domanda}
+\begin{domanda}Risolvi Powerful Array con Mo.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D17.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Query offline, array statico, risposta aggiornabile aggiungendo/togliendo un elemento. Il segment tree combina le risposte di sottointervalli, ma qui le risposte di due metà non si combinano (lo stesso colore compare in entrambe).
+\item \texttt{add}: contatore $+1$, se diventa 3 risposta $+1$. \texttt{remove}: contatore $-1$, se diventa 2 risposta $-1$.
+\item Dipende dall'ordine: query alternate lontane fanno spostare gli estremi di $\Theta(n)$ ogni volta.
+\item Gruppi di $\sqrt n$ inizi, ordinati per fine dentro il gruppo. L'estremo destro si muove $\le n$ per gruppo ($n\sqrt n$), il sinistro $\le\sqrt n$ per query ($q\sqrt n$).
+\item Stato: $K_e$ e la risposta corrente. \texttt{add}: risposta $+e(2K_e+1)$, poi $K_e{+}{+}$; \texttt{remove}: risposta $-e(2K_e-1)$, poi $K_e{-}{-}$. Con l'ordine di Mo: $\Theta((n+q)\sqrt n)$.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L15 E63} --- Powerful Array (mandatory: è anche il compito a voce del prof). Prima scrivi \texttt{add} e \texttt{remove} e provali sull'ordine originale delle query; poi aggiungi l'ordinamento di Mo.
+\textbf{E64} --- valori distinti in $A[l..r]$ con Mo.

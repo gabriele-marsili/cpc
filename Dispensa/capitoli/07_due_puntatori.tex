@@ -1,0 +1,134 @@
+\chapter{Two pointers}
+\label{cap:twopointers}
+\textit{Lezione L7 (07/10). Codice: \texttt{codice/src/due\_puntatori.rs}. Esercizi: \texttt{practice} L7 E28, E29, E31; problema del corso: Longest $k$-good segment (mandatory).}
+
+\medskip
+\begin{idea}[La tecnica]
+Due indici $i$ e $j$ che \hlb{si muovono solo in avanti} (o uno da ciascun estremo verso il centro). Ogni passo sposta almeno uno dei due, quindi i passi sono al più $2n$:
+\hlg{$\Theta(n)$ al posto dei $\Theta(n^2)$ di tutte le coppie $(i,j)$}. Funziona quando, se una coppia fallisce, si può dimostrare che \hly{uno dei due estremi non servirà mai più}.
+\end{idea}
+Non è una tecnica sofisticata, ma il prof insiste: \hly{tienila sempre nella checklist}. Checklist finora: strutture dati standard, binary search for the answer, two pointers.
+
+%=====================================================================
+\section{Riscaldamento: coppia con somma data \textsc{[extra]}}
+\parte{Il problema}
+Dato un array \textbf{ordinato} e un valore \textit{target}, trovare $i<j$ con $A[i]+A[j]=\textit{target}$. Ovvio: tutte le coppie, $\Theta(n^2)$.
+
+\parte{L'algoritmo e perché funziona}
+$i$ parte dall'inizio, $j$ dalla fine. Se $A[i]+A[j]<\textit{target}$, allora \hlb{$A[i]$ non funziona con nessun elemento rimasto}: lo sto già sommando con il più grande ($A[j]$) e non basta.
+Quindi $i\gets i+1$. Simmetricamente, se la somma è troppo grande, $A[j]$ è inutile: $j\gets j-1$. Ogni passo scarta un elemento per sempre: \hlg{$\Theta(n)$ tempo, $O(1)$ spazio}.
+\codice{due_puntatori}{coppia}
+
+%=====================================================================
+\section{Longest $k$-good segment (mandatory)}
+
+\parte{Il problema}
+\begin{definizione}
+Dati $A[1..n]$ e $k$, un sottoarray (contiguo) è \textbf{$k$-good} se contiene \textbf{al più $k$ valori distinti}. Trovare il più lungo. (Codeforces 616D.)
+\end{definizione}
+Esempio ($k=3$): $A=[1,1,2,3,3,4,4,1,3,2,3]$. Il sottoarray $[3,3,4,4,1,3]$ (posizioni 3--8, 0-based) ha 3 distinti ed è lungo 6, che è il massimo.
+
+\parte{Le soluzioni ovvie}
+\begin{itemize}[nosep]
+\item Tutti i $\Theta(n^2)$ sottoarray, e per ognuno contare i distinti: \hlp{$\Theta(n^3)$}.
+\item Come per Kadane ingenuo (L1): fissi l'inizio $i$ ed estendi la fine $j$ una posizione alla volta, tenendo un \textbf{multinsieme} (valore $\to$ occorrenze): \hlp{$\Theta(n^2)$}.
+\end{itemize}
+
+\begin{idea}
+Una \hlb{finestra $[L,R]$ che è sempre $k$-good}, con un dizionario valore $\to$ occorrenze nella finestra (il numero di chiavi è il numero di distinti).
+Allarga a destra; quando i distinti diventano $k+1$, restringi da sinistra finché non tornano $k$. \hly{Ricordati il massimo visto}.
+\end{idea}
+
+\parte{L'algoritmo}
+Per ogni $R=0,\dots,n-1$:
+\begin{enumerate}[nosep]
+\item aggiungi $A[R]$ al dizionario (+1 occorrenze);
+\item finché il dizionario ha più di $k$ chiavi: togli $A[L]$ (−1; \hlp{se arriva a 0 elimina la chiave}, altrimenti il numero di chiavi sarebbe sbagliato) e $L\gets L+1$;
+\item ora $[L,R]$ è la finestra $k$-good più lunga che finisce in $R$: confrontala con la migliore finora.
+\end{enumerate}
+
+\parte{Passo per passo}
+$A=[1,1,2,3,3,4,4,1,3,2,3]$, $k=3$ (posizioni 0-based). Mostro solo i passi in cui succede qualcosa.
+\begin{center}\small
+\begin{tabular}{clll}
+\toprule
+$R$ & entra & cosa succede & finestra, lunghezza\\
+\midrule
+0--4 & 1,1,2,3,3 & distinti $\{1,2,3\}$ & $[0,4]$, 5\\
+5 & 4 & 4 distinti: escono 1 e 1 (la chiave 1 sparisce) & $[2,5]$, 4\\
+6 & 4 & & $[2,6]$, 5\\
+7 & 1 & 4 distinti: esce il 2 & $[3,7]$, 5\\
+8 & 3 & & $[3,8]$, \textbf{6} $\leftarrow$ migliore\\
+9 & 2 & 4 distinti: escono 3, 3, 4, 4 (sparisce il 4; il 3 resta, è in pos.\ 8) & $[7,9]$, 3\\
+10 & 3 & & $[7,10]$, 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+Risposta: $[3,8]$, lunghezza 6. Nota che \hlp{i puntatori alla fine non sono sulla finestra ottima}: per questo serve il massimo corrente.
+L'esempio di uno studente a lezione: $[4,4,4,4,1,5,5,5,5]$, $k=1$: quando la finestra è sui 4 non puoi sapere quanti 5 arriveranno.
+
+\parte{Perché funziona}
+\textbf{Correttezza.} Se $[L,R]$ non è $k$-good, allora \hlb{nessuna finestra $[L,R']$ con $R'\ge R$ è $k$-good} (allargando, i distinti non diminuiscono).
+Quindi $L$ come inizio è inutile per sempre e lo possiamo scartare. Per ogni $R$ troviamo il più piccolo $L$ buono: \hly{implicitamente proviamo tutti gli inizi possibili}.
+\textbf{Costo.} Ogni posizione entra nella finestra una volta (quando $R$ la raggiunge) ed esce al più una volta (quando $L$ la supera): in tutto al più $2n$ operazioni sul dizionario.
+\begin{costo}
+$\Theta(n)$ tempo atteso con una hash map ($\Theta(n\log n)$ con un BST), spazio $O(k)$.
+\end{costo}
+
+\parte{Codice Rust}
+\codice{due_puntatori}{kgood}
+\begin{rustbox}
+\texttt{freq.get\_mut(\&a[l]).unwrap()} dà un riferimento mutabile al contatore (sappiamo che c'è, quindi \texttt{unwrap} è sicuro); \texttt{*c -= 1} lo decrementa.
+\texttt{r - l > best.1 - best.0} confronta le lunghezze senza rischi di \texttt{usize} negativi, perché $l\le r$ sempre.
+\end{rustbox}
+
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Non eliminare la chiave quando il contatore va a 0: \texttt{freq.len()} conta anche i valori spariti.
+\item Restituire la finestra finale invece della migliore.
+\item Usare \texttt{if} al posto di \texttt{while} per restringere: a volte bisogna togliere un'intera sequenza di valori uguali prima che i distinti calino.
+\end{itemize}
+\end{trappola}
+
+\parte{Alternativa: binary search for the answer sulla lunghezza}
+Un'idea di uno studente: ``trova il più lungo'' nasconde una risposta, la lunghezza $\lambda$.
+\begin{itemize}[nosep]
+\item \textbf{Predicato}: ``esiste una finestra lunga $\lambda$ con al più $k$ distinti?''. Si verifica con una \emph{sliding window} di lunghezza fissa: a ogni passo entra un elemento ed esce quello
+      di $\lambda$ posizioni prima, $O(1)$ ciascuno. $\Theta(n)$.
+\item \textbf{Monotono}: se esiste una finestra buona lunga $\lambda$, le sue sotto-finestre sono buone e più corte.
+\item \textbf{Costo}: $\Theta(n\log n)$; più precisamente $\Theta(n\log(n-k))$ perché la risposta è almeno $k$ (se $n\ge k$). \hlp{Più lento dei due puntatori}: di nuovo, una tecnica generale non garantisce la soluzione ottima.
+\end{itemize}
+\codice{due_puntatori}{kgood_bs}
+\begin{trappola}[Errore nell'esempio della lezione]
+Sull'esempio $[1,1,2,3,3,4,4,7,3,2,3]$ con $k=3$ il prof ha concluso $\lambda^*=5$ (e poi ne ha dubitato lui stesso). \hlp{È 6}: la finestra $[3,3,4,4,7,3]$ ha 3 distinti.
+L'errore è solo nel primo controllo ($\lambda=6$ giudicato ``no''); il metodo è giusto.
+\end{trappola}
+
+\section{Palindromi}
+Una stringa è palindroma se si legge uguale al contrario. Un puntatore all'inizio, uno alla fine: confronta e muoviti verso il centro. Se si incontrano senza differenze, è palindroma. $\Theta(n)$, $O(1)$.
+
+%=====================================================================
+\section{Domande d'orale}
+\begin{domanda}Che cos'è la tecnica two pointers e perché costa $\Theta(n)$?\end{domanda}
+\begin{domanda}Definisci il longest $k$-good segment. Soluzioni ovvie e loro costo.\end{domanda}
+\begin{domanda}Descrivi la soluzione con due puntatori ed eseguila su un esempio. Perché è corretta?\end{domanda}
+\begin{domanda}Perché bisogna tenere il massimo corrente? Fai un esempio.\end{domanda}
+\begin{domanda}Si può risolvere il $k$-good con la binary search for the answer? Costo? Perché è peggio?\end{domanda}
+\begin{domanda}Coppia con somma data in un array ordinato: algoritmo e correttezza.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D7.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Due indici che avanzano soltanto; ogni iterazione ne sposta almeno uno, quindi le iterazioni sono al più $2n$. Serve un argomento che dica che, quando un estremo fallisce, è inutile per sempre.
+\item Sottoarray con al più $k$ distinti, il più lungo. Tutti i sottoarray con conteggio: $\Theta(n^3)$; fissato l'inizio, estensione con multinsieme: $\Theta(n^2)$.
+\item Finestra con dizionario delle occorrenze; $R$ allarga, $L$ restringe finché i distinti sono $\le k$; massimo corrente.
+      Corretta perché se $[L,R]$ non è buona nessuna $[L,R']$ con $R'\ge R$ lo è: $L$ si scarta per sempre. Ogni elemento entra ed esce una volta: $\Theta(n)$ atteso.
+\item I puntatori non si fermano sulla finestra ottima: su $[4,4,4,4,1,5,5,5,5]$ con $k=1$ la finestra dei 4 non sa quanti 5 arriveranno, e alla fine i puntatori sono sui 5.
+\item Sì: predicato ``esiste una finestra di lunghezza $\lambda$ buona?'' con sliding window in $\Theta(n)$, monotono; $\Theta(n\log n)$. Peggio dei due puntatori di un fattore logaritmico.
+\item $i$ all'inizio, $j$ alla fine; se la somma è piccola $A[i]$ è inutile (anche col massimo non basta), se è grande $A[j]$ è inutile. $\Theta(n)$.
+\end{enumerate}
+
+\section{Esercizi}
+\begin{itemize}[nosep]
+\item \textbf{L7 E29} --- Longest $k$-good segment (mandatory). Prima rifai a mano la tabella di questo capitolo.
+\item \textbf{L7 E28} --- coppia con somma data. \textbf{L7 E31} --- la versione con binary search (facoltativo).
+\end{itemize}

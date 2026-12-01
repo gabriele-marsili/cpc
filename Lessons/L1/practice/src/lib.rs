@@ -45,8 +45,8 @@ pub fn max_subarray(a: &[i64]) -> i64 {
     let mut max_sum = a[0];
 
     for &el in &a[1..] {
-        current_sum = (current_sum + el).max(el);
-        max_sum = max_sum.max(current_sum);
+        current_sum = (current_sum + el).max(el); //somma corrrente = somma di last sum + current el se aumenta, altriment curr el 
+        max_sum = max_sum.max(current_sum); //mantengo la massima somma trovata fino ad ora 
     }
 
     max_sum
@@ -69,6 +69,20 @@ pub fn missing_number(a: &[u32]) -> u32 {
     }
 
     xor_all
+}
+
+pub fn missing_number_2(a:&[u32]) -> u32 { //usando somma attesa
+    let n = a.len() as u32;
+    let mut expected_s = 0;
+    for i in 1..n {
+        expected_s += n
+    }
+
+    for el in a {
+        expected_s -= el
+    }
+
+    expected_s
 }
 
 #[cfg(test)]

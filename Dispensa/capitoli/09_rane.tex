@@ -1,0 +1,122 @@
+\chapter{BST come strumento: Frogs and Mosquitoes}
+\label{cap:rane}
+\textit{Lezione L9 (14/10). Codice: \texttt{codice/src/rane.rs}. Esercizi: \texttt{practice} L9 E39, E42; problema del corso: Frogs and Mosquitoes (mandatory, CF 609F).}
+
+\medskip
+\begin{idea}[Perché questo capitolo]
+Un problema ``buffo'' che è in realtà un problema serio, la \hlb{dynamic 1D point location}. Insegna a usare un \hlb{BST (insieme ordinato) come strumento}: predecessore, successore,
+cancellazioni. E ripete l'argomento ammortizzato: \hly{ogni oggetto viene eliminato al più una volta}.
+\end{idea}
+
+\section{Il problema}
+\begin{definizione}
+$n$ rane sull'asse $x$: la rana $i$ sta in $x_i$ e ha una lingua lunga $t_i$, quindi \textbf{copre l'intervallo $[x_i,x_i+t_i]$}.
+Arrivano $m$ zanzare \textbf{una alla volta}; la zanzara $j$ atterra in $b_j$ e ha dimensione $a_j$.
+\begin{itemize}[nosep]
+\item Una rana mangia una zanzara se $b_j\in[x_i,x_i+t_i]$; poi la sua \textbf{lingua cresce}: $t_i\gets t_i+a_j$.
+\item Se più rane possono mangiarla, la mangia \textbf{quella più a sinistra}.
+\item Se nessuna la raggiunge, la zanzara \textbf{resta lì}: una lingua che cresce più tardi potrebbe raggiungerla (e allora crescerebbe ancora, e così via).
+\end{itemize}
+Output: per ogni rana, quante zanzare ha mangiato e la lunghezza finale della lingua. Obiettivo: \hlb{$\Theta((n+m)\log(n+m))$}.
+\end{definizione}
+\hlp{L'ordine di arrivo fa parte dell'input}: una rana che mangia prima può crescere abbastanza da ``rubare'' la zanzara successiva a un'altra.
+
+\textbf{Il problema serio dietro.} \hlb{Point location}: dati degli oggetti e un punto, trovare l'oggetto che lo contiene. In 1D gli oggetti sono intervalli; se gli intervalli cambiano è
+\emph{dinamica}. La difficoltà cresce molto con la dimensione, e il dinamico è di solito più difficile dello statico. Qui siamo in un caso speciale un po' più facile:
+\hly{gli intervalli crescono, e solo verso destra}.
+
+\section{La soluzione, un problema alla volta}
+\parte{Idea di partenza: il predecessore}
+Ordina le rane per $x$ e, per ora, supponi che le lingue non si sovrappongano. Per la zanzara $b_j$ la rana candidata è il \hlb{predecessore di $b_j$}: la rana con il più grande $x_i\le b_j$.
+Poi un solo controllo: se $b_j\le x_i+t_i$ la mangia, altrimenti nessuno la mangia (per ora). Su un array ordinato è una ricerca binaria, $O(\log n)$.
+
+\parte{Problema 1: rane sovrapposte}
+Se due lingue si sovrappongono e la zanzara cade nella parte comune, \hlp{il predecessore non è più la rana giusta} (vogliamo quella più a sinistra).
+Esempio della lavagna: rane $[1,10],[3,14],[4,13],[6,18]$, zanzara in 11: il predecessore è la rana in 6, ma la mangia quella in 3.
+Tornare indietro una rana alla volta è lineare; la ricerca binaria non funziona perché ``questa rana contiene il punto?'' \hlp{non è monotono}.
+\textbf{Soluzione: rendere gli intervalli disgiunti}, con un preprocessing per $x$ crescente:
+\begin{itemize}[nosep]
+\item rana \textbf{completamente contenuta} in una precedente: \hly{non mangerà mai niente} (quella a sinistra mangia tutto ciò che lei potrebbe mangiare): si elimina;
+\item rana \textbf{sovrapposta in parte}: si \hly{sposta il suo inizio} subito dopo la fine della precedente. Attenzione: si taglia solo l'inizio usato per la ricerca, la rana continua a esistere con la sua lingua vera.
+\end{itemize}
+Dopo il preprocessing ($O(n\log n)$) gli intervalli sono disgiunti e \hlg{il predecessore è di nuovo la rana giusta}.
+
+\parte{Problema 2: le lingue crescono}
+Quando una rana mangia, il suo intervallo si allunga e \hlp{può tornare a coprire le rane successive}. Si ripara subito: guarda la rana successiva (il \textbf{successore}):
+\begin{itemize}[nosep]
+\item se è \textbf{coperta del tutto}, eliminala e guarda la successiva;
+\item se è \textbf{coperta in parte}, sposta il suo inizio dopo la nuova fine e \textbf{fermati};
+\item se \textbf{non si sovrappone}, fermati.
+\end{itemize}
+Un passo può toccare molte rane (una zanzara enorme), ma \hlg{tutte tranne l'ultima vengono eliminate, e ogni rana è eliminata al più una volta}: in tutto $O(n\log n)$.
+(Il prof: ``quante volte abbiamo già visto questo argomento? Quasi sempre.'')
+\begin{definizione}[La struttura dati]
+Le rane vive stanno in un \textbf{BST ordinato per inizio (corrente)}, con la lingua come informazione satellite. Perché un BST e non un array ordinato?
+\hlb{Perché si eliminano rane e si cambiano inizi} (cambiare l'inizio = togliere e reinserire).
+\end{definizione}
+
+\parte{Problema 3: le zanzare in attesa}
+Le zanzare non mangiate vanno in un \hlb{secondo BST, ordinato per posizione}. Una zanzara in attesa può diventare mangiabile solo quando una lingua si allunga:
+ogni volta che la rana $i$ cresce, cerca il \textbf{successore di $x_i$} tra le zanzare in attesa; se è $\le x_i+t_i$, toglila e dalla alla rana (che crescerà ancora); ripeti finché non ce ne sono più.
+Il prof suggerisce di scriverlo come due procedure che si chiamano a vicenda (``inserisci una zanzara'' e ``data una rana, controlla le zanzare in attesa''); nel codice qui sotto è un unico ciclo.
+
+\begin{costo}
+Preprocessing $O(n\log n)$. Ogni zanzara: un predecessore, $O(\log n)$. Riparare le rane: $O(n\log n)$ in tutto (ogni rana eliminata una volta).
+Zanzare in attesa: ognuna inserita e tolta al più una volta, $O(m\log m)$. \textbf{Totale $O((n+m)\log(n+m))$}, con due BST.
+(Si scrive $n+m$ quando non si sa quale dei due è più grande; asintoticamente è lo stesso di $\max(n,m)$.)
+\end{costo}
+
+\section{Passo per passo: l'esempio di Codeforces}
+Rane $(x,t)$: $(10,2),(15,0),(6,1),(0,1)$. Zanzare $(b,a)$ in ordine: $(110,10),(1,1),(6,0),(15,10),(14,100),(12,2)$.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+zanzara & cosa succede & intervalli dopo\\
+\midrule
+$(110,10)$ & nessuno la raggiunge: in attesa & $[0,1],[6,7],[10,12],[15,15]$\\
+$(1,1)$ & la rana in 0 la mangia, lingua 2 & $[0,2],\dots$\\
+$(6,0)$ & la rana in 6 (lingua resta 1) & \\
+$(15,10)$ & la rana in 15 (lingua 0, arriva esattamente a 15), lingua 10 & $\dots,[15,25]$\\
+$(14,100)$ & 14 è dopo 12 e prima di 15: in attesa & \\
+$(12,2)$ & la rana in 10 la mangia: lingua 4, arriva a 14 & \\
+& $\Rightarrow$ mangia $(14,100)$: lingua 104, arriva a 114 & la rana in 15 è coperta: eliminata\\
+& $\Rightarrow$ mangia $(110,10)$: lingua 114 & $[10,124]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Risultato (nell'ordine dell'input): $(3,114),(1,10),(1,1),(1,2)$. La rana in 15 viene eliminata ma conserva quello che aveva mangiato.
+
+\section{Codice Rust}
+\codicelungo{rane}{rane}
+\begin{rustbox}
+Predecessore in un \texttt{BTreeMap}: \texttt{bst.range(..=b).next\_back()} (l'ultima chiave $\le b$). Successore: \texttt{range(s + 1..).next()}.
+\texttt{match chi \{ Some((inizio, id)) if \dots => \dots, \_ => \dots \}}: un \texttt{match} con una condizione (\emph{guard}) sul ramo.
+\texttt{attesa.entry(b).or\_default().push(a)}: crea il vettore se manca e aggiunge.
+\end{rustbox}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Dopo aver tagliato l'inizio di una rana, la sua chiave nel BST è $>x_i$: per cercare le rane successive parti dalla \emph{chiave}, non da $x_i$, altrimenti ritrovi la rana stessa.
+\item Più zanzare possono atterrare nello stesso punto: il BST delle zanzare deve ammettere duplicati (qui: posizione $\to$ lista).
+\item Le zanzare in attesa vanno date \hlp{solo alla rana che le mangia davvero}, altrimenti la complessità peggiora.
+\end{itemize}
+\end{trappola}
+
+\section{Domande d'orale}
+\begin{domanda}Descrivi Frogs and Mosquitoes. Che problema ``serio'' nasconde?\end{domanda}
+\begin{domanda}Perché il predecessore funziona solo se gli intervalli sono disgiunti? Come si rendono disgiunti?\end{domanda}
+\begin{domanda}Cosa succede quando una lingua cresce? Perché il costo totale resta $O(n\log n)$?\end{domanda}
+\begin{domanda}Come si gestiscono le zanzare non mangiate?\end{domanda}
+\begin{domanda}Costo totale, e perché servono BST e non array ordinati.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D9.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Rane come intervalli, zanzare come punti che arrivano in ordine; la più a sinistra mangia e cresce; le zanzare non mangiate aspettano. È dynamic 1D point location, con intervalli che crescono solo a destra.
+\item Con sovrapposizioni il predecessore può non essere la rana più a sinistra che copre il punto, e ``contiene il punto?'' non è monotono. Preprocessing per $x$: le contenute si eliminano, le sovrapposte si tagliano all'inizio.
+\item Si guardano le successive: quelle coperte del tutto si eliminano, la prima coperta in parte si taglia e ci si ferma. Ogni rana è eliminata una volta sola: ammortizzato $O(n\log n)$.
+\item In un BST per posizione; quando una rana cresce si cerca il successore di $x_i$ tra loro e, se la lingua lo raggiunge, lo si mangia e si ripete.
+\item $O((n+m)\log(n+m))$. I BST servono perché si eliminano rane, si cambiano inizi e si inseriscono/tolgono zanzare: un array ordinato costerebbe lineare per ogni modifica.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L9 E39} --- Frogs and Mosquitoes (mandatory). Procedi per gradi, come il capitolo: prima solo il predecessore (intervalli disgiunti e fissi, è \textbf{E42}), poi il preprocessing,
+poi le lingue che crescono, infine le zanzare in attesa. Per i test, scrivi prima una forza bruta $O(nm)$.

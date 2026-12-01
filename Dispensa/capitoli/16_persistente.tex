@@ -1,0 +1,74 @@
+\chapter{Segment tree persistente}
+\label{cap:persistente}
+\textit{Lezione L15 (registrazione del 16/11). Codice: \texttt{codice/src/segment\_tree.rs}. Esercizi: \texttt{practice} L15 E62.}
+
+\section{Che cos'è la persistenza}
+La struttura ha un \hlb{tempo}: le operazioni che la modificano lo fanno avanzare di 1; \hlb{le query possono indicare un tempo $t$} e ottengono la risposta che la struttura avrebbe dato al tempo $t$.
+``Il tempo diventa una dimensione in più.''
+\begin{definizione}[Persistent range sum]
+\textsf{Add}$(i,v)$ (fa avanzare il tempo) e \textsf{RangeSum}$(i,j,t)$ = la somma di $A[i..j]$ \textbf{com'era al tempo $t$}.
+\end{definizione}
+Esempio della lavagna: l'albero di $A=[3,1,-2,4,6,13,2,0]$ (radice 27), poi $\textsf{Add}(3,10)$ al tempo 1 e $\textsf{Add}(7,20)$ al tempo 2.
+
+\section{Tre tentativi}
+\parte{Tentativo 1: una copia per ogni versione}
+Dopo ogni update copia tutto l'albero. Query $\Theta(\log n)$, ma \hlp{\textsf{Add} $\Theta(n)$ e spazio $\Theta(t\cdot n)$}. ``Non sfrutta niente: qualsiasi struttura si rende persistente così.''
+
+\parte{Tentativo 2: una storia in ogni nodo}
+Un \textsf{Add} cambia solo i $\Theta(\log n)$ nodi del cammino. Ogni nodo cambiato ricorda la modifica con il suo tempo: \hlb{una lista di coppie (tempo, valore)}.
+\begin{itemize}[nosep]
+\item Una hash map tempo $\to$ valore \hlp{non va}: la query al tempo $t$ vuole la coppia con \hlb{il tempo più grande $\le t$}, e $t$ di solito non è una chiave. Serve un predecessore.
+\item La lista resta ordinata \hlg{gratis}: i tempi crescono, si aggiunge in fondo. Il predecessore è una ricerca binaria.
+      Il prof: ``la ricerca binaria è un'arma, un albero binario di ricerca è un cannone'': il BST serve solo per inserimenti arbitrari.
+\end{itemize}
+Spazio $\Theta(n+t\log n)$, \textsf{Add} $\Theta(\log n)$, ma \hlp{query $\Theta(\log n\cdot\log t)$}: una ricerca binaria in ognuno degli $O(\log n)$ nodi visitati.
+\begin{idea}[La lezione]
+Il tentativo 2 è \hlp{più potente del necessario}: funzionerebbe anche se un update cambiasse $\log n$ nodi \emph{a caso}. ``Se una soluzione è più potente di ciò che serve, prova a romperla:
+progetta qualcosa di meno potente, perché la potenza costa.'' Ciò che abbiamo davvero: \hlb{i nodi cambiati stanno su un unico cammino radice--foglia}.
+\end{idea}
+
+\parte{Tentativo 3: path copying}
+\begin{itemize}[nosep]
+\item Un \hlb{array di radici}, una per tempo: per interrogare il tempo $t$ si parte da \texttt{radici[t]}.
+\item \textsf{Add}, partendo dall'ultima radice: \hlb{copia ogni nodo del cammino} (con il nuovo valore), \hlb{tieni l'altro figlio com'è} (puntatore al nodo vecchio), collega la copia al padre copiato; la nuova radice va nell'array.
+\item Da \texttt{radici[0]} si vede l'albero originale (le copie non sono raggiungibili da lì), da \texttt{radici[1]} l'albero dopo il primo update, e così via.
+      \hlp{Non è più un albero}: un nodo può avere più padri.
+\end{itemize}
+Nell'esempio: il primo update copia la foglia 3 ($4\to14$), $[2,3]$ ($2\to12$), $[0,3]$ ($6\to16$), radice ($27\to37$); il secondo copia la foglia 7 ($0\to20$), $[6,7]$ ($2\to22$), $[4,7]$ ($21\to41$),
+radice ($37\to57$), e la nuova radice ha come figlio sinistro il 16 della versione 1.
+\begin{costo}
+\textsf{Add} $\Theta(\log n)$, \textsf{RangeSum}$(i,j,t)$ $\Theta(\log n)$, spazio $\Theta(n+t\log n)$ (un nodo nuovo per livello per update).
+\end{costo}
+\codicelungo{segment_tree}{pers}
+\begin{rustbox}
+I nodi stanno in un vettore (\emph{pool}) e i figli sono indici in quel vettore. \hlp{Il layout implicito $2u$, $2u+1$ non si può usare}: un nodo ha più padri.
+\texttt{let mut copia = self.pool[u];} copia il nodo (\texttt{\#[derive(Clone, Copy)]}): il vecchio resta intatto.
+\end{rustbox}
+
+\section{A che serve interrogare il passato}
+\hly{Trasforma una scansione in una struttura dati.} Se la versione $t$ contiene i primi $t$ elementi di una sequenza, una query sulla versione $t$ è una query su un prefisso, e
+\hlb{la differenza di due versioni risponde a una query su un intervallo}.
+\begin{itemize}[nosep]
+\item \textbf{Quanti valori di $A[i..j]$ sono $<x$?} Albero \hly{indicizzato per valore} (conteggi); si inserisce $A[0],A[1],\dots$ uno alla volta, una versione per inserimento. Allora
+      \[ \textsf{count}(i,j,x)=\textsf{RangeSum}(0,x-1,\ j+1)-\textsf{RangeSum}(0,x-1,\ i). \]
+      Esempio: $A=[5,1,3,1,4,7,2,1]$, $\textsf{count}(2,6,4)$: $A[2..6]=3,1,4,7,2$, i valori $<4$ sono 3. $O(\log V)$ a query, \hlg{online}.
+\item \textbf{Il $k$-esimo più piccolo in $A[i..j]$}: si scende nelle versioni $j+1$ e $i$ insieme; in ogni nodo la differenza dei conteggi dei due figli sinistri dice quanti valori di $A[i..j]$ cadono a sinistra:
+      se sono $\ge k$ vai a sinistra, altrimenti a destra togliendoli da $k$ (come \textsf{Search}).
+\end{itemize}
+Senza persistenza: tutte le $n+1$ versioni ($\Theta(nV)$ spazio), o rispondere offline. Con il path copying tutte le versioni costano $O(V+n\log V)$.
+\codice{segment_tree}{passato}
+
+\section{Domande d'orale}
+\begin{domanda}Che cos'è una struttura persistente? Definisci la persistent range sum.\end{domanda}
+\begin{domanda}Descrivi i tre tentativi con i loro costi. Perché la hash map tempo $\to$ valore non funziona?\end{domanda}
+\begin{domanda}Come funziona il path copying? Perché non si può usare il layout $2u$, $2u+1$?\end{domanda}
+\begin{domanda}A che serve interrogare il passato? Fai l'esempio ``quanti valori $<x$ in $A[i..j]$''.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D16.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Una struttura che risponde a query su qualsiasi versione passata. \textsf{Add} crea una nuova versione; \textsf{RangeSum}$(i,j,t)$ risponde sulla versione $t$.
+\item Copia completa: $\Theta(n)$ per \textsf{Add}, spazio $\Theta(tn)$. Storia nei nodi: \textsf{Add} $\log n$, spazio $n+t\log n$, query $\log n\log t$. Path copying: tutto $\Theta(\log n)$, spazio $n+t\log n$.
+      La hash map trova solo tempi esatti; serve il predecessore di $t$.
+\item Si copia il cammino modificato e le copie puntano ai sottoalberi non toccati; un array di radici, una per tempo. I nodi condivisi hanno più padri, quindi servono puntatori/indici espliciti.
+\item Una versione per prefisso: una query su un intervallo diventa la differenza tra due versioni. Albero per valore, versione $t$ = conteggi di $A[0..t-1]$; $\textsf{count}(i,j,x)$ = versione $j+1$ meno versione $i$ su $[0,x-1]$.
+\end{enumerate}

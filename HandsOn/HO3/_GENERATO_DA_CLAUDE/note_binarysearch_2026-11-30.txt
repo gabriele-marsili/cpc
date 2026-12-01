@@ -1,0 +1,215 @@
+  1  
+  2  
+  3        Binary search is undoubtedly one of computer science’s most well-known and fundamental algorithms. This elegant and efficient algorithm searches for a given key within a sorted array of \(n\) items.
+  4  
+  5  Binary search repeatedly divides the search range in half until the target element is found or the search range becomes empty, resulting in a time complexity of \(O(\log n)\). This is one of the easiest applications of the Divide-and-Conquer paradigm.
+  6  
+  7  #### Divide-and-Conquer Paradigm
+  8  
+  9  The divide-and-conquer paradigm tackles a complex problem by breaking it down into smaller, more manageable subproblems of the same type. These subproblems are addressed recursively, and their solutions are combined to yield the solution for the original problem.
+ 10  
+ 11  More precisely, a divide-and-conquer-based algorithm follows three main steps:
+ 12  
+ 13  Divide: The initial problem instance is partitioned into smaller subinstances of the same problem.
+ 14  
+ 15  Solve: These subinstances are then solved recursively. If a subinstance reaches a certain manageable size, a straightforward approach is employed to solve it directly.
+ 16  
+ 17  Combine: The solutions obtained from the subinstances are combined to obtain the final solution for the original, larger instance of the problem.
+ 18  
+ 19  #### Binary Search Implementation
+ 20  
+ 21  We can apply the above paradigm to search for a key in a sorted array of \(n\) elements within \(O(\log n)\) comparisons.
+ 22  
+ 23  Divide: The array is divided into two roughly equal halves, centering around the middle element of the array.
+ 24  
+ 25  Solve: Compare the middle element of the array with the searched key. If the middle element is a match, the search stops successfully. If not, we recursively search for the key only in the one of the two halves that may contain it, based on whether the desired key is greater or lesser than the middle element.
+ 26  
+ 27  Combine: There is nothing to combine. The algorithm simply reports the final answer.
+ 28  
+ 29  A Rust implementation of binary search is the following.
+ 30  
+ 31  fn binary_search<T: Ord>(arr: &[T], key: T) -> Option<usize> {
+ 32      let mut low = 0;
+ 33      let mut high = arr.len();
+ 34  
+ 35      while low < high {
+ 36          let middle = low + (high - low)/2;
+ 37  
+ 38          match key.cmp(&arr[middle]) {
+ 39              std::cmp::Ordering::Equal   => return Some(middle),
+ 40              std::cmp::Ordering::Less    => high = middle,
+ 41              std::cmp::Ordering::Greater => low = middle + 1,
+ 42          }
+ 43      }
+ 44      None
+ 45  }
+ 46  
+ 47  The generic implementation above works for types that are Ord. Ord is the trait for types that form a total order. The method cmp returns an Ordering between two elements, in our case the key we are looking for and the element in the middle.
+ 48  We use the result of this comparison to check for a match or to move either low after middle or high to middle. Note that the position high is not included in the range.
+ 49  
+ 50  It is worth noticing the expression middle = low + (high - low)/2 to compute the position in the middle of the current range.
+ 51  A lot of existing implementations on the net use instead the expression middle = (low + high) / 2, which is buggy in general (e.g. with 32-bit integers, as in many languages, or in the generic search below).
+ 52  Indeed, it overflows if low + high exceeds the maximum value of the type.
+ 53  
+ 54  It is also important to observe that when there are multiple occurrences of the searched key, the function returns the position of the first encountered occurrence, not necessarily the first occurrence in the vector.
+ 55  This behavior aligns with the implementation of binary search in the Rust Standard Library.
+ 56  However, it is often very useful to report the position of the first (or last) occurrence of the searched key. We can obtain this behavior with the following implementation.
+ 57  
+ 58  fn binary_search<T: Ord>(arr: &[T], key: T) -> Option<usize> {
+ 59      let mut low = 0;
+ 60      let mut high = arr.len(); // note that high is excluded
+ 61  
+ 62      let mut ans = None;
+ 63  
+ 64      while low < high {
+ 65          let middle = low + (high - low) / 2;
+ 66  
+ 67          match key.cmp(&arr[middle]) {
+ 68              std::cmp::Ordering::Equal => {
+ 69                  ans = Some(middle);
+ 70                  high = middle
+ 71              }
+ 72              std::cmp::Ordering::Less => high = middle,
+ 73              std::cmp::Ordering::Greater => low = middle + 1,
+ 74          }
+ 75      }
+ 76  
+ 77      ans
+ 78  }
+ 79  
+ 80  In this implementation, when a match is found, we do not immediately return its position.
+ 81  Instead, we update the ans variable and set high to the position of this occurrence.
+ 82  This way, we continue the search in the first half of the array, seeking additional occurrences of the key. If there are more matches, ans will be further updated with smaller positions.
+ 83  
+ 84  As a useful exercise you could try to modify the code above to return the smallest position such that the element at that position is greater than or equal to key. In other words, if the key is not in the slice, it returns the position of its successor.
+ 85  
+ 86  Instead of implementing the code above, we can find the first (or even the last) occurrence of a key with the partition_point method of the standard library. This method is even more generic than our code above. Indeed, it returns the index of the partition point of a slice that is partitioned according to the given predicate (all elements satisfying it come first).
+ 87  
+ 88  #### Binary Search the Answer
+ 89  
+ 90  Consider a problem where all the possible candidate answers are restricted to a range of values between certain low and high possible answers. In other words, any candidate answer \(x\) falls within the range [low, high).
+ 91  We also have a boolean predicate pred defined on the candidate answers that tells us if an answer is good or not for our aims. Our goal is to find the largest good answer.
+ 92  
+ 93  When no assumptions are made about the predicate, we cannot do better than evaluating the predicate on all the possible answers. So, the number of times we evaluate the predicate is \(\Theta(n)\), where \(n = high-low\) is the number of possible answers.
+ 94  
+ 95  Instead, if the predicate is monotone, i.e., if it is true on all the candidates up to some value and false on all those after it, we can binary search the answer to find it with \(\Theta(\log n)\) evaluations. This strategy is implemented by the generic function below.
+ 96  
+ 97  use num::FromPrimitive;
+ 98  use num::Num;
+ 99  use std::cmp::PartialOrd;
+100  
+101  fn binary_search_range<T, F>(low: T, high: T, pred: F) -> Option<T>
+102  where
+103      T: Num + PartialOrd + FromPrimitive + Copy,
+104      F: Fn(T) -> bool,
+105  {
+106      let mut low = low;
+107      let mut high = high;
+108  
+109      let mut ans = None;
+110  
+111      while low < high {
+112          let middle = low + (high - low) / FromPrimitive::from_u64(2).unwrap();
+113  
+114          match pred(middle) {
+115              true => {
+116                  low = middle + T::one();
+117                  ans = Some(middle)
+118              }
+119              false => high = middle,
+120          }
+121      }
+122  
+123      ans
+124  }
+125  
+126  The function takes the extremes (of type T) of the range and the predicate as arguments.
+127  We use the external crate Num to require some basic arithmetic operations for type T. The function returns the largest element of the range satisfying the predicate, or None if there is no such element.
+128  
+129  Let’s use this function to solve problems.
+130  
+131  ##### Square Root
+132  
+133  An example is the problem Sqrt.
+134  
+135    Square Root
+136  
+137    We are given a non-negative integer \(v\) and we want to compute the square root of \(v\) rounded down to the nearest integer.
+138  
+139  The possible answers are in \([0, v]\). For each candidate answer \(x\), the predicate is \(p(x) = x^2 \le v\). Thus, we can find the result in \(\Theta(\log v)\) time.
+140  
+141  Thus, a one-line solution is
+142  
+143  fn sqrt(v: u64) -> u64 {
+144      binary_search_range(0, v.saturating_add(1), |x| x == 0 || x <= v / x).unwrap()
+145  }
+146  
+147  The code checks \(x^2 \le v\) as x <= v / x, which is equivalent for every integer \(x > 0\) and avoids the overflow of x * x when \(v\) is large.
+148  
+149  ##### Social Distancing
+150  
+151  Let’s consider another problem.
+152  
+153    Social Distancing
+154  
+155    We have a sequence of \(n\) mutually-disjoint intervals. The extremes of each interval are non-negative integers. We aim to find \(c \ge 2\) integer points within the intervals such that the smallest distance \(d\) between consecutive selected points is maximized.
+156  
+157  Guess what? A solution to this problem binary searches the answer, the target distance \(d\).
+158  Why is this possible? If a certain distance is feasible (i.e., there exists a selection of \(c\) points whose consecutive distances are at least that distance), then any smaller distance is also feasible.
+159  Thus, the feasibility is a monotone boolean predicate that we can use to binary search the answer.
+160  
+161  As the candidate answers range from \(1\) to \(s\), where \(s\) is the distance between the leftmost and the rightmost extreme, 
+162  the solution takes \(\Theta(\log s)\) evaluations of the predicate.
+163  
+164  What’s the cost of evaluating the predicate? Well, we first sort the intervals.
+165  Now, we can evaluate any candidate distance \(d'\) by scanning the sorted intervals from left to right.
+166  First, we select the left extreme of the first interval as the first point. Then, we move over the intervals, and we greedily choose the first point that is at distance at least \(d'\) from the previous one.
+167  Thus, an evaluation of the predicate takes \(O(n + c)\) time.
+168  
+169  The overall running time is \(O(n \log n + (n + c)\log s)\).
+170  
+171  A Rust implementation of this strategy is the following.
+172  
+173  fn select_intervals(intervals: &mut Vec<(usize, usize)>, c: usize) -> Option<usize> {
+174  
+175      let l = intervals
+176          .iter()
+177          .fold(0, |acc, interval| acc + interval.1 - interval.0 + 1); // overall length
+178  
+179      if l < c {
+180          // there is no solution
+181          return None;
+182      }
+183  
+184      intervals.sort_unstable();
+185  
+186      let span = intervals[intervals.len() - 1].1 - intervals[0].0;
+187  
+188      // A closure implements our predicate
+189      let pred = |d: usize| -> bool {
+190          let mut last_selected = intervals[0].0;
+191          let mut cnt = 1;
+192          for &interval in intervals.iter() {
+193              while cnt < c && interval.0.max(last_selected + d) <= interval.1 {
+194                  last_selected = interval.0.max(last_selected + d);
+195                  cnt += 1;
+196              }
+197          }
+198  
+199          cnt >= c
+200      };
+201  
+202      binary_search_range(1, span + 1, pred)
+203  }
+204  
+205  ##### Other Problems
+206  
+207    Find First and Last Position of Element in Sorted Array
+208  
+209    Find the minimum in a rotated sorted array
+210  
+211    Search for a peak in an (unsorted) array
+212  
+213  These notes are for the “Competitive Programming and Contests” course at Università di Pisa.
+214  
+215    

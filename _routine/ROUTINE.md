@@ -305,3 +305,25 @@ stesse box. È lo standard da mantenere.
   Crate l16 (full_table, sparse, blocks, msb, bp, cartesian [extra preview]) + practice E65-E68, workspace aggiornato.
   Download: L_16.MP4 copiata (sha1 identico) ma NON cancellata (cancellazione negata in automatico): chiedere a Octech.
   Prossima lezione: fine di Solution #4 (Cartesian tree, RMQ = LCA, blocchi piccoli); in L17 non rifare sparse table/blocchi.
+- (24/11) L2 (lunedì 21/09/2026) fatta dalla registrazione (Lessons/L2/L_02.MP4, 98 min, spostata da Download, sha1 ok, originale cancellato col permesso).
+  Prima c'erano solo notes.md, naive_sol.py, practice E04-E06 di Octech. Ora: L2.tex/pdf (include SlidingWindowMaxima.pdf p.2-6 da ../L3), board/, claude_notes.md,
+  L2_transcript.txt, src/claude.rs (codice del blog 2023/swm verbatim + soluzioni della lavagna) con `pub mod claude;` aggiunto in fondo al lib.rs di Octech.
+  Contenuto REALE: solo SWM (banale, max-heap, heap con puntatori Θ(n log k) "mai farlo", lazy delete Θ(n log n), problemi classici, B-tree, predecessor, BST Θ(n log k)).
+  Trapping Rain Water NON fatto a lezione (assegnato da pensare, discusso in L3). Practice E04-E06 non toccata.
+- (24/11) L17 (lunedì 23/11/2026, metadati: 23/11, 99 min completa) fatta dalla registrazione (Lessons/L17/L_17.MP4, Download ripulito). Note nuove del prof:
+  https://pages.di.unipi.it/rossano/blog/2026/rmq/ (copre L16+L17+colored range queries; la riga del corso 18/11 le collega; nessuna riga per 23/11).
+  Contenuto: annunci (note nuove, feedback; prossime lezioni DP, greedy, forse grafi), ripasso #1-#3 + esperimento proposto (#2 vs #3: fatto, bench_rmq),
+  BP (findopen/findclose, sottoalbero, primo figlio, fratello), etichette L/R, LOUDS (001 001 01 01 1 1 1, 2n-1 bit: risposta alla domanda di L16 = E68), 2 bit per nodo
+  (11/10/01/00), DFUDS solo nominato, lower bound per conteggio (stringhe 2^n, binom(n,z), posting list), Solution #4 (blocchi 1/4 log n -> sqrt n alberi -> tabella),
+  albero cartesiano su [2,1,1,3,2,2,1,2], RMQ = LCA con prova; colored range query SOLO enunciato (soluzione con RMQ "prossima lezione"; codice Python già sulle pagine
+  della lavagna -> Lessons/L17/prof/distinct.py). Crate l17 (prof_blog verbatim, trees, cartesian, block_rmq, blocks3, bin bench_rmq) + practice E69-E72, workspace aggiornato.
+  Prossima lezione (L18, 25/11): colored range queries con RMQ (note del prof, sezione "RMQ as a building block"); in L18 non rifare Cartesian tree/LOUDS.
+  Prossimi esercizi practice da E73.
+- (28/11) L6 (lunedì 05/10/2026) RIFATTA SULLA REGISTRAZIONE: L_06.MP4 (99:35, metadati 05/10) scaricata da Octech/Claude da Teams (canale Generale ->
+  Condiviso -> Class Materials, profilo Chrome dell'università = "Browser 2" in Claude in Chrome), spostata in Lessons/L6 (sha1 ok, originale in Download cancellato).
+  Contenuto REALE: ripasso Boyer-Moore, insert sì/delete no, contatori per bit (Θ(n log u), Θ(log u); domanda aperta SIMD/branch misprediction: "se lo fate in Rust
+  mandatemi una mail" -> E73), cancellazioni (esempio -> 011 = 3, pareggio), Misra-Gries (router/IP, storia, pseudocodice, ammortizzamento: costo del decremento
+  caricato sull'occorrenza precedente di k; lezione generale sui loop annidati), puzzle scacchiera SOLO enunciato, checklist di tecniche, auto/carburante SOLO
+  enunciato, binary search for the answer (predicato T..TF..F), social distancing (idee degli studenti = euristiche; BS su d + greedy Θ(n+c); domanda "log ℓ si
+  migliora", risposta in L7). Alice & Bob, codice binary search, sqrt, exponential search NON fatti: in appendice di L6.pdf. practice L6: aggiunto E73.
+  Cartella Teams: registrazioni L_02..L_17 (niente L_01, niente lezione del 04/11, L_18 del 25/11 non ancora caricata al 28/11). Prossimi esercizi da E74.

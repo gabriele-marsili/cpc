@@ -6,41 +6,115 @@
 
 #![allow(unused_variables)] // le tracce con todo!() non usano i parametri
 
+use std::{i32, u64};
+
 #[cfg(test)]
 mod util;
 
-
 /// E07 — SWM con la deque (stesso contratto di swm_brute in L2/practice).
-/// Tieni in una deque le POSIZIONI dei right leaders della finestra: dalla testa togli chi è
-/// uscito dalla finestra, dalla coda togli gli elementi <= del nuovo, la testa è il massimo.
+/// Tieni in una deque le POSIZIONI dei right leaders della finestra: dalla testa togli chi è uscito dalla finestra, dalla coda togli gli elementi <= del nuovo, la testa è il massimo.
 /// Obiettivo: Θ(n) tempo, O(k) spazio. Sai dire perché è lineare anche se c'è un while dentro il for?
 /// Rust: `std::collections::VecDeque` (`push_back`, `pop_front`, `back`, `front`).
 pub fn swm_deque(a: &[i32], k: usize) -> Vec<i32> {
-    todo!()
+    use std::collections::VecDeque;
+    if k == 0 || k > a.len() {
+        return Vec::new();
+    }
+    let mut r = Vec::new();
+    let mut d: VecDeque<usize> = VecDeque::new(); // posizioni, valori decrescenti
+    for pos in 0..a.len() {
+        while d.front().is_some_and(|&p| p + k <= pos) {
+            d.pop_front(); // fuori finestra
+        }
+        while d.back().is_some_and(|&p| a[p] <= a[pos]) {
+            d.pop_back(); // dominati dal nuovo
+        }
+        d.push_back(pos);
+        if pos + 1 >= k {
+            r.push(a[d[0]]);
+        }
+    }
+    r
 }
 
-/// E08 — Next Larger Element: per ogni posizione i, il primo elemento a destra
-/// strettamente maggiore di a[i], oppure None.
+/// E08 — Next Larger Element: per ogni posizione i, il primo elemento a destra strettamente maggiore di a[i], oppure None.
 /// Esempio: [2, 1, 4, 3, 3, 5] -> [Some(4), Some(4), Some(5), Some(5), Some(5), None]
 /// Obiettivo: Θ(n) con uno stack (stessa idea della deque: gli elementi "dominati" escono).
 pub fn next_larger(a: &[i32]) -> Vec<Option<i32>> {
-    todo!()
+    let mut r = vec![None; a.len()];
+    let mut stack: Vec<usize> = Vec::new(); // posizioni ancora senza risposta
+    for (pos, &el) in a.iter().enumerate() {
+        while stack.last().is_some_and(|&p| a[p] < el) {
+            r[stack.pop().unwrap()] = Some(el);
+        }
+        stack.push(pos);
+    }
+    r
 }
 
-/// E09 — Trapping Rain Water, soluzione del prof: acqua sopra i =
-/// min(max a sinistra, max a destra) - h[i]. Precalcola i massimi (prefissi/suffissi).
+/// E09 — Trapping Rain Water, soluzione del prof: acqua sopra i = min(max a sinistra, max a destra) - h[i]. Precalcola i massimi (prefissi/suffissi).
 /// Esempio: [6, 2, 0, 4, 0, 1, 0, 5, 0, 3] -> 26
 /// Obiettivo: Θ(n) tempo, Θ(n) spazio extra.
 /// LeetCode: https://leetcode.com/problems/trapping-rain-water/
 pub fn trw_prefix(h: &[u64]) -> u64 {
-    todo!()
+    if h.is_empty() {
+        return 0;
+    }
+
+    let mut max_right = vec![u64::MIN; h.len()];
+    let mut r = 0;
+    let mut current_max = u64::MIN;
+    for (pos, el) in h.iter().enumerate().rev() {
+        if *el > current_max {
+            current_max = *el;
+        }
+        max_right[pos] = current_max;
+    }
+
+    current_max = u64::MIN; //reset     
+    for (i, el) in h.iter().enumerate() {
+        if *el > current_max {
+            //keep the max
+            current_max = *el;
+        }
+
+        r += current_max.min(max_right[i]) - h[i];
+    }
+
+    r
 }
 
 /// E10 — Trapping Rain Water con due puntatori: Θ(n) tempo, O(1) spazio extra.
-/// Idea: avanza sempre il lato il cui massimo è più basso. Perché in quel momento sai
-/// già quanta acqua sta su quella posizione?
+/// Idea: avanza sempre il lato il cui massimo è più basso. Perché in quel momento sai già quanta acqua sta su quella posizione?
 pub fn trw_two_pointers(h: &[u64]) -> u64 {
-    todo!()
+    if h.is_empty() {
+        return 0;
+    }
+
+    let mut r = 0;
+    let mut left_p = 0;
+    let mut right_p = h.len() - 1;
+
+    let mut max_left = h[left_p];
+    let mut max_right = h[right_p];
+
+    while left_p < right_p {
+        if max_left < max_right {
+            r += max_left - h[left_p];
+            left_p += 1;
+            if h[left_p] > max_left {
+                max_left = h[left_p]
+            }
+        } else {
+            r += max_right - h[right_p];
+            right_p -= 1;
+            if h[right_p] > max_right {
+                max_right = h[right_p]
+            }
+        }
+    }
+
+    r
 }
 
 /// Albero binario per E11 (già pronto).
@@ -67,7 +141,20 @@ impl Node {
 /// (è BST?, minimo, massimo) del sottoalbero.
 /// Rust: pattern matching su `Option<Box<Node>>`, `as_ref`/`as_deref`, tuple.
 pub fn is_bst(root: &Option<Box<Node>>) -> bool {
-    todo!()
+    // (è BST?, Some((min, max))) del sottoalbero; None se vuoto
+    fn rec(n: &Option<Box<Node>>) -> (bool, Option<(i64, i64)>) {
+        let Some(n) = n else { return (true, None) };
+        let (ok_l, range_l) = rec(&n.left);
+        let (ok_r, range_r) = rec(&n.right);
+        let ok = ok_l
+            && ok_r
+            && range_l.is_none_or(|(_, max_l)| max_l <= n.key)
+            && range_r.is_none_or(|(min_r, _)| n.key < min_r);
+        let min = range_l.map_or(n.key, |(m, _)| m);
+        let max = range_r.map_or(n.key, |(_, m)| m);
+        (ok, Some((min, max)))
+    }
+    rec(root).0
 }
 
 #[cfg(test)]
@@ -86,8 +173,9 @@ mod tests {
             let n = 1 + rng.below(50);
             let v = rng.vec_i32(n, -4, 5);
             let k = 1 + rng.below(n);
-            let reference: Vec<i32> =
-                (0..=n - k).map(|i| *v[i..i + k].iter().max().unwrap()).collect();
+            let reference: Vec<i32> = (0..=n - k)
+                .map(|i| *v[i..i + k].iter().max().unwrap())
+                .collect();
             assert_eq!(swm_deque(&v, k), reference, "a={v:?} k={k}");
         }
     }
@@ -102,8 +190,9 @@ mod tests {
         for _ in 0..500 {
             let n = rng.below(30);
             let v = rng.vec_i32(n, 0, 6);
-            let reference: Vec<Option<i32>> =
-                (0..n).map(|i| v[i + 1..].iter().copied().find(|&x| x > v[i])).collect();
+            let reference: Vec<Option<i32>> = (0..n)
+                .map(|i| v[i + 1..].iter().copied().find(|&x| x > v[i]))
+                .collect();
             assert_eq!(next_larger(&v), reference, "{v:?}");
         }
     }
@@ -147,7 +236,11 @@ mod tests {
         assert!(!is_bst(&bad));
         let good = Node::new(
             8,
-            Node::new(5, Node::new(3, Node::leaf(1), None), Node::new(6, None, Node::leaf(7))),
+            Node::new(
+                5,
+                Node::new(3, Node::leaf(1), None),
+                Node::new(6, None, Node::leaf(7)),
+            ),
             Node::new(10, Node::leaf(9), Node::leaf(12)),
         );
         assert!(is_bst(&good));

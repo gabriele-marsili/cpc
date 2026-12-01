@@ -1,7 +1,10 @@
-// L6 — PROVVISORIO (lezione del 05/10 non ancora integrata dalla registrazione). Codice per gli
-// argomenti che in L5 il prof ha annunciato per la lezione dopo (dalle note 2025, Pearls_2025.pdf
-// p.14-17, in Lessons/L5): maggioranza con inserimenti e cancellazioni, Misra-Gries.
-// Codice generato da Claude, NON del prof. Test: cargo test -p l6
+// L6 (lezione del 05/10/2026) — rifatto sulla registrazione L_06.MP4 il 28/11/2026.
+// Fatti a lezione: maggioranza con inserimenti e cancellazioni (BitMajority), Misra-Gries
+// (misra_gries, heavy_hitters), social distancing (select_intervals). Solo ENUNCIATO a lezione:
+// auto e carburante (min_initial_fuel*, soluzione in L7). NON fatti a lezione (dal blog / note 2025):
+// binary_search, binary_search_first, binary_search_range (il predicato T..TF..F sì, il codice no),
+// sqrt, exponential_search. Codice generato da Claude salvo dove indicato "codice del prof".
+// Test: cargo test -p l6
 
 /// Note 2025 p.14: maggioranza con inserimenti e cancellazioni. Per ogni bit si tiene quanti
 /// elementi hanno quel bit a 1; il bit i dell'elemento di maggioranza è il valore più frequente

@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage{enumitem}
+\usepackage{titlesec}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
+\setlist{nosep}
+\setlist[itemize,1]{itemsep=7pt,topsep=4pt,label=\textcolor{accent}{\textbullet}}
+\setlist[itemize,2]{itemsep=2pt,label=--}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\usepackage[most]{tcolorbox}
+\definecolor{accent}{HTML}{2B6CB0}
+% citazione dalle note: riquadro grigio con barra blu a sinistra, poi il commento come testo normale
+\newcommand{\quoted}[1]{\par\begin{tcolorbox}[enhanced,breakable,colback=gray!7,colframe=accent,boxrule=0pt,leftrule=2.2pt,arc=0pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=3pt,after skip=4pt,fontupper=\small\itshape]
+  \textup{\textcolor{accent}{\footnotesize\bfseries Notes:}}\ ``#1''\end{tcolorbox}\noindent\ignorespaces}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+\title{Competitive Programming and Contests\\Hands-On 3 -- Review of ``Applications of Binary Search''}
+\author{Gabriele Marsili}
+\date{30 November 2026}
+
+\begin{document}\sloppy
+\maketitle
+
+Notes reviewed: \url{https://pages.di.unipi.it/rossano/blog/2023/binarysearch/} (version read on 30/11/2026).
+The points follow the order of the notes. For each one I quote the sentence or name the section, say what was unclear to me and, where I can, suggest a fix.
+
+\section{Unclear points}
+
+\subsection*{1. Style and layout (whole page)}
+\begin{itemize}
+\item On my Mac the page is laid out with the text on the left instead of in the center, leaving a lot of empty space on the right of the screen. On the iPhone it is displayed correctly.
+\item I would add the date of the last review or edit: right now I only see that the notes were created in 2023. They probably did not change radically, but it is reassuring to know that they are maintained and reviewed over the years and that they are still current and valid this year.
+\item Words in bold, underlined and (especially) highlighted, with a colour legend, help memorization (at least for me).
+\end{itemize}
+
+\subsection*{2. Divide-and-Conquer Paradigm: why $O(\log n)$}
+I would motivate the $O(\log n)$ complexity of the algorithm, simply pointing out that the search can be seen as going down, level by level, a binary tree with $n$ leaves and height $\log n$: at each level we do $O(1)$ checks, for a total of $\log n$ levels, hence $O(\log n)$.
+
+\subsection*{3. External links and references}
+\begin{itemize}
+\item Adding links and external references (videos, papers, \ldots) can be useful, especially for ``non-central'' topics such as the Divide-and-Conquer Paradigm in these notes.
+\item Even just a visualization of an execution of the algorithm can help a lot, for example:
+  \url{https://www.youtube.com/watch?v=E6IOrZUpvSE} and \url{https://www.youtube.com/watch?v=MFhxShGxHWc}.
+\end{itemize}
+
+\subsection*{4. Divide-and-Conquer Paradigm: the three steps}
+\quoted{a divide-and-conquer-based algorithm follows three main steps:}
+This is followed by a bulleted list: I would replace it with a numbered list and put a trivial example next to it (theory and practice side by side help me a lot to understand), and/or a graphical example or a figure.
+
+\subsection*{5. Binary Search Implementation: Solve}
+I would insist on the key point, in terms of consistency, that allows us to discard half of the current array: the initial array, and every subarray considered along the way, is sorted.
+
+\subsection*{6. Binary Search Implementation: Combine}
+\quoted{Combine: There is nothing to combine. The algorithm simply reports the final answer.}
+I would add a simple ``in this case''. It is implicit, but when I stopped reading and resumed from there, reading ``Combine: there is nothing to combine'' felt strange.
+
+\subsection*{7. The code of \texttt{binary\_search}}
+\begin{itemize}
+\item References on how generics work (even if this should be obvious for a master's student in computer science), on how traits work in Rust (less obvious) and on why \texttt{Ord} is needed here would help, even as simple external links on the words in the description.
+\item[] \quoted{The method cmp returns an Ordering between two elements, in our case the key we are looking for and the element in the middle}
+      I had to read it at least three times to understand that ``the key'' and ``the element in the middle'' refer to ``two elements''.
+\item[] \quoted{We use the result of this comparison to check for a match or to move either low after middle or high to middle}
+      I think this is not very clear. I understand it better from the code (and I already knew how it works before reading these notes), but written like this it is not clear that:
+      \begin{itemize}
+      \item if the key is equal to the middle element, we have found what we were looking for and we return;
+      \item if the key is smaller than the middle element, we must search in $[\textit{low},\textit{middle})$, so \textit{high} $=$ \textit{middle};
+      \item if the key is greater than the middle element, we must search in $[\textit{middle}+1,\textit{high})$, so \textit{low} $=$ \textit{middle}$+1$ (\textit{middle} has already been compared).
+      \end{itemize}
+\item[] \quoted{Note that the position high is not included in the range}
+      OK, but it would be nice to understand why here.
+\item The (extra) remark on why the recursive version is not recommended is appreciated: there is no point in wasting stack space for recursive calls if there is no need, and the code is also less readable and harder to understand.
+\item I really appreciated the remark on \texttt{middle = low + (high - low)/2} instead of \texttt{middle = (low + high)/2}, with its explanation. I had taken \texttt{(low + high)/2} for granted, so I had not noticed the other form actually used in the code. I still suggest a better style to mark it, such as ``\textbullet\ OBS:'', possibly indented with respect to the left margin.
+\end{itemize}
+
+\subsection*{8. The second implementation of \texttt{binary\_search}}
+\begin{itemize}
+\item[] \quoted{note that high is excluded}
+      Here too I would appreciate a short motivation, otherwise the question ``why?'' comes naturally.
+\item Marking ``exercise'' with a distinct style would also help: at first sight I would know what to do if I want to practice.
+\item[] \quoted{it returns the index of the partition point of a slice that is partitioned according to the given predicate (all elements satisfying it come first).}
+      This is not very clear to me: does it return the exact point (position, index) where a predicate stops being true? An example would be worth a thousand words here.
+\end{itemize}
+
+\subsection*{9. Binary Search the Answer}
+\begin{itemize}
+\item The initial explanation of the problem is understandable (considering that I already had it in mind), but a graphical reference would help a lot here too.
+\item[] \quoted{When no assumptions are made about the predicate, we cannot do better\ldots}
+      I would phrase it in terms of \emph{properties} of the predicate rather than ``assumptions'': if the predicate has no property we can exploit (monotonicity being the one used here), we have no choice but to evaluate it on all the candidate answers. Stated this way, it is also clearer why monotonicity is exactly what makes binary search possible.
+\end{itemize}
+
+\subsection*{10. The code of \texttt{binary\_search\_range}}
+\begin{itemize}
+\item I would add a link to an explanation of how the \texttt{where} keyword works in Rust: it is not trivial, especially for someone who sees Rust for the first time.
+\item A note or comment on why \texttt{low} and \texttt{high} are redefined internally as \texttt{mut} instead of using the parameters directly could be appreciated.
+\item At first sight the use of \texttt{FromPrimitive} is not clear: here too a link to a source (Rust Book, crate documentation) would be useful, and an explanation of why I cannot simply use \texttt{2} would be appreciated.
+\item (Minor) \texttt{pred} in \texttt{pred(middle)} can be misread as ``predecessor'' instead of ``predicate''.
+\item \texttt{low = middle + T::one();} is not clear at first sight: \texttt{T} is the type with the trait \texttt{Num} (etc.), so I guess that \texttt{T::one()} gives me a ``unit'' of \texttt{T} or something like that?
+\item[] \quoted{We use the external crate Num to require some basic arithmetic operations for type T}
+      OK, such as?
+\end{itemize}
+
+\subsection*{11. The code of \texttt{sqrt}}
+\begin{itemize}
+\item What does \texttt{v.saturating\_add(1)} do, and why must it be used?
+\item The dereferencing in \texttt{|x|} is another concept I would not take for granted. When a student meets something in the code that is not immediately clear, and that is not essential to follow the idea, they will probably skip it rather than dig into it: a short comment would avoid losing that detail.
+\item The layout that shows \texttt{x).unwrap()} on a new line does not help to understand that \texttt{.unwrap()} is applied to the result of \texttt{binary\_search\_range}. It would also be worth saying that calling \texttt{unwrap} is not good practice unless we are sure of the result, but here we are sure that a result exists (\texttt{binary\_search\_range} returns \texttt{Some(answer)}).
+\end{itemize}
+
+\subsection*{12. Social Distancing}
+\begin{itemize}
+\item Here a graphical reference really is useful: without it, it is much harder to have a clear picture of how the problem works.
+\item[] \quoted{As the candidate answers range from 1 to s, where s is the distance between the leftmost and the rightmost extreme, the solution takes $\Theta(\log s)$ evaluations of the predicate.}
+      The extremes of the whole range? The setting of the problem talks about a ``sequence of mutually-disjoint intervals'', so this is not completely clear here.
+\item[] \quoted{we first sort the intervals} By length?
+\item I had to read the part about the cost of evaluating the predicate at least twice to understand it. I think it can be explained more clearly, maybe with a graphical aid.
+\item If the running time were built and motivated step by step to reach the final result, it would be clearer (and it would be clearer why).
+\end{itemize}
+
+\subsection*{13. The code of \texttt{select\_intervals}}
+\begin{itemize}
+\item \texttt{.fold(0, |acc, interval| acc + interval.1 - interval.0 + 1)}: I would appreciate an explanation of what \texttt{fold} does, or a link to a reference (Rust Book). Moreover, the part \texttt{|acc, interval| acc + interval.1 - interval.0 + 1} is not easy to understand immediately (I did not understand it without the help of an AI assistant). The same holds for \texttt{sort\_unstable} and for \texttt{let span = intervals[intervals.len() - 1].1 - intervals[0].0;}.
+\item The concept of closure is taken for granted, without references.
+\end{itemize}
+\textbf{Suggested explanation to add} (what I would have needed to read):
+\begin{itemize}
+\item \texttt{fold()} is Rust's \texttt{reduce()}: it starts from an accumulator (\texttt{0}) and runs a closure on every element, taking the accumulator and the current element as arguments and returning the new value of the accumulator.
+\item \texttt{.fold(0, |acc, interval| acc + interval.1 - interval.0 + 1)} computes the total number of integer points available in all the (disjoint) intervals. If this total $l$ is smaller than the number $c$ of points to place ($l<c$), placing all the points is impossible, so the function returns \texttt{None}.
+      \texttt{acc} is the partial sum accumulated up to the previous interval (starting from 0); \texttt{interval} is a pair whose first field \texttt{interval.0} is the start and the second \texttt{interval.1} the end of the interval; \texttt{interval.1 - interval.0 + 1} is the number of integers in the inclusive interval $[a,b]$ (e.g.\ $[3,5]$ contains 3, 4, 5, so $5-3+1=3$; without the $+1$ we would count the gaps between the numbers, not the points).
+\item \texttt{sort\_unstable}: to apply the greedy strategy the intervals must be sorted by their starting point (\texttt{interval.0}). ``Unstable'' does not guarantee that two elements considered equal keep their relative order; here we do not need that, so the unstable version is better, because it is faster and does not allocate extra memory on the heap, unlike \texttt{sort()}.
+\item \texttt{span = intervals[intervals.len() - 1].1 - intervals[0].0} is the largest possible distance between the first and the last point: after sorting, \texttt{intervals[0].0} is the leftmost point and \texttt{intervals[intervals.len() - 1].1} the rightmost one. So \texttt{span} is the upper end of the range in which the binary search looks for the optimal distance $d$.
+\item A closure in Rust is an anonymous function, \texttt{|parameters| -> return\_type \{ body \}}, that can capture variables from the environment where it is defined. Here \texttt{pred} captures \texttt{intervals} and \texttt{c} by immutable reference from the context of \texttt{select\_intervals}. \texttt{binary\_search\_range} expects a \texttt{pred} that takes a single parameter, \texttt{d: usize}, and returns a \texttt{bool}: the closure allows us not to change the signature of \texttt{binary\_search\_range} to also pass \texttt{intervals} and \texttt{c}, which stay in the closure's environment.
+\item How \texttt{pred} works: \texttt{pred(d)} answers ``is it possible to place at least $c$ points so that the distance between two consecutive points is at least $d$?''.
+  \begin{enumerate}
+  \item It places the first point at the beginning of the first interval (as far left as possible).
+  \item It scans the intervals in order.
+  \item With the \texttt{while}, until all the $c$ points are placed (\texttt{cnt < c}), it looks for the leftmost valid point in the current interval. A point is valid if it is at least at \texttt{last\_selected + d}, to respect the minimum distance, and belongs to the current interval (it cannot come before \texttt{interval.0}); so the best position is \texttt{interval.0.max(last\_selected + d)}. If this position is $\le$ the end of the interval (\texttt{interval.1}), the point is valid: \texttt{last\_selected} is updated to this new position, \texttt{cnt} is incremented, and it tries again in the same interval.
+  \item At the end of the loop, if \texttt{cnt >= c} the distance $d$ is feasible (\texttt{true}) and the binary search will try an even larger distance; otherwise it returns \texttt{false} and the binary search will try a smaller distance.
+  \end{enumerate}
+\end{itemize}
+
+\section{Other problems solved by binary search}
+All four problems ask for the smallest (or largest) value that satisfies a condition. In each case the answer lies in a known range, a candidate can be checked quickly, and the check is monotone, so we can binary search the answer exactly as in the notes (\texttt{binary\_search\_range}). The code of the four solutions is attached in the folder \texttt{codice/}.
+
+\subsection*{1. Koko Eating Bananas (LeetCode 875)}
+\url{https://leetcode.com/problems/koko-eating-bananas/}
+\begin{itemize}
+\item \textbf{Answer searched:} the minimum eating speed $k$ that lets Koko finish all the $n$ piles within $h$ hours. Range: $[1, \max_i p_i]$ (with speed $\max_i p_i$ every pile takes one hour, and $n\le h$).
+\item \textbf{Predicate:} ``with speed $k$, is $\sum_i \lceil p_i/k\rceil \le h$?'', computed in $O(n)$.
+\item \textbf{Monotonicity:} a higher speed never needs more hours, so the predicate is false up to the answer and true from there on.
+\item \textbf{Cost:} $O(n \log \max_i p_i)$.
+\item \textbf{Code:} \texttt{codice/leetcode\_875\_koko\_eating\_bananas.rs}
+\end{itemize}
+
+\subsection*{2. Capacity To Ship Packages Within D Days (LeetCode 1011)}
+\url{https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/}
+\begin{itemize}
+\item \textbf{Answer searched:} the minimum ship capacity $c$ that ships all the packages, in the given order, within $D$ days. Range: $[\max_i w_i, \sum_i w_i]$ (the heaviest package must fit; with the total weight everything leaves in one day).
+\item \textbf{Predicate:} ``with capacity $c$, are $D$ days enough?'', evaluated greedily: load each day as many consecutive packages as fit, then count the days. $O(n)$.
+\item \textbf{Monotonicity:} a larger capacity never needs more days.
+\item \textbf{Cost:} $O(n \log \sum_i w_i)$.
+\item \textbf{Code:} \texttt{codice/leetcode\_1011\_capacity\_to\_ship\_packages.rs}
+\end{itemize}
+
+\subsection*{3. Magnetic Force Between Two Balls (LeetCode 1552)}
+\url{https://leetcode.com/problems/magnetic-force-between-two-balls/}
+\begin{itemize}
+\item It is Social Distancing with the intervals reduced to single points: place $m$ balls in $n$ baskets (positions) so that the minimum distance between two balls is as large as possible.
+\item \textbf{Answer searched:} the largest minimum distance $d$. Range: $[1, \max - \min]$ of the positions.
+\item \textbf{Predicate:} ``can we place $m$ balls at distance at least $d$?'', with the same greedy as \texttt{select\_intervals}: sort the positions, put a ball in the first one, then in every position at distance at least $d$ from the previous ball. $O(n)$ after sorting.
+\item \textbf{Monotonicity:} a placement valid for $d$ is valid for every smaller distance.
+\item \textbf{Cost:} $O(n\log n + n\log(\max-\min))$.
+\item \textbf{Code:} \texttt{codice/leetcode\_1552\_magnetic\_force\_between\_two\_balls.rs}
+\end{itemize}
+
+\subsection*{4. Maximum Median (Codeforces 1201C)}
+\url{https://codeforces.com/problemset/problem/1201/C}
+\begin{itemize}
+\item An array of odd length $n$; one operation increases an element by 1. What is the largest median reachable with at most $k$ operations?
+\item \textbf{Answer searched:} the largest median $x$. After sorting $a$, the range is $[a_{\lfloor n/2\rfloor}, a_{\lfloor n/2\rfloor}+k]$.
+\item \textbf{Predicate:} ``can the median become at least $x$ with at most $k$ operations?''. Only the elements from the median position on matter: the cost is $\sum_{i\ge \lfloor n/2\rfloor}\max(0, x-a_i)$, compared with $k$. $O(n)$.
+\item \textbf{Monotonicity:} a larger target never costs fewer operations.
+\item \textbf{Cost:} $O(n\log n + n\log k)$.
+\item \textbf{Code:} \texttt{codice/codeforces\_1201C\_maximum\_median/}
+\end{itemize}
+
+\section*{Use of AI}
+I wrote the review myself while reading the notes. To understand the code of \texttt{select\_intervals} (point 13) I used Gemini, then wrote the explanation in my own words.
+Claude translated my review from Italian to English and typeset it in \LaTeX{}, and it ran the code of the notes against brute-force tests (no bug found). 
+Section 2: the four problems and their explanations were selected and written by Claude; I reviewed each problem to check that it is solved by the technique explained in the notes. I solved the three LeetCode problems myself (my code is attached and was accepted on LeetCode). The solution of the Codeforces problem was written by Claude and reviewed by me.
+
+\end{document}

@@ -1,0 +1,123 @@
+\chapter{Prefix sums e array delle differenze}
+\label{cap:prefix}
+\textit{Lezioni L9 (14/10) e L10 (19/10). Codice: \texttt{codice/src/prefix.rs}. Esercizi: \texttt{practice} L9 E40, E41, L10 E43--E45; problemi del corso: Subarray Sum Equals K, Continuous Subarray Sum (mandatory), Good Subarrays.}
+
+\medskip
+\hly{Moltissimi problemi si risolvono facendo domande su un intervallo (un sottoarray) di un array}: somme, minimi, massimi\dots\ Il problema può essere \textbf{statico} (l'array non cambia)
+o \textbf{dinamico}. Questo capitolo: somme, caso statico. Il prof: ``le prefix sums sono sorprendentemente popolari: in molti problemi che apparentemente non le richiedono, prima o poi saltano fuori''.
+
+\section{Prefix sums statiche}
+\parte{Il problema}
+\begin{definizione}
+Dato $A[1..n]$, rispondere a $\textsf{Sum}(i)=\sum_{k=1}^{i}A[k]$ e a $\textsf{RangeSum}(i,j)=\sum_{k=i}^{j}A[k]$.
+Basta \textsf{Sum}, perché \hlb{$\textsf{RangeSum}(i,j)=\textsf{Sum}(j)-\textsf{Sum}(i-1)$}.
+\end{definizione}
+
+\begin{idea}[Nuova voce della checklist]
+Quando ti chiedono una struttura dati che risponde a query, chiediti: \hlb{quante query distinte esistono?} Se sono poche, \hlg{precalcola e memorizza tutte le risposte}.
+Le \textsf{RangeSum} distinte sono $\Theta(n^2)$, ma le \textsf{Sum} sono solo $n$, e bastano: memorizza $P[i]=\textsf{Sum}(i)$.
+\end{idea}
+\begin{itemize}[nosep]
+\item $P$ si costruisce in $\Theta(n)$ accumulando da sinistra a destra (non ricalcolando ogni somma da capo, che sarebbe uno stupido $\Theta(n^2)$). Poi ogni query costa $O(1)$.
+\item Si può anche buttare via $A$: $A[i]=P[i]-P[i-1]$. La struttura è \textbf{implicita}: non occupa più spazio dell'array.
+\item \hlp{Precalcolare è facile soprattutto nel caso statico}: nel dinamico il vero problema è aggiornare le risposte (capitolo~\ref{cap:fenwick}).
+\end{itemize}
+\textbf{Convenzione comoda} \textsc{[extra]}: con indici 0-based, $p$ lungo $n+1$ e $p[0]=0$. Allora la somma di $A[l..r)$ è $p[r]-p[l]$, senza il caso speciale $l=0$.
+\codice{prefix}{psum}
+Il prof la scrive con gli iteratori: \texttt{a.iter().scan(0, |s, e| \{ *s += e; Some(*s) \}).collect::<Vec<\_>>()} (senza lo 0 iniziale).
+
+\section{Ilya and Queries (CF 313B)}
+\parte{Il problema}
+Stringa $S$ di \texttt{a} e \texttt{b}, $m$ query: $Q(i,j)$ = quante posizioni $k$ con $i\le k<j$ hanno $S[k]=S[k+1]$? Obiettivo $O(n+m)$.
+Esempio: $S=\texttt{abbabba}$ (posizioni 1--7), $Q(2,6)$ guarda \texttt{bbabb}: coppie uguali in $(2,3)$ e $(5,6)$, \textbf{2}.
+
+\begin{idea}
+\hlb{Vettore binario $B[k]=1$ se $S[k]=S[k+1]$, poi prefix sums su $B$}: la risposta è il numero di 1 in $B[i..j-1]$, una range sum in $O(1)$.
+\hly{Le prefix sums di un vettore binario contano gli 1 in qualsiasi intervallo.}
+\end{idea}
+Per l'esempio $B=\texttt{0 1 0 0 1 0}$ (lungo $n-1$).
+\codice{prefix}{ilya}
+
+\parte{Offline e online}
+\begin{definizione}[Query offline / online]
+\textbf{Offline}: tutte le query sono date all'inizio e le risposte servono alla fine (si possono riordinare). \textbf{Online}: arrivano una alla volta e ognuna va risolta prima della successiva.
+\end{definizione}
+\hly{Online è di solito più difficile}: ogni soluzione online è anche offline, non il contrario. Un giudice forza l'online con gli aggiornamenti, o facendo dipendere una query dalla risposta precedente.
+Vedremo algoritmi che funzionano solo offline (Mo, capitolo~\ref{cap:mo}) e strutture efficienti online.
+
+\section{Little Girl and Maximum Sum (CF 276C)}
+\parte{Il problema}
+Dati $A[1..n]$ e $m$ query \textsf{RangeSum}$(l,r)$, \textbf{permuta i valori di $A$} per massimizzare la somma dei risultati delle query.
+Esempio: $A=[5,2,4,1,3]$, query $(1,5),(2,3),(2,3)$: così vale $15+6+6=27$; con $[2,5,4,1,3]$ vale $15+9+9=\mathbf{33}$, l'ottimo.
+
+\begin{idea}
+Conta per ogni posizione \hlb{quante query la toccano} (la sua frequenza) e metti \hlb{i valori più grandi nelle posizioni più frequenti}.
+\end{idea}
+Nell'esempio le frequenze sono $1,3,3,1,1$: il 5 e il 4 vanno nelle posizioni 2 e 3. Ordinare valori e frequenze costa $\Theta(n\log n)$.
+Il punto interessante è \textbf{calcolare le frequenze}:
+\begin{itemize}[nosep]
+\item \textbf{Soluzione 1: sweep line} (come per gli intervalli sovrapposti, capitolo~\ref{cap:sweep}): eventi $+1/-1$ ordinati. $\Theta(n+m\log m)$ per l'ordinamento.
+\item \textbf{Soluzione 2: un array le cui prefix sums sono le frequenze}, $\Theta(n+m)$. ``Molto utile, perché riuseremo l'idea.''
+\end{itemize}
+
+\parte{Il trucco $+1/-1$ (array delle differenze)}
+Un $+1$ in $B[i]$ viene propagato dalle prefix sums \emph{fino alla fine} dell'array. Per una query $[l,r]$ vogliamo il $+1$ solo da $l$ a $r$: lo fermiamo
+\hlb{subito dopo la fine} con un $-1$. Quindi ogni query fa
+\[ B[l]\mathrel{+}=1,\qquad B[r+1]\mathrel{-}=1, \]
+e alla fine $F$ = prefix sums di $B$. Esempio: query $(2,4),(1,3),(2,5)$ su $n=5$: $B=[1,2,0,-1,-1]$ (il $-1$ di $(2,5)$ cadrebbe in 6, fuori), quindi $F=[1,3,3,2,1]$.
+\begin{trappola}
+\hlp{Il $-1$ va in $r+1$, non in $r$} (anche il prof ha sbagliato al primo tentativo). Con indici 0-based: tieni $B$ lungo $n+1$, così $r+1$ non esce mai.
+\end{trappola}
+\codice{prefix}{freq}
+\codice{prefix}{little}
+\begin{idea}[Lezione del prof]
+\hlb{Considera sempre la grandezza dei valori.} Se sono limitati, tabelle ad accesso diretto invece degli hash, counting sort / radix sort invece del merge sort.
+(Anche la sweep line diventa lineare: gli estremi sono $\le n$, quindi si ordinano con il counting sort; e $B$ è solo un modo più diretto di scrivere ``inizi'' e ``fini''.)
+\end{idea}
+
+\section{Number of Ways (CF 466C)}
+\parte{Il problema}
+Dato $A$ (con valori anche \textbf{zero o negativi}), in quanti modi si può dividere in \textbf{3 parti contigue non vuote con la stessa somma}?
+Con soli valori positivi c'è al più un modo; con zeri e negativi possono essere tanti. Esempio: $[1,2,3,0,3]$ ha 2 modi: $[1,2\,|\,3\,|\,0,3]$ e $[1,2\,|\,3,0\,|\,3]$.
+
+\parte{Verso il lineare}
+Sia $S$ la somma totale: se $S$ non è divisibile per 3 la risposta è 0, altrimenti ogni parte deve valere $T=S/3$. Cubico: prova tutte le divisioni.
+Quadratico: fissa la parte centrale con le prefix sums. Lineare:
+\begin{enumerate}[nosep]
+\item segna con un ``+'' (blu) ogni posizione $i$ in cui la \textbf{prefix sum vale $T$}: è la fine di una prima parte valida;
+\item segna con un punto rosso ogni posizione $k$ in cui la \textbf{suffix sum vale $T$}: è l'inizio di una terza parte valida. La parte centrale vale allora $3T-T-T=T$ automaticamente;
+\item \hlb{risposta = somma, per ogni ``+'' in $i$, del numero di punti rossi in posizioni $\ge i+2$} (la parte centrale non deve essere vuota).
+      \hlp{Non è \#blu $\times$ \#rossi}: conterebbe anche coppie con il rosso a sinistra del blu;
+\item ``quanti rossi da $k$ in poi?'' è una \hlg{suffix sum sugli indicatori}, precalcolata in $\Theta(n)$.
+\end{enumerate}
+Nell'esempio: $T=3$; il ``+'' è in posizione 1 (0-based: $1+2=3$); i rossi sono in 3 e 4; quelli in posizioni $\ge3$ sono 2. Risposta 2.
+\codice{prefix}{ways}
+\begin{trappola}
+Con $n<3$, \texttt{n - 2} su \texttt{usize} va in panic (succede nel codice del blog con \texttt{a.len() - 2}): controlla prima.
+\end{trappola}
+
+\section{Domande d'orale}
+\begin{domanda}Come si risponde a \textsf{RangeSum} in $O(1)$ su un array statico? Perché basta \textsf{Sum}?\end{domanda}
+\begin{domanda}Che cos'è la domanda ``quante query distinte esistono?'' e come si applica qui?\end{domanda}
+\begin{domanda}Ilya and Queries: soluzione e costo.\end{domanda}
+\begin{domanda}Differenza tra query offline e online. Come si forza un problema a essere online?\end{domanda}
+\begin{domanda}Little Girl: idea; come si calcolano le frequenze in $\Theta(n+m)$? Dove va il $-1$?\end{domanda}
+\begin{domanda}Number of Ways in tempo lineare: spiega e fai l'esempio.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D10.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Si memorizzano le $n$ prefix sums, costruite in $\Theta(n)$ accumulando. $\textsf{RangeSum}(i,j)=P[j]-P[i-1]$.
+\item Se le query possibili sono poche si memorizzano tutte le risposte. Le \textsf{Sum} sono $n$ e da due di esse si ottiene qualsiasi \textsf{RangeSum}.
+\item Vettore binario delle coppie uguali e prefix sums su di esso: $O(n)$ di preprocessing, $O(1)$ a query.
+\item Offline: query note all'inizio, riordinabili. Online: una alla volta. Si forza con aggiornamenti intercalati o rendendo l'input di una query dipendente dalla risposta precedente.
+\item Valori più grandi nelle posizioni toccate da più query. Frequenze: $B[l]{+}{=}1$, $B[r+1]{-}{=}1$, poi prefix sums: $\Theta(n+m)$. Il $-1$ va subito dopo la fine.
+\item Parti uguali a $T=S/3$; ``+'' dove la prefix sum vale $T$, rossi dove la suffix sum vale $T$; per ogni ``+'' in $i$ si sommano i rossi in posizioni $\ge i+2$, con una suffix sum sugli indicatori. $[1,2,3,0,3]$: 2.
+\end{enumerate}
+
+\section{Esercizi}
+\begin{itemize}[nosep]
+\item \textbf{L9 E40} (prefix sums), \textbf{E41} (Ilya and Queries). \textbf{L10 E43} (Little Girl), \textbf{E45} (Number of Ways).
+\item \textbf{Continuous Subarray Sum (mandatory, LeetCode 523)}: esiste un sottoarray lungo almeno 2 la cui somma è multiplo di $k$?
+      Indizio di livello 1: se due prefix sums hanno lo stesso resto modulo $k$, che cosa puoi dire del sottoarray tra loro?
+\item \textbf{Subarray Sum Equals K (LeetCode 560)}: stessa idea, con una hash map che conta le prefix sums già viste.
+\end{itemize}

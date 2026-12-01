@@ -1,0 +1,889 @@
+# Trascrizione AUTOMATICA (sherpa-onnx, parakeet-tdt-0.6b) di L_17.MP4 (lunedì 23/11/2026), NON rivista: contiene errori di riconoscimento. Formato [MMM:SS] testo.
+[000:00] Uh
+[000:05] I checked uh what you wrote and I give uh uh many suggestions for improvement.
+[000:13] But uh I mean these are uh new notes as well.
+[000:17] please take a look to them and give me uh your feedbacks if there is something wrong or something uh not correct enough. Um okay.
+[000:32] I want to to publish all the notes by the end of the of the
+[000:37] of the cords.
+[000:39] I think nothing is missing apart from two point tricks
+[000:44] Probably it's not worth it.
+[000:46] And uh uh
+[000:50] the next lectures, which includes dynamic programming, greedy algorithms, and maybe graph algorithms.
+[000:57] Okay. All the rest will be published uh by the end of the course.
+[001:01] are going to have all the nodes.
+[001:04] Uh while you are preparing for the exam, please send me feedbacks that can help uh other students to uh to uh I mean have a better notes.
+[001:20] Okay, so let me summarize what we have discussed last lecture. This be will be the beginning of today's lecture and uh
+[001:29] This lecture we conclude the topic and next lecture probably we are going to move on with the memory programme.
+[001:38] Okay, we discussed uh uh range minimum query in the static version of the problem, which means that we are given an array which is fixed over time and our goal is to so support the range minimum queries. Those queries are uh uh quite useful because they are the starting point
+[001:59] Over the male uh
+[002:03] tool used to solve other problems. In particular, we are going to see a very cool example close to the end of the lecture. Okay, so the the array is given, fixed, so you can't modify it, and you want to answer range minimum queries in which we have to return the position of the minimum element within a given array.
+[002:27] So the position, not the value.
+[002:30] This makes uh
+[002:33] The uh query uh I mean more je more general.
+[002:39] Uh because uh you can uh use uh the position to get the value, while the vis the vice versa will not uh allow you to do this. So if you are giving the minimum I cannot tell you you the position.
+[002:52] Uh in case of ties, we report the leftmost position uh containing the minimum value.
+[003:05] Okay, in particular this makes it possible
+[003:09] to uh modify uh
+[003:14] Get a solution which is able to forget about the array A once the data structure is built and uh return
+[003:24] Structure smaller, even smaller than the size of the array A. In particular, what we are going to see is that for any array A, no matter what the elements are, no matter how big they are, no matter how they are distributed in the array, two M bits plus something very small is enough for every array. So for with two M bits you can
+[003:54] Uh
+[003:57] report the minimum in any range.
+[004:01] The position of the middle.
+[004:04] Uh okay. So we started with a const time, which is our target uh quadratic space uh solution.
+[004:15] Okay.
+[004:19] The idea is already present in our checklist because, in our checklist, we said, okay.
+[004:30] Okay. We have uh
+[004:34] Uh we have a problem. We want to solve the problem with the data structure. The first thing you have to check uh is the possibility of uh storing all the uh answers for all the possible queries within a table. If this is enough for uh your uh space limits, then uh use this approach.
+[004:58] Okay. In this case
+[005:01] we have a quadratic possible number of queries, one for each possible range. So the idea is to store a big table, very big because it's quadratic uh quadratic uh uh
+[005:16] cells table that store all the possible answers.
+[005:24] Okay.
+[005:27] The idea is particularly trivial. All the possible answers are stored here. Result, constant time, quadratic space. The next solution is improving the space. It's improving the space by observing that if you have two
+[005:49] Interlots
+[005:52] Then uh
+[005:55] You can get if you have the answer for the first interval, the answer for the second interval, the combination of the two answers is possible for the mean uh because the mean allows you to get the answer for two overlap or more overlapping uh intervals uh just by computing the mean of the answers of the intervals you are giving.
+[006:20] Okay.
+[006:23] So if you want the mean in the range ij, you can compute the mean.
+[006:30] in between the mean from i to j prime and from from i prime to j. So two overlapping intervals, you get the mean of the two.
+[006:42] Okay, so this property is enough to conclude that the quadratic table can be reduced in uh to a table of sides n log n
+[006:56] So much smaller, by just uh doubling the number of lookups that we have to do. In quadratic uh table, one lookup is enough.
+[007:09] In L log n table, two lookups are enough.
+[007:15] Okay? What does it mean?
+[007:18] Well it means that the
+[007:21] Uh for every sorry, sorry, for every interval you get to access this one and this one and compute the mean of this one.
+[007:31] Catch only two nuts.
+[007:33] How is this possible? Well, this is possible by just observing that for any position high, it's enough to score the answer for a an interval for any interval
+[007:50] The side at that position i whose length is a power of two. So we fix k and we take uh the power of two. So sorry, we fix i and we compute uh the answer for any power of two. Okay?
+[008:07] Then we store in the table.
+[008:12] Whose side is elegant? For every position high and for every powerful, we store the answer.
+[008:22] Ah, cool.
+[008:24] 0, 1, 2, 3 and so on. So for every other two, we saw the answer in a set.
+[008:33] Then we observed that any interval ij can be decomposed in two sub-intervals, potentially overlapping, such that the first one starts at I and as a length which is the first power two longer than or equal to the medium, the point in the middle of our interval.
+[009:01] It's uh after the meatpoint, after our the same as the midpoint.
+[009:07] Yeah.
+[009:09] He's a gay stop.
+[009:11] And it's a sample in our table, because he had a is a power of two.
+[009:18] And then we take uh
+[009:21] You see the animal?
+[009:25] Backwards starting from the end of our interpretation.
+[009:29] Jay, telling the line we put back on
+[009:35] steps and we take this this as the beginning of the next.
+[009:39] Yeah.
+[009:41] The length of the interval is a powerful, so it's centered as well.
+[009:47] Okay.
+[009:50] This convenient
+[009:55] Go ahead.
+[009:57] That was uh our second church.
+[010:01] This is the code, pretty easy.
+[010:05] And this solution is actually used a lot in uh competitive programming, so many competitions that need RMQ actually used this approach. Because then log n
+[010:20] For instance, time is usually enough to pass the
+[010:27] Dear past them.
+[010:29] Okay.
+[010:35] Good. What we observed for the uh for the third
+[010:41] Approach was that you can use a two-level approach. Using two levels in data structure is something that happens often. So essentially, what we do is to
+[010:59] We take the array, we split the array into blocks of excellent size, for example log n elements each.
+[011:08] Isn't that huh?
+[011:11] He sold her.
+[011:12] Is Ray E prime?
+[011:15] Which has a position for each block and in the in the block
+[011:21] That position will store the minimum of the block.
+[011:25] Here we have the mean here, the mean here, the mean here and so on. How many stars we have in A'? It's n divided by log n.
+[011:37] Just because we have the block log n elements.
+[011:42] So we have an array of sides n, so linear, and we can use the uh approach
+[011:51] So we have uh an array of size n divided by log n, we can use the previous approach and we have a table of size linear in n. So we can store uh the previous data structure on top of these
+[012:11] And then we have these blocks and a query.
+[012:17] And this array, original array, can be decomposed in three parts.
+[012:25] Three like this is the Russian version of doing three.
+[012:32] Uh we do this, right? In Russia. Do you con can confirm what's how you I know I know you are from Kazakhstan. But uh what what do you use? Okay.
+[012:45] I don't know why.
+[012:50] Uh so three.
+[012:52] speaking three parts, the central part which starts and ends at the block boundaries.
+[013:00] And this can be resolved in constant time on A prime, because it's block aligned.
+[013:07] This is the beginning, then this is the end. Whose side is at most log n? So potentially we can scan the A, finding the answer here and finding the answer there. What does it give? Well, it gives the linear space
+[013:27] Solution because we saw A with no data structure on top, A branch with a data structure that requires linear space, so it's linear space, but linear space, and we get this solution. What's the time? Well, the time is constant time for the central larger part and only again here and again here.
+[013:54] Okay? So this is sparse array on top of a spart server.
+[014:01] A prime.
+[014:03] So sparse table on top of a sparse array. This gives uh
+[014:08] is real time and space.
+[014:13] Probably, and if you have time or better, if you have tokens, you can try the solution against the previous one. Which one is the faster?
+[014:27] Maybe this one is faster because of memory use, which is uh smaller, and uh these uh accesses here and there are quite uh cheap in a modern uh CPU. So probably this is faster than the previous one, even if uh the complexity ta says that we are we are spending log enter.
+[014:55] So that's a nice experiment. If you have time, please do it. Do it.
+[015:03] Okay? In Rust, of course. If you do it in Python well.
+[015:09] Throw a coin and get the answer with a coin and so more.
+[015:13] Uh
+[015:15] Actually there are ways to to do
+[015:18] Past experiment in Python.
+[015:21] Uh you can uh but you can't use uh
+[015:26] real Python, but you have to use uh some something like
+[015:30] And stuff like that, and probably you can get something which is uh close to reality on this particular example.
+[015:40] Questions so far?
+[015:42] This is what we said in the previous election.
+[015:45] Then we had uh we had an argument.
+[015:49] That now I would like to expand.
+[015:55] The idea
+[015:58] Uh
+[016:00] So the extra argument was the following.
+[016:04] So let's consider binary for some reason.
+[016:08] Now we become a partner.
+[016:12] Uh
+[016:13] We have not a banana.
+[016:17] Shapes.
+[016:19] Okay. This one or this one?
+[016:23] uh uh two different uh binary trees. So not only balanced trees. This is important because of what what we said uh last time. Okay? So if you have a complete tree, then the structure takes uh zero space.
+[016:43] Okay? If you know that the tree is built uh
+[016:46] By the tree, complete or almost complete, what you need uh is just to say how many nodes we have. Okay and the structure of the tree is implicit.
+[016:59] So it's it's not a c this case, okay? We have a completely arbitrary structure and we have a binary.
+[017:07] This is what you have.
+[017:09] Okay, now
+[017:12] How many needs do we need to represent a binary?
+[017:18] What we discovered last time is that we need just two bits per element.
+[017:27] There are at least uh two ways to to to achieve uh such uh such a such a uh space. And now let me take this
+[017:39] and uh move uh at the end.
+[017:44] Okay.
+[017:52] Okay. There are two ways. Okay at least. Actually there are
+[017:57] I know three, okay, but there are pro potentially more. Okay, the first one uh is B P balanced parenthesis.
+[018:08] And the second one uh is called uh
+[018:14] phones, maybe. I don't remember to
+[018:19] What's the name, okay? Something like this. And then I now I'm going to explain what uh the solution is. Actually recall because we already said that uh in uh the previous lecture. Okay, so the idea of the first one uh is to use uh parentheses representative. Balanced parentheses.
+[018:40] I'll go this.
+[018:41] Well we do a
+[018:44] pre- and post-order visit in which in the pre-order we meet open parentheses. When we come back, so post, we close the corresponding parenthesis.
+[018:57] So the parentheses are balanced, because every time I open a parenthesis, I use something in a sub-tree, I use something in another sub-tree, and I can then close the corresponding parenthesis.
+[019:12] Okay.
+[019:14] Every time I remove pen fanaticis, I add the corresponding closed loop.
+[019:19] This means also that for every mode we have two parentheses. And since we have the parentheses open and close, those corresponds to
+[019:31] one bit set to zero and one bit set to
+[019:35] one. So every parenthesis can be represented with one bit.
+[019:41] Total we have two enemies. Okay, once they are open, then go recalculi on the left, go recalculi on the right, and close it.
+[019:54] Okay.
+[019:56] So
+[019:58] You fanatization. So open, go down, open, open, open, close, close.
+[020:10] One pair close.
+[020:12] Closed, so this is closed after.
+[020:16] Come back, open, open, close, close, close it close.
+[020:22] Okay.
+[020:24] So let me uh just uh show you that many interesting properties is are still valid here.
+[020:36] For example, so open, open, open, close, close, open, close, close, open, open, close, close, close. This should be the parenthesis here. Notice that very interesting.
+[020:56] A sub tree
+[020:58] Yeah.
+[021:03] corresponds to a sub three
+[021:08] Here
+[021:11] Okay.
+[021:13] So every subtle in the tree corresponds to a subdued
+[021:20] string in the parentheses.
+[021:23] This is very interesting because for example
+[021:27] So, what do we have? We have operations that allow us, in constant time, to given an order,
+[021:35] Identify the corresponding open parenthesis.
+[021:39] and the corresponding closed parentheses.
+[021:43] Okay.
+[021:45] So what does it mean? It means that if you give me an order,
+[021:49] like this one, I can tell you
+[021:52] in constant time, what's its sub results.
+[021:59] Can you see how?
+[022:06] All sounds female.
+[022:09] Yeah. So open parentheses I get this one. Close parentheses I get this one. The length of these divided by two is the soft three sides of that that one.
+[022:22] Okay.
+[022:25] Uh from for this moment, give me the right sibling.
+[022:40] Just to show you that with two operations, give me
+[022:45] open corresponding to a node, giving close corresponding to a node that can support a lot of operations on the three. In particular, giving a sub-three sites is just find close minus find open divided by three.
+[023:03] Okay. What about give me the right CB or not?
+[023:14] Let me change. Give a nod, give a an old.
+[023:19] Give me its first child.
+[023:26] Okay.
+[023:28] Find open, let's say, first child of the root. Find open.
+[023:34] Find over.
+[023:40] one position to the right, so position find open plus one.
+[023:48] Yeah?
+[023:51] There are two options.
+[023:53] It's a closed parenthesis or it's an open one. If it is closed,
+[023:59] What does it mean?
+[024:02] Zalif. The nod is a liif.
+[024:05] So no.
+[024:07] First child.
+[024:08] If it is open,
+[024:11] Well, it's the open paragraph and this is corresponding to the first chart. Okay, now, so given a node I I know its first chart. So from a node I can move to the first chart.
+[024:25] What uh if I want to move to the
+[024:28] So
+[024:30] the right child to for the right to the next child.
+[024:34] Well, the next child of the root is the right sibling of its first child. So this
+[024:45] Yeah, I can can able this.
+[024:53] Close parentheses corresponding to this one plus one. If it is closed, that was the last child. Indeed, if I move from this one, this one plus one is closed parenthesis.
+[025:08] Meaning that this is the Raza chapter.
+[025:12] Yeah? So a lot of operations can be uh done uh with this uh basic uh
+[025:20] Uh fine or verifying clothes.
+[025:23] Yeah.
+[025:31] Okay, this is Alberta.
+[025:34] little bit difficult, but uh it's doable. You can do this by uh co using uh operations on the binary representation plus pre-computed stuff. So what's the idea? The idea is to group the array into blocks and store some uh information for each block.
+[025:58] Exactly.
+[026:01] I mean, she better do this.
+[026:04] Too one that will explain this here, but uh
+[026:07] Can be
+[026:11] And it's also practical.
+[026:15] Okay.
+[026:17] Yeah. So of course there could be a lot of variations in that one.
+[026:21] For our aim actually we okay the representation doesn't need to be uh so the three doesn't need to be binary. It can be any tree you want. And the bound is still two bits permanent.
+[026:42] What this representation is using is the order of the children. Let's say we have a binary.
+[026:52] It's no longer uh possible to say if one only child was a left or right child.
+[027:06] Okay, if it's a leaf, no problem.
+[027:09] There is no child. If there are two children, if we know it's binary, no problem.
+[027:16] The first one is dra left, the second one is right.
+[027:21] If we had an only child that we would all get an old
+[027:25] If it is the left one or the right one. For example,
+[027:32] There is no way to know if this is left or right, because in both cases the representation will tell us open or closed.
+[027:43] Okay.
+[027:46] Yeah. So actually there is uh uh the possibility of group or representing this information just by adding uh some extra information. So we no longer have open parenthesis, we have uh for example open parenthesis left, open parenthesis right. Left, right means I'm the left child of my parent, I'm the right child of my parent.
+[028:15] Yeah.
+[028:16] So we can easily augment this with extra information.
+[028:24] Hello?
+[028:27] L
+[028:30] Uh right
+[028:34] Don't remember. Right, probably. Left, because I want to distinguish left, and that's all. So we have actually three different parentheses, closed.
+[028:49] Open left, open right.
+[028:52] This is a way to store information about the ordering.
+[028:59] Yeah.
+[029:02] It's not uh I mean not the only possibility, but uh it's uh one possibility.
+[029:09] Okay, let's uh consider the fact that uh for the root we are not specifying anything uh because actually the f the open parenthesis for the root is not uh even needed, okay. We we know that the first uh open parentheses always correspond to the root.
+[029:29] the closed one as well.
+[029:32] Okay.
+[029:33] Questions about this?
+[029:36] Okay, the other representation is called uh Funs maybe. I don't remember the name, let me check.
+[030:06] Um
+[030:08] completely forget about the name, which is
+[030:20] Only the S was correct.
+[030:23] DSM.
+[030:25] Uh the other one uh is called uh the third one is called the foods. That's why I was uh
+[030:35] Uh the last one uh
+[030:39] Is not what we care about. The second one is just storing for each node.
+[030:47] in level order, the degree of the node in unary.
+[030:52] Okay, so that's what uh we said uh already said uh last time.
+[030:58] So the degree is po the possible degrees are zero, one, two, three, and so on. Okay? And we use unary to represent these numbers so one is equal to zero, degree zero.
+[031:14] The zero one is equal to degree one.
+[031:18] zero, zero, one is equal to degree two and so on.
+[031:23] Okay, so we just encode this degree in level order.
+[031:29] This is enough for to be able to recover the tree.
+[031:33] zero zero one because of two children.
+[031:37] Then
+[031:39] Uh zero zero one then zero one then
+[031:46] Uh zero one
+[031:49] One
+[031:51] One
+[031:53] One.
+[031:55] Okay? We obtain a binary string just by collecting these degrees level wise from left to right. So zero zero one, that's the root, zero, zero one, that's the first child of the root, zero, one, second child of the root.
+[032:15] 011
+[032:19] Okay, this is the binary representation of the three. How many bits do we have? We already argued last time that actually we have two bits per node. Why?
+[032:32] Well, because uh for every for every node we have uh two bits representing this node.
+[032:41] One bit set one because we end uh always end the uranicode with a one.
+[032:50] So the one with the bit set one ending the unary code of this node
+[032:58] uh is uh next uh to the bio representation of that that degree. Okay, so for the degree of that node we use a w bitzet one to let it end. Do you do you all agree on this?
+[033:15] One beat set one for a note. How many bits set zero for a note?
+[033:23] Well, every part of a node has one bit set at zero corresponding to that node.
+[033:33] Because for every node we increase the degree by one and every time we increase the degree by one we emit one zero, one bit certain. Do you all agree on this?
+[033:49] So the total dynamic is uh uh
+[033:53] He's four.
+[033:55] Okay.
+[033:56] So each representation so it's possible to represent the the three in these many bits. How can you recover the three? Okay, so let's uh take this one only.
+[034:19] How can I add the a new?
+[034:22] Page maybe.
+[034:28] Not too best.
+[034:33] Okay.
+[034:38] Apparently also start writing in a page gives uh the result. I mean,
+[034:50] Okay.
+[034:59] Not able to let appear the squares appear anyway. Uh let's forget about these.
+[035:05] So, this is the binary representation of the tree. Let's reconstruct it in the
+[035:11] The magic way without looking at the original tree.
+[035:15] So we start the unary of an old. So let's
+[035:20] Let's draw that note.
+[035:24] Okay.
+[035:25] How many children does this node have?
+[035:29] Two zeros means two children. So let's add the edges for this now, for these two children.
+[035:42] Now let's read the so the the the binary representation, the unary representation of the node ends, we have a new unary representation.
+[035:54] We have to make a new node where in the first spot three spot we have.
+[036:04] Yeah.
+[036:07] How many children do we have? Two.
+[036:15] 'Kay.
+[036:17] Stop. Next unary code
+[036:20] This unary code corresponds to what?
+[036:24] a node which ends up in our first empty spot.
+[036:30] Person is of SDG.
+[036:33] Okay.
+[036:35] and these parts have taken level ones.
+[036:38] Okay. Empty spot create a node.
+[036:44] The binary represent the unit representation of the node is one. What does it mean? It means that we have one child here.
+[036:55] Left or right?
+[036:59] We don't know.
+[037:02] Even this representation is not able to distinguish between left and right. If you wish, you can represent with L or R
+[037:16] Let it distinguish.
+[037:18] Okay.
+[037:21] Actually this representation would be better uh
+[037:28] Easy make it better because what now, if you say it's a binary.
+[037:37] If you know that it's a binary tree, then uh you know that uh for every node we have only
+[037:46] Four
+[037:48] possibilities.
+[037:52] Leaf
+[037:55] Full, both children are there.
+[038:01] Only left.
+[038:02] Only right.
+[038:05] So actually four possibilities. So actually using Unity it's not needed. You can represent each node with four possible codes.
+[038:18] Are you with me?
+[038:20] I'm just uh inventing this part now because it's needed uh later on, okay? So actually with uh with uh two bits uh you can represent uh any three.
+[038:34] any binary thing.
+[038:36] Preserving the order.
+[038:39] Two bits per node, four chimbo in talk. Do you agree with me?
+[038:44] So actually you can convert this with uh uh symbol uh zero that you can uh write like uh zero zero.
+[038:55] Then zero zero.
+[038:58] Then uh
+[039:00] Wh which symbol do we want to use for only left? One.
+[039:05] zero one.
+[039:08] Uh
+[039:11] Zero one this one was what?
+[039:22] Good observation.
+[039:24] That's uh
+[039:26] Uh yeah.
+[039:29] Let's lay let's make it uh more uh human readable.
+[039:33] The second one was zero one, was for what?
+[039:40] Forward
+[039:41] Uh
+[039:44] zero one was for uh this one.
+[039:51] See the one for this one was left.
+[039:54] This one was left as well, so again one zero according to your more clever representation for notes.
+[040:02] Uh
+[040:04] One zero.
+[040:06] Then uh so
+[040:11] One one, one one.
+[040:13] Do you agree? It's a better representation?
+[040:16] He agrees.
+[040:27] Yes.
+[040:33] Maybe. Let's see.
+[040:36] zero zero one zero zero one zero one this is correct
+[040:43] Zawad.
+[040:45] Seems to be correct. Level wise, level wise.
+[040:50] Mm.
+[040:54] Level wise, so level by level.
+[040:57] From left to right.
+[041:00] Okay.
+[041:02] So
+[041:03] Okay, so yeah. So do we all agree on uh
+[041:08] The next part I was telling, since it's a binary tree, there are only four possible cases: leaf.
+[041:19] Uh left, right and uh both.
+[041:24] Okay, we agreed that we want a human readable uh encoding. So we want to mark uh so, since we have two bits for e for each node, we want to use uh a human readable representation which says one one if both are present
+[041:45] one zero if only left is present, zero one only right, zero zero is enough. Makes a lot of sense. Because now with the bit you are representing which one is in and which one is missing. Okay?
+[042:02] good observation. Now everything is more readable.
+[042:07] Uh zero, zero, zero, zero, zero, zero.
+[042:36] 01 if it has only one chinder, or it's 001 if it has not? Okay. So this is
+[042:45] This is best.
+[042:47] Optimal representation for any.
+[042:53] Three.
+[042:55] any possible tree.
+[042:57] So you are suggesting to improve the representation for special classes of trees.
+[043:03] Like dense one.
+[043:05] Okay. If you have uh special characteristics
+[043:10] Potentially you can improve, and potentially you can improve a lot.
+[043:20] But you have to fix what are the parameters what are the parameters that regulate your tree.
+[043:26] So usually what we do is the formula.
+[043:30] You define a class of objects.
+[043:33] like trees in general.
+[043:37] And you count how many possible trees of a given size
+[043:44] Do does exist.
+[043:47] do exist. And
+[043:50] Then the logarithm of the number of elements in the class is the lower bound.
+[043:57] So, for example, for the number of trees it becomes uh two to two d n, so like uh this. So the size of the class is like two to the n plus something. You do the logarithm of this one
+[044:16] and you get uh two M bits minus or plus something which is uh asymptotically not important. Okay? So in general. Then you say, Okay, what if instead of representing any possible tree, I represent uh dense trees.
+[044:39] Then you define the density in some way. You get another cluster, let's say C dense.
+[044:48] only the answer or it could be
+[044:51] Binary dense, only binary trees which are dense. Then you
+[044:57] Estimate in some way how many possible objects are in that class, and then the logarithm of the cardinality is the minimum.
+[045:08] Theoretical lower bar.
+[045:13] Just to okay, with trees it's a bit complicated. I don't remember what are the number of uh
+[045:21] For example, I don't remember the Catholic number, which is the the number of trees in general.
+[045:28] But for uh for binary binary sequences, for binary vectors, this is quite uh easy.
+[045:35] Okay, so if you fix the class of binary vectors of some some length n
+[045:43] Then the cardinality of this uh is
+[045:46] Uh two to the end.
+[045:49] So the number of beats
+[045:52] Neither to represent any
+[045:56] Just keep the
+[045:58] Pick up.
+[046:00] This is the class of all the binary vectors, binary strings, of length n.
+[046:07] Of course there are two milliona, because for every week you can say okay.
+[046:12] Either 0 or 1, 0 or 1, 0 or 1, you have n binary choices, so this is the number of possible choices.
+[046:22] Do we all agree on this?
+[046:24] Okay.
+[046:25] So the problem is quite combinator. And fix
+[046:30] class, you say how many elements in the class, the theoretical minimum possible number of bits is the rather than of the class.
+[046:41] logarithm or the cardinality of the
+[046:43] Do we all agree on this?
+[046:45] So
+[046:47] Any binary string can be represented with n bits.
+[046:53] If you have something that uses less space, it's longer inside.
+[047:00] In some cases.
+[047:02] Do we all agree on this?
+[047:06] This is n
+[047:08] Dates.
+[047:09] How can I
+[047:13] Add something. So I know that in my examples, so my task for example.
+[047:19] Uh not all the binary things are possible.
+[047:24] Or actually there is uh better parameters to
+[047:29] better clarify what are the objects in my class.
+[047:33] Yeah and is that
+[047:36] Line of the bananas.
+[047:38] But you can add uh something more. Like you can say, Okay
+[047:43] B
+[047:45] Uh and
+[047:49] Z, where z is the number of zeros.
+[047:56] Beat set to 0 minus 3.
+[047:59] Which is uh very close to your definition of density, because in a binary string the density is how many ones or how many zeros do we have.
+[048:10] How many by string of leng n as z zeros?
+[048:15] Well this is the binomial coefficient and that's why B here.
+[048:19] Uh n z.
+[048:24] Then you take the logarithm and you have uh something very close to
+[048:30] Uh Z no?
+[048:33] logarithm of n divided by z
+[048:39] plus one point four four bits.
+[048:44] plus something which is negligible.
+[048:47] looks familiar to some of you.
+[048:50] Must be
+[048:52] Because this is the lower bound for representing the posting lists or increasing sequences.
+[048:58] Why? Well, because if you have a bio string
+[049:02] It's the equivalent of representing only the positions
+[049:08] set to one in this binary state.
+[049:19] 'Kay.
+[049:23] Four.
+[049:26] on the gravestone. So, yes, it's possible to define the density of the field.
+[049:33] You can improve a lot.
+[049:35] Like uh you can improve a lot from uh
+[049:39] This to this.
+[049:42] Because for example, if the binary vector is various parts, so with few zeros or
+[049:52] Few zeros or a few ones?
+[049:56] Then this one
+[049:58] much better than this one.
+[050:00] Because you can essentially only represent the position of the bits which are set to zero or to one, depends on one the one which is more convenient.
+[050:13] Okay? With trees it's the same. You can represent the nodes which are one, one, so both are present in a better way. And for example only represent the ones which are not the case, the more frequent case.
+[050:37] Yeah.
+[050:38] Does this answer your question? If you say no, I mean I misunderstood your question. I spent
+[050:45] fifteen minutes talking about something else.
+[050:48] Okay. By the way, this part about uh succinct data structure, compressed data structure and so on is quite uh very interesting, so.
+[051:00] Go more in details about this stuff, feel free to contact me. I
+[051:05] Some think about this.
+[051:09] Okay, where are we?
+[051:11] We were discussing about possible representation for uh for binary trees which uses exactly two bits per node. So two bits per node is enough to represent uh a tree in
+[051:30] Uh
+[051:31] in a very succinct way, the binary in a very succinct way, able to distinguish between left and right and and uh both.
+[051:47] Okay. So
+[051:51] So let's uh come back.
+[051:56] Let's come back.
+[051:58] Um
+[052:02] Where are we?
+[052:04] Okay, yeah.
+[052:05] So uh our goal is to use this uh this space, so linear space and constant time solution.
+[052:20] The starting point is the previous solution, which uses linear space but has no gamma.
+[052:30] Okay, so use an array A with the previous solution which takes uh uh takes uh
+[052:38] uh so splits uh the array into blocks. For each block uses the previous solution with sparse table within uh within uh uh the array.
+[052:50] Yeah.
+[052:52] Within the box we have the graphics or suffix or something in the middle that we want to answer more efficiently than than logger type.
+[053:04] Logan time is given by the fact that we have to scan an element by arrows.
+[053:11] To improve the running time of this solution, we need a data structure to answer range minimum query within a block in constant time. Do we all agree on this? Okay. What we have is the representation of the trees in two bits per node.
+[053:34] That's what we have.
+[053:36] Now we need a way to translate the range value the two operations on a trees. Only three. If we are able to translate operation
+[053:48] Entry, regional in co-operation entries, then we can use
+[053:56] Representation of trees succeed per block.
+[054:03] And answer the query about the three
+[054:08] into the successive representation of this.
+[054:11] Do we all agree?
+[054:14] You may say, okay, but we don't have pro potentially the operation we are obtaining
+[054:23] need to be implemented on success and blah, blah, blah.
+[054:27] 'Kay?
+[054:29] The point is that if we reduce by a constant factor the size of the blocks,
+[054:40] We are not changing the space.
+[054:44] Do do we all agree on this? So let's say. The size of the block is not logged, it's half loaded.
+[054:57] The number of blocks here is n
+[055:01] Divided by log n.
+[055:04] times two, because we are doubling the number of uh blocks.
+[055:12] No?
+[055:14] Books.
+[055:16] But the two here is just within the complexity we want. So it's just another constant factor.
+[055:25] Two times bigger than before, but still a constant factor.
+[055:28] What if we divide by four the number of blocks, the size of the block? Well, we are
+[055:37] Adding
+[055:40] Foreign blocks with Tanthan.
+[055:42] Still another concept in front of the space complexity. Do you agree?
+[055:49] Okay. Why do we want to reduce the size of the logs?
+[056:03] Well, the point is the following. If if we have a
+[056:10] a tree of log n of log n notes.
+[056:17] So we take our array, we transform the query the the array into a three.
+[056:24] 'Kay.
+[056:25] Then everything so far is still abstract, okay. Later on we will make a concrete uh uh representation. But uh let's say we have our block of log n elements. We transform uh the array into a tree in some way.
+[056:45] such that the queries range menu query on their day can be translated into queries on the tree.
+[056:53] Okay? You give me your query in array, I translate it into an operation on the tree.
+[057:02] Okay.
+[057:03] If I use the representation, the succinct representation of the tree, the tree has log n nodes.
+[057:13] The binary representation of the tree, the succinct representation of the tree, takes two
+[057:19] log n bits.
+[057:22] Do we all agree on this?
+[057:25] How many possible trees
+[057:28] Do exist for a block?
+[057:32] Okay.
+[057:35] So we don't know how the three are built. Okay, the steps are the following.
+[057:40] Uh
+[057:43] The lock.
+[057:45] Uh
+[057:46] xx equal to log n
+[057:52] Uh numbers.
+[057:56] transformed into A three.
+[058:00] Fuck.
+[058:02] x equal to
+[058:06] Logan
+[058:08] Notes?
+[058:12] which consists in uh two
+[058:14] Excellent.
+[058:17] Beats.
+[058:19] Do we agree on this?
+[058:23] I don't know how I'm transforming the block into a three.
+[058:28] I don't know what's the operation I'm using on the tree to answer the range of minimum query.
+[058:34] What I know is that each block is transformed in a three of these many nodes, which in turn transforms into a string.
+[058:48] on two end screens.
+[058:51] I don't know anything about the class formation, this is just the flow.
+[058:55] How many, I don't know what are the blocks. The question is how many possible trees do I have for a block?
+[059:09] We don't know anything about the transformation. We don't know anything about the operation we are performing into A3. My question is just how many possible things do we have?
+[059:27] The number of possible trees cannot be more than
+[059:33] Two. Two relax.
+[059:37] trees in total.
+[059:41] Okay? I don't know how I'm transforming the blocks into a tree. I don't know what's inside of the blocks. I don't know what's the operation I'm performing. Just by knowing that every block is transformed into a tree of X nodes allows me to conclude that we have these many trees.
+[060:07] Logania, setting x equal to logia, is not a good choice.
+[060:14] Because uh you transform like this you have two log n d's in your final representation of the tree, which turns out to be two two log n
+[060:27] possible threes which equals to n square possible threes.
+[060:38] Are you with me?
+[060:39] I'm not saying it's easy, okay? I want to just explain you that this trick uh is universal, it works almost always when you consider this blocking
+[060:54] What's uh a good uh a good choice for X?
+[061:00] Let's consider x prime equal to one
+[061:06] A half log n.
+[061:13] This gives us
+[061:17] N possible
+[061:21] Pretty.
+[061:23] Why? Because this becomes two log n
+[061:28] Well look at him.
+[061:31] Do you agree on this?
+[061:34] Now x prime equal to one fourth log n
+[061:41] means uh that we have square root of n
+[061:44] Possible.
+[061:46] Three.
+[061:49] Okay. Square root square root of uh
+[061:55] Square root of log n.
+[061:58] is actually a good number.
+[062:00] So once you start becoming sublinear, then the number looks interesting. Why?
+[062:09] Because even if so, let me let up.
+[062:13] We started from a blocking approach. We said that every block can be conducted in a
+[062:21] Are we at night?
+[062:25] Everything can become perfectly through my receiving.
+[062:29] I have to perform some operation on the tree. This operation may be super complicated, I don't know.
+[062:38] But given the trick and two parameters like uh the range, minimum, period I want to solve, I can do some operation on this trick and uh give you the result. The operation may be super difficult,
+[062:53] I have two options. Either I implement this super difficult operation on trees or I reduce the size of the docker.
+[063:04] Because once the size of the block is such that the number of possible trees is modelled, I can just use a table to pre-compute all the possible answers.
+[063:19] See in our checklist, okay? The number of possible answers is
+[063:26] and sets for each possible tree.
+[063:31] Okay.
+[063:33] So how the table looks like.
+[063:38] Okay, so here the conclusion is uh
+[063:42] Use a
+[063:44] A table, okay? I don't know still, I don't know what's the operation, okay? But I know that there are only square root of possible trees.
+[063:56] Okay, so zero, zero, zero, blah, blah, blah, zero, zero
+[064:01] This is the first tree.
+[064:04] Okay. First three, how many questions do I have?
+[064:12] For every possible range minimum query on the block that gives me these three.
+[064:21] I just store the answer. So if the index is one, one, the answer. If the index of the range minimum query is one, two, the answer.
+[064:34] I don't know what the answer are, okay. I don't even know what uh this tree looks like, I don't even know what the block giving me this tree. Okay? I just tabulate all the possible answers. How many questions do we have? It's size of the block squared
+[064:57] So one fourth log n
+[065:02] squared which is log square n and
+[065:06] What's the overall so I do this for the first one, then
+[065:11] The second tree
+[065:13] The third tree, and so on. So I'm listing all the possible binary strings of length.
+[065:20] Length one-fourth log n.
+[065:25] Okay?
+[065:30] Yes or no?
+[065:32] Do we need to recap everything?
+[065:35] Yes or no?
+[065:36] Please say yes.
+[065:39] or no?
+[065:40] Is it everything okay or repeat, let me repeat, okay.
+[065:44] Okay, so
+[065:47] Okay.
+[065:49] So far it's abstract, and I'm doing this in this way, just because I want to convince you that this does not depend on the particular problem we are trying to solve.
+[066:00] The uh the the the approach is more general, okay. Every time you can say okay the number of things for which you have to compute the answer is small, you can use a pre-computer table. This works uh even for many problems, real problems, that uh are uh problematic for uh for example for speed.
+[066:25] In this case you can pre-compute the answers if uh for for binary states for example if you know that the possible binary states you have are uh small and the table
+[066:38] uh can accommodate all the possible biomass things you have delivered.
+[066:44] Okay, in this case the binary strings are the binary representation of strings.
+[066:49] Three is derived from one.
+[066:51] From the book.
+[066:52] How? This is part of the part we are going to see next, okay? For the moment we don't know.
+[066:59] I am taking a block and for each block I am building a tree.
+[067:04] The arrangement wheel, for example this one, within a dock, is translated into an operation on the zip.
+[067:12] Give me two nose in the tree, tell me something.
+[067:16] Okay? For the moment we don't care about how to transform the tree into the block into a tree and don't know what the operation I want to solve.
+[067:28] The only thing I care about uh is the fact that I can reduce the size of the block without affecting the space of the default.
+[067:38] Do you agree with this?
+[067:41] Okay.
+[067:42] Now uh how larger must be the block size?
+[067:46] Well, it's there to have a size which is something like this.
+[067:54] Because of what? Well, you if you have a block of these many numbers, then you have these many numbers.
+[068:03] Then you have a bio representation of
+[068:10] Right.
+[068:12] So if you reduce reduced to these sides, then the number of possible
+[068:20] By the the number of possible bindings is one and a half login bits.
+[068:28] Okay.
+[068:30] which allows us to include the the number of possible trees
+[068:36] He's married.
+[068:38] Is this convincing or not?
+[068:44] Yes or no? Okay.
+[068:48] Okay, if we had this many possible trees, then I can just tabulate what's the query in my tree and the corresponding answers.
+[069:00] Why? I can tabulate. Because I have these many rows in my table, one for each possible tree, and we have a few many possible trees. So I can just store all of them. Do you we all agree on this?
+[069:22] Like speed is because of the
+[069:25] we said before that you can take a binary and transform it into a subsynter directional interns within here is proportional to number of models. So you give me the tree, I apply the transformation both and this is these many bits. Once we have these many bits you know that the number of trees is this many most
+[069:50] Even if some of them are not real things, they are strings which do not correspond with them.
+[069:59] Okay, why don't you get these good?
+[070:03] You can reduce the block size and you get fewer possible things.
+[070:09] Do we all any of this?
+[070:13] Why we stop at four, huh?
+[070:18] Yeah.
+[070:21] This mm block size is already very small.
+[070:25] Because this is thirty-two, for example, in real life, and this is uh eight. Very very small, already very small.
+[070:36] But you if you go smaller and smaller, you are not gaining anything.
+[070:42] So if you it's one divided by eight, the number of possible uh rings is uh uh n to one eighth uh n to one fourth, which is smaller than square root of n, but it's not uh giving you anything uh better. Just a smaller table. But the the previous table was more
+[071:08] was already small enough.
+[071:11] Okay? So every time you divide by d this by two, you are the
+[071:18] Then explain it.
+[071:20] But uh once you are okay with that size uh time to stop because you are not gaining uh
+[071:27] Anything more.
+[071:29] Okay.
+[071:31] So square root of n is already good enough. The table is small. Small enough.
+[071:38] And the block is really reasonably good.
+[071:42] In real life if you think it's easy to create
+[071:46] Then you have uh two to the sixteen uh possible uh trees.
+[071:52] with eight nodes, which is uh already good enough, because your table contains uh sixty uh five thousands or so entries, which is already good.
+[072:07] Okay.
+[072:10] So this trick is used uh often in real life, okay? So if you said that you have uh
+[072:17] binary string of length uh for example uh sixteen or eight and you want to do something with this binary string, uh it's better, it's a good idea to tabulate.
+[072:31] We already discussed this uh about uh computing the MSB, the most significant bit in a number, okay? There is uh an operation done by the CPU, there are algorithms, but if but if the binary strings are small enough, tabulation is what works always.
+[072:51] Okay.
+[072:54] Questions?
+[072:57] Oh, very.
+[072:59] Very late. I
+[073:01] and a l uh long digression.
+[073:06] So is this clear to everybody?
+[073:09] Okay, let me use um
+[073:18] Say again.
+[073:32] Ah, this one actually this one.
+[073:36] who were taken at the state part of the mouse.
+[073:43] Exactly. Exactly. For that tree. Because uh in the tree the range menu query translated into so that the arrangement of query it consists in a block consists of two indices, first and second. The range. So how many possible queries do we have?
+[074:02] You have uh pins chosen from the possible uh uh positions you have in the rock. And you have uh these many positions, so the overall number of uh pills is more than squared. So
+[074:24] questions
+[074:28] Okay, now the question is so so what we know? We know that we can uh have uh small enough blocks uh size so that uh if we are able to transform our range minimum query into a query on a tree,
+[074:44] Then you can pre-compute all the possible answers and you get your solution.
+[074:51] The query of of course must be translated into a query that depends only on the structure of the tree. Because if you add the extra numbers then the size increases. Must depend only on the structure of the binary tree.
+[075:06] Let's see what we can do.
+[075:08] Okay. Let's uh define uh what is called uh Cartesian tree.
+[075:15] Let's define Cartesian trees. Cartesian trees is a tree, a binary tree.
+[075:24] Which is done uh is built recursively. The idea is to you have an array
+[075:34] You choose uh a
+[075:38] The the root.
+[075:40] And then you build the Cartesian tree recursively on left, on the left subarray and on the right subarray. How do you choose the root in a subarray? So you are initially you have the root array
+[075:56] Then you split it into subarrays and you do the same regards. So how do you choose the root? Well, the root corresponds to the leftmost elements the the the leftmost occurrence of the minimum element.
+[076:13] So
+[076:14] What's the minimum element in their brain? One. What's the leftmost occurrence of one? Diva.
+[076:24] So this is the route which splits the array in two parts, this one and this one. What we do recursively, we build the Cartesian tree for the first sub-array and the Cartesian tree.
+[076:40] Maybe they need software.
+[076:43] Do you agree on this?
+[076:46] Is clear? Okay, root.
+[076:56] Is that true?
+[077:01] Okay, one is chosen as the root of our C Cartesian tree.
+[077:08] Now we want to build the Cartesian tree on the left subarray and on the right subarray.
+[077:17] Okay.
+[077:19] Let's start from left, which is the easiest part.
+[077:22] Consist of just one element, uh we have to use the root of the subtree, uh the minimum the position of the uh the minimum element in the array. So here we are.
+[077:35] And we stop, of course, because both left and right are empty.
+[077:41] Do you agree on this?
+[077:42] Are we with me?
+[077:44] Great.
+[077:46] Let's move on the right.
+[077:50] part which is the most interesting one.
+[077:54] We had both two.
+[077:57] We know that of course one we have two occurrences of one.
+[078:03] Okay.
+[078:07] Which one?
+[078:09] No way choice.
+[078:13] Last muscle.
+[078:14] So
+[078:16] We have one
+[078:22] And we connect to his parent.
+[078:26] Okay, now we split the array into parts and
+[078:35] Uh we put uh the vents.
+[078:40] The position is implicit in the
+[078:45] Structure. Let's see in a in a second.
+[078:49] Actually we we are forgetting about both positions and uh values. The values are not even stored. The position will be implicit in this in the structure. Why? Because this one
+[079:05] The third number.
+[079:07] It's not the case, okay? We are keeping the the the the note the note here will add uh for example corresponding to this one will add uh these many other notes on the left, for example. Yeah, and uh so.
+[079:24] Given the the number of nodes above and on the left tells us uh what the position will be.
+[079:35] So at the end we are forgetting about everything. The structure tells us the position. The value is is not stored in any way. Indeed, that's what we want to do, because uh in the previous uh argument we used uh
+[079:51] we said, okay, the query must depend only on the structure of the three, not a auxiliary information we are storing. Because if if it depends in the auxiliary information we are storing, it's no longer true that everything corresponds to uh certain number of bits, a small number of bits.
+[080:09] Okay.
+[080:13] Good, now what we have?
+[080:15] We have uh recursor recursion on left.
+[080:20] There is nothing. Recursion on the right. Recursion on the right says that we have to find the minimum element, one again, and uh it's this one.
+[080:33] Okay.
+[080:35] So this one is connected to this.
+[080:39] Okay? Now, the fact that this is position six
+[080:44] Just to answer your question once again, depends on the fact that here in the subtree that we are building, there are three nodes.
+[080:55] And this go is going to be the sub-tree of this.
+[081:00] Plus one, plus one, plus one tells us the position, which is five plus one, six.
+[081:07] Okay.
+[081:14] Okay, now we have this uh
+[081:18] Some are right consider on death and this subarre consider on the life.
+[081:23] No, they practitioner, they practition.
+[081:27] and only
+[081:31] Right?
+[081:33] So here is what we are considering right now. Okay? And then we are left with this part for later on.
+[081:43] If you wish uh we can conclude immediately right, okay, because because uh it's just one note.
+[081:52] We are not going in the cash on
+[081:55] Order, but it's easy to conclude immediately with this one. And now we have left sub-tree of this, which depends on this sub-array of three outlets. Are you with me?
+[082:10] Okay, good. Uh what's the mean? Uh the mean is two.
+[082:14] These two, okay this one.
+[082:16] And we have left
+[082:20] Alright.
+[082:21] On the right we have the Cartesian tree built on the only element three, on the right on the only element three.
+[082:30] Three.
+[082:34] Two.
+[082:38] Is this convincing?
+[082:40] This is just uh the
+[082:43] what we followed uh in our
+[082:48] in our description.
+[082:50] Now what we have to prove is actually that uh this is actually need worth doing something.
+[082:59] Okay, we were discussing about range medium queries.
+[083:06] Well, how can we translate a range minimum query into some operation on the tree?
+[083:34] Okay, okay, sure. Let's let's say this is uh this is our
+[083:40] How would I teach you?
+[083:41] Consider first. Consider that uh these values here are stored I've written here just because of
+[083:52] It's easier for us to understand what's going on. And it really is not going to stop these balance. Just throwing her the structural thing.
+[084:03] So it must be not uh a not a uh answer which depends on the content of the notes, but only on this some structural property. Uh maybe we need to find
+[084:22] I think it's a very good thing.
+[084:26] Where did you start the problem?
+[084:30] This one, where do you start from?
+[084:36] Start street enemies.
+[084:39] This one? Yeah, the end is seven. So this one? Yes, and we define the highest common accessories still in the ring.
+[084:51] Highest, lowest.
+[084:55] Lowest common ancestor is one which is still in the range.
+[085:01] So blow is the means uh the
+[085:05] more or less one. Common ancestors. So common ancestors are also this one and this one.
+[085:12] Yeah, no, these are not lowest. Lowest commons, Disney.
+[085:20] May have felt that the lowest colouring sensor, in this case, is within the range.
+[085:26] Could have learned that the lowest number on sensor is not in the range.
+[085:42] Why do we need the the uh
+[085:46] The lowest common sense of meaning up to is because of water, was the inflation.
+[085:53] Intuition is that it's an odd double chip.
+[085:58] Closer to the root and closer to the ret means smaller than.
+[086:05] That's why we uh
+[086:08] Go out and see.
+[086:10] Right? The point is low vexed.
+[086:14] Corporal man said.
+[086:17] It's uh possible that this lowest common assessment is outside the range or it must be within the range.
+[086:31] Well let's reason about the construction of Greece.
+[086:37] You didn't give it a roll of the inspection right here.
+[086:39] And we say, okay, these two values
+[086:44] I mean it's together in the same subject.
+[086:49] these positions. Remains so at at the beginning they are just saying it's aware, which is the water.
+[086:56] Yeah.
+[086:58] They remain together within the same subarray until warmth.
+[087:13] Until the minimum element is in the middle. This happened with this one.
+[087:20] When they are
+[087:23] Whenever the the mean is in the middle of the two, the two positions go opposite to different survival.
+[087:32] Four.
+[087:33] Okay.
+[087:34] From a three point of view.
+[087:38] What's hard for the inquiry of it?
+[087:42] What's the mean?
+[087:45] Even these rich.
+[087:53] So it is a coincidence that one is the minimum in the rate and is also the element that's first split the two.
+[088:02] Some are layers on book marks different parts or not.
+[088:08] No.
+[088:11] Because first the algorithm is doing is dealing with elements which are the minimum in other parts of the array. Okay? And for for these elements which are in the other part of the array, this particular range doesn't have.
+[088:29] So it's su let's imagine a super big array, the other is splitting for elements which are outside the range, either here or there. The two positions we care about remains in the same sabotage.
+[088:48] Nothing first.
+[088:50] And this is built in the ISTA notes and everything.
+[088:56] Yeah.
+[088:57] Then the algorithm selects some element within the whole.
+[089:06] So that's one element within the tool. And this is exactly the point at which we start caring about it.
+[089:14] But this element, that its first select, must be the mean in between the two.
+[089:21] Because it's the meaning that they're higher, the larger
+[089:27] Which includes our energy. So if there is the minimum in a bigger array, must be if the minimum also in a shorter subarray.
+[089:39] Do we agree on this?
+[089:42] once you grasp these intuition elements super clear. Okay? So we don't know about what the algorithm is doing with here and here potentially selecting many elements. But the range, a particular range that we care about for this feeling, doesn't care
+[090:02] Do do we all agree on this? So if there is minus one here, it's in the script is before this one, because it's smaller.
+[090:13] But we don't care, because it's a little bit outside of our target range.
+[090:18] That equation is any range, okay? But let's focus one.
+[090:23] Here and here we don't. At a certain point we have these two elements are within a larger range.
+[090:36] propositions.
+[090:38] Okay? So larger tower.
+[090:43] At that point, an element within the two, in between the two, is selected to be the next element for which we are speaking.
+[090:55] Selecting that element means this element is the smallest one in the remaining subarray.
+[091:04] Do you agree?
+[091:06] Okay. If we did so let's say our big sampler is like this.
+[091:13] If this one is the minimum in a larger Saturday, of course it's the minimum in the short Saturday, which is the one we have.
+[091:26] This one is the nibble in the saddle.
+[091:32] This is from the query water.
+[091:35] From the teeth on board.
+[091:37] Selection year for selection year are the ancestors of this food.
+[091:45] At the end this will be two notes. Selecting a note here or a note here are ancestors of these
+[091:58] Well we are talking about some other phases that include the poll solution.
+[092:04] For example, one has been selected while there wasn't a bigger array.
+[092:12] The second one was selected when this was the current sabaret, the largest sabaret in which includes also our village.
+[092:26] And indeed both are ancestors.
+[092:33] Mm-hmm.
+[092:36] Then uh we select uh these ones.
+[092:40] This one is an element test.
+[092:42] This one. Because every domain which is selected when three and seven were in the same sort of day are ancestrals.
+[092:53] The lowest one is the one we selected just before they split the move into different parts of the field.
+[093:02] One goes on the left subtree and the other one goes in the right sub tree.
+[093:09] So this is the
+[093:12] Common ancestor is at the lowest common ancestor.
+[093:18] Now I don't know what happened here.
+[093:22] It's going to be the tree which is a led something this way.
+[093:27] We are going to give the three, which is the right suffering of that node. The only thing we care about is the fact that this one is an ancestor, like this one and this one, right?
+[093:44] because every time we split s in on something which is in our sub array, this node becomes our ancestor, the f the the last time these two have an ancestor in common is the last time in which they were in the same subarray, which is the
+[094:05] And the last time there were the same suburban potential.
+[094:10] The last mode that we selected was the mean one in this circle, right?
+[094:16] So it was the minimum in the shorts of a day which consists in these positions. Do you agree?
+[094:24] That's the proof of correctness.
+[094:27] The lowest common size between the two is the mid one.
+[094:32] Okay.
+[094:35] Boom.
+[094:39] So that's uh the end the session. Because now what we have? Well we have the possibility of representing this tree, if it is smaller, no. The possibility of representing this tree with two M bits at each mode. If it is small, we can also tabulate. What do we want to tabulate? For every possible position in the tree, let's say this is a tree corresponding to a lock, for each possible position,
+[095:05] This one and here, this one and here, this one and here, this one and here. And so on, for every possible sound like, we want to store the position of the lowest common ancestor.
+[095:21] Now you can be query, I have to access the correct position in the table and give you back the answer.
+[095:29] Okay.
+[095:31] Actually, depending on the the representation of the tree, it is possible to do directly Lowest common ancestry in their representation, which makes everything much more succinct, okay? Because tho no longer
+[095:47] Okay, so let me conclude. Do you understand what's the point now? Lowest prominent factor. The proof is what I tell you. I told you. Okay? The last time my two positions are in the same sub-array is the last
+[096:04] element we selected and that's that must be the minimum in the subject. Just look for the lowest common size.
+[096:11] Then use binary representation of the tree to tabulate the possible answer. This is a way to get the target bound we want. Constant time linear space.
+[096:28] We achieve this by using the splitting above.
+[096:33] Take A, use blocking, represent a ground, this takes a linear space, this takes one small tree representation for each of them, plus a table which, given the tree, tells us the possible answers. This works.
+[096:56] Okay, this is constant time linear.
+[097:02] Actually, what we can achieve is actually two n bits in total.
+[097:11] plus some lower of it.
+[097:13] Which is better than log n space, because log n log n space means n log n bits.
+[097:19] 'Kay.
+[097:21] So we are a bit far from our target. What is known in
+[097:27] It's a data structure that allows us to do everything in two n bits.
+[097:34] One possible way to approach this problem
+[097:38] is to solve
+[097:41] LCA directly on the tree, built on top of everything.
+[097:47] Th this is possible, but actually the best solution is using something
+[097:52] Little bit different. In the notes I give you a reference to the paper if you want to take a look. Okay? Not entering too much details here because uh I mean it's a little bit out of scope. What I wanted to tell you is the idea of uh using uh
+[098:12] Tables to tabulate the answers when the size of your problem is small enough.
+[098:20] And it works, and it works in many many cases in practice.
+[098:26] Okay.
+[098:29] Plus
+[098:31] One thing I want to tell you is
+[098:35] A possible application of range minutes query, but we have to do it next time. So, next lecture, we are going to see this problem.
+[098:47] If you want to think about it, do it.
+[098:51] Because for example solving it with segment tree is something that you may exercise with. In the next lecture we will see a super elegant solution for this using range minimum query.
+[099:10] Super.
+[099:12] Interesting.
+[099:14] Idea. Very clever.
+[099:18] Okay, for the moment we can stop. If you have any question, feel free to ask me.

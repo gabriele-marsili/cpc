@@ -1,0 +1,90 @@
+\chapter*{Come usare questa dispensa}
+\addcontentsline{toc}{chapter}{Come usare questa dispensa}
+
+\section*{Cosa c'è (e cosa non c'è)}
+L'esame è fatto dai tre hands-on e da un \hlb{orale su tutti gli argomenti del corso}. All'orale devi saper fare, per ogni algoritmo,
+quattro cose: \textbf{dire il problema}, \textbf{spiegare l'idea}, \textbf{dimostrare perché funziona} e \textbf{giustificare il costo}.
+A volte ti chiederà anche di scrivere il codice o lo pseudocodice. Questa dispensa è costruita su queste quattro cose, \textbf{un argomento alla volta} e non una lezione alla volta:
+se un argomento è stato spezzato su due lezioni, qui lo trovi tutto insieme.
+
+Ogni argomento è una \textbf{scheda} con sempre le stesse parti, nello stesso ordine:
+\begin{enumerate}[nosep]
+\item \textbf{Il problema}, con un esempio piccolo;
+\item \textbf{la soluzione ovvia} e perché non basta (all'orale si parte quasi sempre da qui);
+\item \textbf{l'idea in una frase} (\colorbox{hlY!60}{riquadro giallo}): se ti ricordi solo questa, il resto lo ricostruisci;
+\item \textbf{l'algoritmo passo per passo} su un esempio, in tabella;
+\item \textbf{perché funziona}: l'invariante o la dimostrazione, spezzata in passi piccoli;
+\item \textbf{il costo} (\colorbox{hlG!60}{riquadro verde}) e da dove viene;
+\item \textbf{il codice Rust}, corto e commentato, preso da un file che compila e passa i test;
+\item \textbf{le trappole} (\colorbox{hlP!60}{riquadro viola}): errori di ragionamento e di codice tipici;
+\item \textbf{le domande d'orale}, con le risposte \emph{alla fine del capitolo} (prima prova da solo);
+\item \textbf{un esercizio} da fare tu, con gli indizi.
+\end{enumerate}
+Le definizioni stanno nei \colorbox{hlB!60}{riquadri blu}. Il simbolo \textsc{[extra]} indica cose che a lezione non sono state dette:
+le trovi lì perché ti aiutano a capire, ma non sono la versione ``ufficiale'' del prof.
+
+\section*{Il metodo: 60--90 minuti per argomento}
+\begin{metodo}[Per ogni scheda]
+\begin{enumerate}[nosep]
+\item \textbf{Leggi} la scheda fino al costo (20 min). Fai a mano, su carta, la tabella dell'esempio: non leggerla e basta, \emph{rifalla}.
+\item \textbf{Chiudi tutto} e spiega l'argomento a voce, come se fossi all'orale (5 min): problema, soluzione ovvia, idea, perché funziona, costo.
+      Dove ti blocchi, quella è la parte da rileggere. È il passo più importante e quello che si salta più volentieri.
+\item \textbf{Domande d'orale}: rispondi a voce o per scritto, \emph{poi} guarda le risposte.
+\item \textbf{Scrivi lo pseudocodice} su carta, senza guardare.
+\item \textbf{Solo dopo, il codice Rust}: l'esercizio della scheda, nella cartella \texttt{practice} della lezione, con i test già pronti.
+\end{enumerate}
+\end{metodo}
+
+\section*{La regola per il codice (con Claude o con chiunque)}
+Il ciclo ``è giusto? no; correggilo tu'' \hlp{non insegna niente}: leggere una soluzione giusta dà l'illusione di averla capita.
+D'ora in poi chiedi \textbf{indizi a livelli}, e sali di livello solo se dopo 10 minuti sei ancora bloccato:
+\begin{enumerate}[nosep]
+\item[\textbf{L1}] quale test fallisce e con quale input (``con \texttt{[2, 2, 1]} restituisci 1, dovrebbe essere 2'');
+\item[\textbf{L2}] in che punto del codice è l'errore, senza dire quale;
+\item[\textbf{L3}] cosa è sbagliato e come si sistema, \emph{a parole}: il codice lo riscrivi tu.
+\end{enumerate}
+Puoi incollare questo messaggio all'inizio della chat:
+\begin{quote}\small\ttfamily
+Sto imparando: non scrivermi la soluzione e non correggere il codice al posto mio.
+Fai girare i test e dammi solo un indizio di livello 1 (quale input fallisce). Passa al livello 2 o 3 solo se te lo chiedo.
+\end{quote}
+
+\section*{NotebookLM}
+Come fonti carica \textbf{questo PDF} (la fonte principale), i PDF del prof (\texttt{*\_2025.pdf} nelle cartelle delle lezioni)
+e, se vuoi, i tuoi \texttt{notes.md}. Le \textbf{trascrizioni} lasciale fuori: sono lunghe e piene di errori di riconoscimento, e annacquano le risposte.
+Usalo per i quiz e le flashcard \emph{dopo} il passo 2 del metodo, non al suo posto. Un prompt che funziona:
+\begin{quote}\small\ttfamily
+Fammi da professore all'orale di Competitive Programming su [argomento]. Fammi una domanda alla volta, aspetta la mia risposta,
+dimmi cosa manca o è impreciso rispetto alle fonti, poi fai la domanda successiva, sempre più difficile.
+\end{quote}
+
+\section*{Mappa del corso}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{rXll}
+\toprule
+& Argomento & Lezioni & Stato\\
+\midrule
+R & Rust per CPC: cheat sheet & --- & \textcolor{buono}{pronto}\\
+1 & Leaders, Kadane, numero mancante & L1 & \textcolor{buono}{pronto}\\
+2 & Sliding window maxima: heap con lazy delete, BST, deque & L2--L3 & \textcolor{buono}{pronto}\\
+3 & Trapping rain water & L3 & \textcolor{buono}{pronto}\\
+4 & Perle: elemento duplicato, Floyd (ciclo in una lista) & L4--L5 & \textcolor{buono}{pronto}\\
+5 & \textbf{Maggioranza (Boyer--Moore, contatori di bit) e heavy hitters (Misra--Gries)} & L5--L6 & \textcolor{buono}{pronto}\\
+6 & \textbf{Binary search for the answer} (social distancing, auto e carburante) & L6--L7 & \textcolor{buono}{pronto}\\
+7 & Two pointers (longest $k$-good segment) & L7 & \textcolor{buono}{pronto}\\
+8 & Sweep line: intervalli sovrapposti, closest pair of points & L7--L8 & \textcolor{buono}{pronto}\\
+9 & Insiemi ordinati (BST): frogs and mosquitoes & L9 & \textcolor{buono}{pronto}\\
+10 & Prefix sums e array delle differenze & L9--L10 & \textcolor{buono}{pronto}\\
+11 & Fenwick tree & L10--L11 & \textcolor{buono}{pronto}\\
+12 & Fenwick: inversioni, remapping, nested segments, range update & L11--L13 & \textcolor{buono}{pronto}\\
+13 & Segment tree: range sum, RMQ dinamico, \textsf{Search} & L13--L14 & \textcolor{buono}{pronto}\\
+14 & Segment tree con strutture nei nodi, increasing triplets & L14--L15 & \textcolor{buono}{pronto}\\
+15 & Lazy propagation & L15 & \textcolor{buono}{pronto}\\
+16 & Segment tree persistente & L15 & \textcolor{buono}{pronto}\\
+17 & Mo's algorithm & L15 & \textcolor{buono}{pronto}\\
+18 & RMQ statico: full table e sparse table & L16 & \textcolor{buono}{pronto}\\
+19 & RMQ in $O(1)$ e spazio lineare: blocchi, alberi in $2n$ bit, Cartesian tree, LCA & L16--L17 & \textcolor{buono}{pronto}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+I puzzle (100 prigionieri, scacchiera mutilata, Alice e Bob) sono facoltativi e non vengono chiesti all'esame: li trovi in appendice.

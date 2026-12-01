@@ -1,0 +1,216 @@
+\chapter{Binary search for the answer}
+\label{cap:bs}
+\textit{Lezioni L6 (05/10) e L7 (07/10). Codice: \texttt{codice/src/ricerca\_binaria.rs}. Esercizi: \texttt{practice} L6 E24--E27, L7 E34; problemi del corso: Peak element (mandatory).}
+
+\medskip
+È la prima delle tre tecniche ``super facili ma potentissime'' del corso; le altre due sono two pointers e sweep line (capitoli 7 e 8).
+\begin{idea}[Il consiglio del prof: la checklist]
+\hly{Tieni una lista delle tecniche} (scritta o a mente) e, davanti a un problema nuovo, scorrila e prova le più promettenti.
+I problemi dei colloqui raramente richiedono idee originali: \hlb{un problema difficile è spesso solo uno che richiede più tecniche, una dopo l'altra}.
+\end{idea}
+
+%=====================================================================
+\section{Che cosa fa davvero una ricerca binaria}
+
+Sull'array ordinato $[1,3,3,3,7,9]$ cerchiamo la prima posizione con valore $\ge 3$. Facciamo a ogni posizione $i$ la domanda ``$A[i]\ge3$?'':
+\[
+\begin{array}{c|cccccc}
+i & 0&1&2&3&4&5\\ \hline
+A[i] & 1&3&3&3&7&9\\
+A[i]\ge 3\,? & F&T&T&T&T&T
+\end{array}
+\]
+Le risposte sono \textbf{prima tutte $F$, poi tutte $T$}, perché l'array è ordinato. Cercare ``la prima posizione $\ge 3$'' vuol dire cercare \textbf{il punto in cui la risposta cambia}.
+\begin{definizione}[Predicato monotono]
+Un \textbf{predicato} è una funzione $\textit{pred}(x)\to\{T,F\}$. È \textbf{monotono} su un intervallo se le sue risposte sono
+\[ T\,T\,\dots\,T\,F\,F\,\dots\,F \qquad\text{oppure}\qquad F\,F\,\dots\,F\,T\,T\,\dots\,T .\]
+La ricerca binaria trova il punto di cambio con $\Theta(\log(\text{ampiezza dell'intervallo}))$ valutazioni del predicato.
+\end{definizione}
+\textbf{Perché si guarda proprio il centro?} Qualunque sia la risposta in $mid$, \hlg{scartiamo metà dei candidati}. Se guardassimo un punto vicino a un estremo,
+nel caso peggiore non scarteremmo quasi niente.
+
+\parte{I due modelli da ricordare}
+Il codice è sempre lo stesso: cambia solo il predicato. Ecco la versione del prof (blog ``Applications of binary search''), che cerca l'\textbf{ultimo vero}:
+\codice{ricerca_binaria}{ultimo_vero}
+\begin{definizione}[Invariante]
+L'intervallo è semiaperto: $[lo, hi)$, con $hi$ \textbf{escluso}. Ogni valore $<lo$ è già stato visto vero (il migliore è in \texttt{ans}), ogni valore $\ge hi$ è falso.
+Il ciclo finisce quando $lo=hi$: non resta niente da guardare, e \texttt{ans} è l'ultimo vero.
+\end{definizione}
+Il simmetrico, per il \textbf{primo vero} (risposte $F\dots F\,T\dots T$), cambia solo i due rami:
+\codice{ricerca_binaria}{primo_vero}
+Esempio d'uso: il \emph{lower bound} (prima posizione con $A[i]\ge key$) è \texttt{primo\_vero} con il predicato \texttt{a[i] >= key}.
+\codice{ricerca_binaria}{prima_occ}
+
+\begin{trappola}
+\begin{itemize}[nosep]
+\item \texttt{(lo + hi) / 2} \hlp{può andare in overflow} quando $lo$ e $hi$ sono grandi: si scrive \texttt{lo + (hi - lo) / 2}.
+\item Se scrivi \texttt{lo = mid} invece di \texttt{lo = mid + 1}, quando $hi=lo+1$ hai $mid=lo$ e il ciclo \hlp{non finisce più}. Con $[lo,hi)$ e i due modelli qui sopra non succede.
+\item Mescolare intervalli chiusi $[lo,hi]$ e semiaperti $[lo,hi)$ nello stesso codice: \hly{scegli i semiaperti e usali sempre}.
+\end{itemize}
+\end{trappola}
+
+%=====================================================================
+\section{La tecnica: binary search for the answer}
+\begin{idea}
+Se il problema chiede \hlb{``il massimo (o minimo) valore $X$ tale che \dots''} e, fissato un candidato $x$, è \textbf{facile verificare} se $x$ va bene,
+e le risposte sono monotone, allora \hlb{fai la ricerca binaria sulla risposta}, non sull'array.
+\end{idea}
+La ricetta, in quattro passi (all'orale presenta la soluzione proprio così):
+\begin{enumerate}[nosep]
+\item \textbf{Il predicato}: ``con il valore $x$ si riesce?''. Deve essere una domanda sì/no a cui sai rispondere.
+\item \textbf{La monotonia}: perché se si riesce con $x$ si riesce anche con tutti i valori più piccoli (o più grandi)? Questo va \emph{dimostrato}, di solito in una riga.
+\item \textbf{L'intervallo} in cui sta la risposta: un limite inferiore sicuro e uno superiore sicuro.
+\item \textbf{Il costo}: $\log(\text{ampiezza dell'intervallo})\times(\text{costo di una valutazione del predicato})$.
+\end{enumerate}
+\begin{costo}
+\hly{Le tecniche generali danno una soluzione, non necessariamente quella ottima}: si applicano quasi ``senza pensare'' e danno qualcosa di molto meglio della forza bruta,
+di solito ciò che un intervistatore si aspetta. Una soluzione ad hoc, che sfrutta proprietà del problema, può fare meglio (lo vedremo con l'auto).
+\end{costo}
+
+%=====================================================================
+\section{Social distancing}
+
+\parte{Il problema}
+\begin{definizione}
+Ci sono $n$ \textbf{intervalli disgiunti} $[a_1,b_1],\dots,[a_n,b_n]$ su una retta (estremi interi e inclusi) e $c\ge2$ persone. Bisogna mettere ogni persona in un punto (intero) di un intervallo
+in modo che la \textbf{distanza minima tra due persone sia la più grande possibile}. Questa distanza ottima si chiama $d^*$, cioè ``max min distance''.
+\end{definizione}
+Esempio: intervalli $[0,4]$, $[6,7]$, $[11,15]$ e $c=4$ persone. La risposta è $d^*=4$, con le persone in $0, 4, 11, 15$.
+
+\parte{Le soluzioni ovvie}
+Le idee degli studenti a lezione: mettere le persone agli estremi e poi ricorsivamente nel mezzo, oppure dividere la retta in $c$ blocchi uguali e metterne una per blocco.
+Sono \hlp{euristiche}: se gli intervalli sono tutti ai due estremi e nel mezzo non c'è niente, finiscono lontanissime dall'ottimo. Provare tutti i piazzamenti è esponenziale.
+
+\begin{idea}
+Non cercare $d^*$ direttamente: \hlb{indovina una distanza $d$ e chiediti ``si riesce a piazzare tutti a distanza almeno $d$?''}.
+A questa domanda si risponde con un \textbf{greedy} da sinistra a destra, e le risposte sono $T\dots T\,F\dots F$: $d^*$ è l'ultimo vero.
+\end{idea}
+
+\parte{Il predicato: il greedy}
+Fissato $d$: metti la prima persona nel \textbf{punto più a sinistra} possibile, cioè $a_1$. Poi ripeti: la prossima persona va nel primo punto disponibile che sta
+\textbf{almeno $d$ dopo} la precedente; se quel punto cade in un buco tra due intervalli, va \textbf{all'inizio dell'intervallo successivo}. Se riesci a piazzare tutte e $c$ le persone, rispondi sì.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+& $d=4$ & $d=5$\\
+\midrule
+1ª persona & 0 & 0\\
+2ª persona & $0+4=4$, dentro $[0,4]$ & $0+5=5$: è un buco, quindi 6 (inizio di $[6,7]$)\\
+3ª persona & $4+4=8$: è un buco, quindi 11 & $6+5=11$, dentro $[11,15]$\\
+4ª persona & $11+4=15$, dentro $[11,15]$ & $11+5=16$: fuori da tutto\\
+\midrule
+risposta & \textcolor{buono}{\textbf{sì}} (4 persone) & \textcolor{cattivo}{\textbf{no}} (solo 3)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Per $d=1,2,3,4$ la risposta è sì, per $d\ge5$ è no: $d^*=4$.
+
+\parte{Perché funziona}
+\textbf{1. Il greedy è corretto} (se esiste un piazzamento valido, il greedy ne trova uno) \textsc{[extra: a lezione è stato solo detto]}.
+Sia $p_1<p_2<\dots<p_c$ un piazzamento valido con distanze $\ge d$, e siano $g_1<g_2<\dots$ i punti scelti dal greedy. Mostriamo per induzione che \hlb{$g_i\le p_i$ per ogni $i$}:
+\begin{itemize}[nosep]
+\item $g_1$ è il punto più a sinistra di tutti, quindi $g_1\le p_1$;
+\item se $g_i\le p_i$, allora $p_{i+1}\ge p_i+d\ge g_i+d$: quindi $p_{i+1}$ è un punto disponibile almeno $d$ dopo $g_i$. Il greedy prende il \emph{primo} punto così, quindi $g_{i+1}\le p_{i+1}$.
+\end{itemize}
+Il greedy quindi non resta mai ``indietro'' rispetto a una soluzione valida e riesce a piazzare tutte e $c$ le persone.
+
+\textbf{2. Il predicato è monotono.} Se un piazzamento ha tutte le distanze $\ge d$, le ha anche $\ge d'$ per ogni $d'<d$: \hlg{sì per ogni $d\le d^*$, no per ogni $d>d^*$}.
+
+\textbf{3. L'intervallo.} Con $c$ persone su una retta lunga $\ell=b_n-a_1$ ci sono $c-1$ ``buchi'' tra persone consecutive, ognuno lungo almeno $d^*$, quindi
+$(c-1)\,d^*\le\ell$, cioè \hlb{$1\le d^*\le \ell/(c-1)$}. Cerchiamo in $[1,\ \ell/(c-1)+1)$ (se $d=1$ è già falso, i punti non bastano).
+
+\begin{trappola}[Attenzione al limite superiore]
+\begin{itemize}[nosep]
+\item A lezione (L7) è stato detto che si può cercare in $[0,\ell/c]$. \hlp{È sbagliato di uno}: con un solo intervallo $[0,10]$ e $c=2$ la risposta è $d^*=10$, che è più di $10/2$.
+      Il limite giusto è $\ell/(c-1)$; la sostanza (``$d^*$ non può superare circa $\ell/c$, quindi non serve partire da $\ell/2$'') resta valida.
+\item Il codice delle note del prof (versione del 30/11/2026) cerca $d$ in $[1,\ \textit{span}]$, con \textit{span} = distanza tra l'estremo più a sinistra e quello più a destra: è corretto.
+      \hlp{Non usare come limite il numero di punti degli intervalli}: con dei buchi la risposta può essere più grande (con $[1,1],[4,5],[9,12],[14,16]$ e $c=2$ i punti sono 10, ma la risposta è 15).
+\end{itemize}
+\end{trappola}
+
+\begin{costo}
+Una valutazione del greedy costa $\Theta(n+c)$: scorre ogni intervallo una volta e piazza ogni persona una volta (e si ferma appena le ha piazzate tutte).
+Le valutazioni sono $\log(\ell/c)$: in totale \textbf{$\Theta\big((n+c)\log(\ell/c)\big)$}, più $\Theta(n\log n)$ se gli intervalli vanno ordinati.
+\hlp{Se le distanze fossero numeri reali} il numero di passi dipenderebbe da quante cifre decimali vogliamo.
+\end{costo}
+
+\parte{Codice Rust}
+\codice{ricerca_binaria}{sd_pred}
+\codice{ricerca_binaria}{sd}
+\begin{rustbox}
+\texttt{|d| si\_puo(iv, c, d)} è una \textbf{closure}: una funzione senza nome che ``cattura'' \texttt{iv} e \texttt{c} dall'ambiente, così \texttt{ultimo\_vero} vede un predicato di un solo argomento.
+La firma \texttt{pred: impl Fn(u64) -> bool} vuol dire ``qualsiasi cosa che si possa chiamare con un \texttt{u64} e restituisca un \texttt{bool}''.
+\texttt{iv.last()?} esce con \texttt{None} se non ci sono intervalli. \texttt{(u64, u64)} è una coppia: \texttt{iv[0].0} è il primo campo e \texttt{.1} il secondo.
+\end{rustbox}
+
+%=====================================================================
+\section{L'auto e il carburante}
+
+\parte{Il problema}
+\begin{definizione}
+Un'auto parte dall'inizio di una strada dritta con dei punti $p_1,\dots,p_n$, seguiti dall'arrivo. I tratti sono lunghi $d_1$ (dalla partenza a $p_1$), $d_2$ (da $p_1$ a $p_2$), \dots, $d_{n+1}$ (dall'ultimo punto all'arrivo).
+L'auto consuma $F$ litri al km; al punto $p_i$ fa $f_i$ litri di rifornimento; il serbatoio non ha limite. Si può fare rifornimento solo quando si \emph{raggiunge} un punto.
+Calcolare \textbf{$G^*$, il minimo carburante iniziale} per arrivare in fondo.
+\end{definizione}
+Esempio: tratti $3,4,2$ km, rifornimenti $1$ e $5$ litri, $F=1$. Con $G=6$: $6-3=3$, poi $+1$ fa 4, poi $4-4=0$, poi $+5$ fa 5, poi $5-2=3$: si arriva.
+Con $G=5$: $2$, poi 3, poi $3-4<0$: si resta a secco. Quindi \textbf{$G^*=6$}.
+
+A L6 sembrava difficile e il prof l'ha lasciato aperto apposta. Con la checklist si vede subito lo schema: \hly{ci chiedono un valore minimo}, quindi si prova la binary search for the answer.
+
+\parte{La soluzione con la tecnica}
+\begin{enumerate}[nosep]
+\item \textbf{Predicato}: ``partendo con $G$ litri si arriva?''. Si risponde \textbf{simulando il viaggio}: a ogni tratto sottrai $F\cdot d_i$ (se il serbatoio va sotto zero, rispondi no), a ogni punto aggiungi $f_i$. Costa $\Theta(n)$.
+\item \textbf{Monotonia}: con più carburante non si sta mai peggio, quindi le risposte sono $F\dots F\,T\dots T$ e $G^*$ è il \textbf{primo vero}.
+\item \textbf{Intervallo}: $G=0$ è il minimo possibile; $G=F\sum_i d_i$ basta sicuramente, anche senza rifornimenti.
+\item \textbf{Costo}: \textbf{$\Theta\big(n\log(F\textstyle\sum_i d_i)\big)$}.
+\end{enumerate}
+\codice{ricerca_binaria}{auto}
+
+\parte{La soluzione ad hoc, in $\Theta(n)$} \textsc{[extra: accennata a fine L7]}
+Arrivare alla fine del tratto $i$ richiede che il carburante iniziale più i rifornimenti fatti fino a lì coprano il consumo fino a lì:
+$G+\sum_{h<i}f_h\ \ge\ F\sum_{h\le i}d_h$. Quindi
+\[ G^*=\max\Big(0,\ \max_i\big(F\textstyle\sum_{h\le i} d_h-\sum_{h<i} f_h\big)\Big), \]
+cioè \textbf{il deficit più grande} tra tutti i prefissi, che si calcola in una scansione. Nell'esempio i deficit sono $3-0=3$, $7-1=6$, $9-6=3$: il massimo è 6.
+È l'esempio di ciò che dice il riquadro verde all'inizio: la tecnica generale dà una buona soluzione, mentre guardando bene il problema se ne trova una migliore.
+
+%=====================================================================
+\section{Altre applicazioni \textsc{[extra: dal blog del prof, non fatte in classe]}}
+\begin{itemize}[nosep]
+\item \textbf{Prima e ultima occorrenza} di \texttt{key} in un array ordinato: primo vero di $A[i]\ge key$ e ultimo vero di $A[i]\le key$ (esercizio E24).
+\item \textbf{Radice quadrata intera} di $v$: ultimo vero di $x^2\le v$ su $[0,v+1)$. Occhio all'overflow di $x\cdot x$: \texttt{checked\_mul} (E25).
+\item \textbf{Exponential search}, quando non si conosce un limite superiore: prova $1,2,4,8,\dots$ finché il predicato cambia, poi ricerca binaria nell'ultimo tratto $[2^{i-1},2^{i})$.
+      Costa $\Theta(\log t)$, dove $t$ è la risposta (E27).
+\end{itemize}
+
+%=====================================================================
+\section{Domande d'orale}
+\begin{domanda}Che proprietà deve avere un problema perché si possa usare la binary search for the answer?\end{domanda}
+\begin{domanda}Scrivi la ricerca binaria dell'ultimo vero. Qual è l'invariante? Perché \texttt{lo + (hi - lo) / 2}?\end{domanda}
+\begin{domanda}Social distancing: definisci il problema e spiega perché le idee ``dividi in blocchi uguali'' non funzionano.\end{domanda}
+\begin{domanda}Come si verifica se una distanza $d$ è fattibile? Perché il greedy è corretto?\end{domanda}
+\begin{domanda}Perché il predicato di social distancing è monotono? In che intervallo cerchi $d^*$, e perché?\end{domanda}
+\begin{domanda}Qual è il costo totale di social distancing? Cosa cambia se le distanze sono reali?\end{domanda}
+\begin{domanda}Risolvi il problema dell'auto e del carburante con la tecnica. Esiste qualcosa di meglio?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D6.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Si cerca il valore massimo o minimo che soddisfa una condizione; fissato un candidato, si sa verificare la condizione (meglio se in fretta); le risposte sono monotone, $T\dots T F\dots F$.
+      Il costo è $\log(\text{intervallo})$ per il costo del predicato.
+\item Vedi \texttt{ultimo\_vero}. Invariante: su $[lo,hi)$, i valori $<lo$ sono veri (il migliore è in \texttt{ans}), quelli $\ge hi$ falsi; finisce quando $lo=hi$.
+      \texttt{(lo + hi) / 2} può andare in overflow.
+\item Intervalli disgiunti, $c$ persone, massimizzare la distanza minima. I blocchi uguali ignorano la densità: con tutti gli intervalli ai due estremi, i blocchi centrali sono vuoti. Sono euristiche, non garantiscono l'ottimo.
+\item Greedy: ogni persona nel primo punto disponibile almeno $d$ dopo la precedente (o all'inizio dell'intervallo successivo). Corretto perché, per induzione, $g_i\le p_i$ per ogni piazzamento valido $p$: il greedy non resta mai indietro.
+\item Un piazzamento a distanza $\ge d$ va bene anche per ogni $d'<d$. Intervallo $[1,\ell/(c-1)]$: $c-1$ buchi lunghi almeno $d^*$ stanno in una retta lunga $\ell$.
+\item $\Theta((n+c)\log(\ell/c))$, più l'ordinamento. Con i reali il numero di iterazioni dipende dalla precisione richiesta, non più da $\log\ell$.
+\item Predicato ``con $G$ arrivo?'' simulato in $\Theta(n)$, monotono, intervallo $[0,F\sum d_i]$: $\Theta(n\log(F\sum d_i))$.
+      Meglio: $G^*$ è il massimo deficit sui prefissi, cioè consumo fino al tratto $i$ meno i rifornimenti prima, che si calcola in $\Theta(n)$.
+\end{enumerate}
+
+\section{Esercizi}
+\begin{itemize}[nosep]
+\item \textbf{L6 E26} --- social distancing. Prima scrivi solo \texttt{si\_puo} e prova a mano $d=4$ e $d=5$ sull'esempio di questo capitolo, poi aggiungi la ricerca binaria.
+\item \textbf{L7 E34} --- l'auto e il carburante, con la tecnica; poi, per conto tuo, la versione $\Theta(n)$.
+\item \textbf{Peak element (mandatory, LeetCode 162)} --- trova un indice $i$ con $A[i]>A[i-1]$ e $A[i]>A[i+1]$ (fuori dall'array c'è $-\infty$) in $O(\log n)$.
+      Indizio di livello 1: qual è il predicato? Pensa a cosa ti dice il confronto tra $A[mid]$ e $A[mid+1]$.
+\item Facoltativi: E24 (prima occorrenza), E25 (radice), E27 (exponential search).
+\end{itemize}

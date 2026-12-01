@@ -1,0 +1,94 @@
+\chapter{Trapping rain water}
+\label{cap:trw}
+\textit{Lezione L3 (23/09). Codice: \texttt{codice/src/basi.rs}. Esercizi: \texttt{practice} L3 E09, E10; problema del corso: Trapping rain water (mandatory).}
+
+\section{Il problema}
+Un array $H$ è una mappa di altezze: $H[i]$ è l'altezza del muro in posizione $i$. Piove: \textbf{quante unità d'acqua restano intrappolate?}
+Esempio: $H=[6,2,0,4,0,1,0,5,0,3]$: \textbf{26}.
+
+\begin{idea}[Pensa localmente]
+Quanta acqua c'è \hlb{sopra la posizione $i$}? Arriva fino al più basso tra il muro più alto a sinistra e quello più alto a destra:
+\[ \boxed{w_i=\min\big(\max H[..i],\ \max H[i..]\big)-H[i]} \]
+(includendo $i$ in entrambi i massimi il risultato non è mai negativo). La risposta è $\sum_i w_i$.
+\end{idea}
+Esempio: sopra l'1 in posizione 5: massimo a sinistra 6, a destra 5, quindi $5-1=4$.
+
+\section{Le soluzioni}
+\begin{itemize}[nosep]
+\item \textbf{Ovvia}: per ogni $i$ calcola i due massimi con una scansione: $\Theta(n^2)$.
+\item \textbf{Prefissi e suffissi} (soluzione del prof): precalcola il massimo dei suffissi $MR[i]$ con una scansione da destra; poi scorri da sinistra tenendo il massimo dei prefissi.
+      \hlg{$\Theta(n)$ tempo}, $\Theta(n)$ spazio. ``Se esiste una soluzione senza spazio extra, è sicuramente migliore.''
+\item \textbf{Due puntatori}, $O(1)$ spazio \textsc{[extra: proposta da uno studente, spiegata nelle note]}: $l$ e $r$ ai due estremi, con $ML=\max H[..l]$ e $MR=\max H[r..]$.
+      \hlb{Se $ML\le MR$, l'acqua sopra $l$ è esattamente $ML-H[l]$}: il massimo alla destra di $l$ è almeno $MR\ge ML$, quindi il minimo dei due massimi è $ML$. Avanza $l$. Altrimenti, simmetrico su $r$.
+\end{itemize}
+\begin{costo}$\Theta(n)$ tempo, $O(1)$ spazio con i due puntatori.\end{costo}
+\codice{basi}{trw}
+\begin{trappola}
+Una proposta in classe (stimare l'area tra due muri e sottrarre) si rompeva \hlp{specchiando l'input}: \hly{prova sempre una soluzione anche sull'input al contrario}.
+\end{trappola}
+
+\section{Domande d'orale}
+\begin{domanda}Quanta acqua c'è sopra la posizione $i$? Ricava una soluzione $\Theta(n)$.\end{domanda}
+\begin{domanda}Perché la soluzione a due puntatori è corretta?\end{domanda}
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D3.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item $\min(\text{max sinistra},\text{max destra})-H[i]$. Massimi dei suffissi precalcolati e massimo dei prefissi corrente: $\Theta(n)$ tempo e spazio.
+\item Se $ML\le MR$, il vero massimo alla destra di $l$ è $\ge MR\ge ML$, quindi l'acqua sopra $l$ dipende solo da $ML$; si può calcolare e avanzare. Simmetrico a destra.
+\end{enumerate}
+
+%=====================================================================
+\chapter{Perle: elemento duplicato e Floyd}
+\label{cap:dup}
+\textit{Lezioni L4 (28/09) e L5 (30/09). Codice: \texttt{codice/src/basi.rs}. Esercizi: \texttt{practice} L4 E15--E18, L5 E19, E20.}
+
+\medskip
+``Perle'': problemi che sembrano impossibili e hanno soluzioni semplici ed eleganti, spesso in \hly{spazio extra costante}. (Il capitolo~\ref{cap:maggioranza}, la maggioranza, fa parte della stessa serie.)
+
+\section{Il problema}
+$A[0..n]$ contiene $n+1$ numeri in $\{0,\dots,n-1\}$: per la piccionaia c'è almeno un duplicato. \textbf{Trovarne uno.} Esempio: $A=[1,3,5,6,5,2,0,4,7]$ ($n=8$), $e=5$.
+
+\section{Soluzioni, dalla più ovvia}
+\begin{enumerate}[nosep]
+\item \textbf{Hash set}: $\Theta(n)$ con alta probabilità, $\Theta(n)$ spazio.
+\item \textbf{Tabella ad accesso diretto} (un vettore di $n$ bit): $\Theta(n)$ deterministico e più veloce.
+\begin{idea}[Da ricordare]
+Prima di usare una hash map chiediti: \hlb{i miei dati permettono una tabella ad accesso diretto?} Se i valori sono piccoli, niente hashing e niente collisioni.
+\end{idea}
+\item \textbf{Spazio $O(1)$, sola lettura, solo scansioni: $\Theta(n\log n)$.} Ricostruisci $e$ \textbf{un bit alla volta}: senza duplicati i valori sarebbero metà sotto e metà sopra $n/2$; il duplicato sbilancia il conteggio.
+      \hlp{Ripetere il conteggio su ogni bit dell'intero array è sbagliato} (controesempio in classe: $[3,3,5,6,5,2,0,4,7]$ dà $111=7$). \hlb{Giusto: a ogni passata conta solo gli elementi con il prefisso trovato finora}, che formano
+      un'istanza più piccola dello stesso problema. Equivalente: dimezza l'intervallo di valori $[lo,hi)$ che contiene sicuramente un duplicato (se in $[lo,mid)$ cadono più di $mid-lo$ elementi, il duplicato è lì).
+      È il meglio possibile senza accesso casuale.
+\end{enumerate}
+\codice{basi}{dup_bit}
+
+\section{Con l'accesso casuale: il grafo implicito e Floyd}
+\parte{Il grafo nascosto nell'array}
+Leggi le posizioni come nodi e i valori come puntatori: \hlb{dalla posizione $i$ si va alla posizione $A[i]$}. Partendo dall'ultima posizione $n$, sull'esempio: $8\to7\to4\to5\to2\to5\to2\to\dots$:
+\hlb{un cammino seguito da un ciclo}, e \hlb{l'inizio del ciclo è il duplicato} (due celle puntano a lui: qui la 4 e la 2 puntano entrambe alla 5).
+\textbf{Perché c'è sempre}: nessuno punta a $n$ (i valori sono $<n$), quindi non si torna mai a $n$; le posizioni sono finite, quindi prima o poi si rientra in un nodo già visto, che ha due frecce entranti.
+(Spostare ogni elemento nella sua cella, come nella soluzione del prof, trova il duplicato in $\Theta(n)$, ma distrugge $A$.)
+
+\parte{Floyd: trovare l'inizio di un ciclo in sola lettura}
+Due puntatori dall'inizio: \textbf{Lento} (1 passo) e \textbf{Veloce} (2 passi).
+\begin{itemize}[nosep]
+\item \textbf{Fase 1}: si incontrano dentro il ciclo (come due auto a Monza: su un'autostrada il veloce non riprende mai il lento, su un circuito sì).
+\item \textbf{Fase 2}: il Veloce torna all'inizio e va a velocità 1. Si incontrano di nuovo \hlb{all'inizio del ciclo}.
+\end{itemize}
+\textbf{Dimostrazione.} Si incontrano dopo $m$ passi: L ha fatto $m$ passi, V $2m$. Scrivi $m=a+b$: $a$ passi prima dell'inizio del ciclo, $b$ passi dentro il ciclo. V ha fatto $a$, poi $k$ giri completi di lunghezza $\ell$, poi $b$:
+$2m=a+b+k\ell$. Quindi $2a+2b=a+b+k\ell$, cioè \[ a=k\ell-b. \]
+Nella fase 2, dopo $a$ passi V (ripartito dall'inizio) è all'inizio del ciclo; L parte da $b$ passi dopo l'inizio del ciclo e fa $a=k\ell-b$ passi: $k$ giri meno $b$ passi, cioè torna esattamente all'inizio del ciclo. Si incontrano lì. $\square$
+\begin{costo}Duplicato con Floyd partendo dalla posizione $n$: $\Theta(n)$ tempo, $O(1)$ spazio, $A$ intatto.\end{costo}
+\codice{basi}{floyd}
+
+\section{Domande d'orale}
+\begin{domanda}Elemento duplicato: soluzioni con hash set e con accesso diretto. Quando preferire l'accesso diretto?\end{domanda}
+\begin{domanda}Come si trova il duplicato in spazio $O(1)$ con sole scansioni? Perché contare i bit su tutto l'array è sbagliato?\end{domanda}
+\begin{domanda}Che cos'è il grafo implicito nell'array? Perché partendo da $n$ si trova sempre un ciclo il cui inizio è un duplicato?\end{domanda}
+\begin{domanda}Descrivi l'algoritmo di Floyd e dimostra la fase 2.\end{domanda}
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D4.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Hash set $\Theta(n)$ w.h.p.; vettore di bit $\Theta(n)$ deterministico e più veloce. Quando i valori sono piccoli e limitati.
+\item Bit per bit (o dimezzando l'intervallo di valori), contando solo gli elementi compatibili con il prefisso trovato: $\Theta(n\log n)$. Su tutto l'array la maggioranza per bit può dare un valore che non è duplicato (es.\ 7).
+\item Posizione $i\to A[i]$. Nessuno punta a $n$, quindi il cammino non torna all'inizio ma deve ripetere un nodo, che ha due frecce entranti: due celle con lo stesso valore.
+\item Lento e veloce si incontrano nel ciclo; poi il veloce riparte dall'inizio a velocità 1. Da $2(a+b)=a+b+k\ell$ segue $a=k\ell-b$: dopo $a$ passi entrambi sono all'inizio del ciclo.
+\end{enumerate}

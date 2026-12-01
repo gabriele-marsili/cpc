@@ -7,9 +7,10 @@
 
 #![allow(unused_variables)] // le tracce con todo!() non usano i parametri
 
+use std::collections::HashSet;
+
 #[cfg(test)]
 mod util;
-
 
 /// E12 — Strategia "segui il ciclo". `drawers[d]` è il numero dentro il cassetto d
 /// (una permutazione di 0..n, n pari). Il prigioniero p apre il cassetto p, poi quello col
@@ -35,13 +36,30 @@ pub fn win_probability(n: usize) -> f64 {
 /// E15 — Duplicato con un hash set. Θ(n) atteso, Θ(n) spazio.
 /// Rust: `HashSet::insert` restituisce false se l'elemento c'era già.
 pub fn dup_hash_set(a: &[usize]) -> usize {
-    todo!()
+    let mut hs = HashSet::new();
+    for el in a {
+        if !hs.insert(*el) {
+            return *el;
+        }
+    }
+
+    unreachable!("c'è sempre un duplicato")
 }
 
 /// E16 — Duplicato con una tabella ad accesso diretto (vettore di bool / bit).
 /// Θ(n) deterministico, Θ(n) spazio. Perché è meglio dell'hash set?
 pub fn dup_direct_access(a: &[usize]) -> usize {
-    todo!()
+    // a ha n+1 numeri in {0, n-1}
+    let mut tab = vec![false; a.len()];
+    for el in a {
+        if !tab[*el] {
+            tab[*el] = true;
+        } else {
+            return *el;
+        }
+    }
+
+    unreachable!("c'è sempre un duplicato")
 }
 
 /// E17 — Duplicato con O(1) spazio extra, `a` in sola lettura, solo scansioni sequenziali:
@@ -51,7 +69,22 @@ pub fn dup_direct_access(a: &[usize]) -> usize {
 /// (controesempio di lezione: [3, 3, 5, 6, 5, 2, 0, 4, 7]).
 /// Funziona per n qualsiasi, non solo potenze di 2.
 pub fn dup_bit_by_bit(a: &[usize]) -> usize {
-    todo!()
+    let n = a.len() - 1; // i valori possibili sono 0..n
+    let bits = usize::BITS - (n - 1).leading_zeros(); // QUANTITA' bit necessari per scrivere n-1
+    let mut res = 0;
+
+    for b in (0..bits).rev() {
+        // gruppo "bit b = 0": stessi bit di res dalla posizione b in su
+        let in_a = a.iter().filter(|&&x| x >> b == res >> b).count();
+        let possibili = (0..n).filter(|&v| v >> b == res >> b).count();
+
+        // il gruppo 0 non sfora: il duplicato è nel gruppo 1
+        if in_a <= possibili {
+            res |= 1 << b;
+        }
+    }
+
+    res
 }
 
 /// E18 — Duplicato in Θ(n) tempo e O(1) spazio extra, potendo MODIFICARE `a`.
@@ -98,7 +131,11 @@ mod tests {
         for _ in 0..500 {
             let n = 2 * (1 + rng.below(20));
             let p = rng.permutation(n);
-            assert_eq!(all_prisoners_win(&p), longest_cycle(&p) <= p.len() / 2, "{p:?}");
+            assert_eq!(
+                all_prisoners_win(&p),
+                longest_cycle(&p) <= p.len() / 2,
+                "{p:?}"
+            );
         }
     }
 
@@ -109,7 +146,9 @@ mod tests {
         // simulazione: deve avvicinarsi al valore esatto
         let mut rng = Rng(14);
         let trials = 20_000;
-        let wins = (0..trials).filter(|_| all_prisoners_win(&rng.permutation(100))).count();
+        let wins = (0..trials)
+            .filter(|_| all_prisoners_win(&rng.permutation(100)))
+            .count();
         assert!((wins as f64 / trials as f64 - win_probability(100)).abs() < 0.02);
     }
 
@@ -132,7 +171,10 @@ mod tests {
     #[test]
     fn e17_dup_bit_by_bit() {
         assert_eq!(dup_bit_by_bit(&LESSON), 5);
-        assert!(is_dup(&[3, 3, 5, 6, 5, 2, 0, 4, 7], dup_bit_by_bit(&[3, 3, 5, 6, 5, 2, 0, 4, 7])));
+        assert!(is_dup(
+            &[3, 3, 5, 6, 5, 2, 0, 4, 7],
+            dup_bit_by_bit(&[3, 3, 5, 6, 5, 2, 0, 4, 7])
+        ));
         for a in random_instances(17, 2000) {
             assert!(is_dup(&a, dup_bit_by_bit(&a)), "{a:?}");
         }

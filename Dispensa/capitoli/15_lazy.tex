@@ -1,0 +1,67 @@
+\chapter{Lazy propagation}
+\label{cap:lazy}
+\textit{Lezione L15 (04/11, dalle note 2026 del prof). Codice: \texttt{codice/src/segment\_tree.rs}. Esercizi: \texttt{practice} L15 E61; problema del corso: Circular RMQ (CF 52C, facoltativo).}
+
+\section{Il problema}
+\textsf{range\_update}$(i,j,v)$: aggiungi $v$ a ogni elemento di $A[i..j]$; e \textsf{range\_sum}$(i,j)$.
+\begin{itemize}[nosep]
+\item Una \textsf{Add} per posizione: \hlp{$\Theta((j-i+1)\log n)$}.
+\item Il Fenwick lo risolve con due alberi e un trucco algebrico (capitolo~\ref{cap:fenwickapp}), ma \hlp{il trucco vale solo per somme e addizioni}.
+\item La lazy propagation è \hlg{più generale}: assegnare un valore a un intervallo; aggiungere a un intervallo e chiedere il minimo; \dots
+\end{itemize}
+
+\begin{idea}
+\hlb{Sii pigro}: quando un nodo è aggiornato per intero, aggiorna il nodo e \hlb{lascia una nota per i discendenti}; fai il loro lavoro solo quando un'operazione successiva deve scendere sotto quel nodo.
+\end{idea}
+Ogni nodo ha la sua somma e un valore \textbf{lazy} = un'addizione ancora da applicare a tutti gli elementi sotto di lui.
+\begin{definizione}[Invariante]
+La somma memorizzata in un nodo è \textbf{sempre corretta}; possono essere vecchi solo i nodi \emph{sotto} un valore lazy diverso da 0.
+\end{definizione}
+
+\section{L'algoritmo}
+\textsf{range\_update} visita l'albero come \textsf{range\_sum}:
+\begin{itemize}[nosep]
+\item \hlb{sovrapposizione totale}: somma $v\cdot(r-l+1)$ al nodo e $v$ al suo lazy, \textbf{e fermati};
+\item \hlb{nessuna sovrapposizione}: niente;
+\item \hlb{parziale}: \hly{prima spingi (push) il lazy del nodo ai due figli} (applicalo a ciascuno come se fosse una sovrapposizione totale, poi azzera il tuo), poi scendi nei figli e ricalcola la somma.
+\end{itemize}
+\textsf{range\_sum} è quella di sempre, ma \hlp{anche lei fa push} nei nodi parziali prima di scendere: \hly{una query modifica l'albero} (in Rust \texttt{\&mut self}).
+
+\parte{Passo per passo (esempio delle note del prof)}
+$A=[5,1,3,1,4,7,2,1]$. \textsf{range\_update}$(0,4,20)$: $[0,3]$ è totale: la sua somma passa da 10 a $10+4\cdot20=90$, lazy $+20$, e ci si ferma; la foglia 4 diventa 24. La radice vale 124.
+Poi \textsf{range\_sum}$(0,2)$:
+\begin{itemize}[nosep]
+\item $[0,3]$ è parziale: push. $[0,1]$: $6+2\cdot20=46$, lazy $+20$; $[2,3]$: $4+40=44$, lazy $+20$;
+\item $[0,1]$ è totale: restituisce 46 (e tiene il suo lazy, non serve scendere);
+\item $[2,3]$ è parziale: push alle foglie (23 e 21); la foglia 2 è totale: 23.
+\end{itemize}
+Risposta $46+23=\mathbf{69}$ (controllo: $25+21+23=69$). Il sottoalbero di $[4,7]$ non viene toccato.
+\begin{costo}
+Entrambe le operazioni visitano gli stessi nodi di una \textsf{range\_sum}, con lavoro costante per nodo: \textbf{$O(\log n)$}.
+\end{costo}
+\codicelungo{segment_tree}{lazy}
+
+\section{Cosa serve per usare la lazy propagation}
+\begin{enumerate}[nosep]
+\item \hlb{Applicare un update pendente al valore di un nodo senza guardare i figli}. Somma: ``aggiungi $v(r-l+1)$''. Minimo: ``aggiungi $v$ al minimo''.
+\item \hlb{Comporre due update pendenti in uno}. Addizioni: si sommano.
+\end{enumerate}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Dimenticare il push nella query: i figli non hanno ancora ricevuto la nota e la risposta è sbagliata.
+\item \hlp{Con l'assegnazione l'ordine conta}: due assegnazioni pendenti si compongono tenendo l'ultima, e un'assegnazione spinta su un'addizione pendente la sostituisce.
+\item Il lazy di un nodo riguarda i \emph{figli}: la somma del nodo stesso è già aggiornata.
+\end{itemize}
+\end{trappola}
+
+\section{Domande d'orale}
+\begin{domanda}Perché serve la lazy propagation? Che cosa si memorizza in più nei nodi, e qual è l'invariante?\end{domanda}
+\begin{domanda}Descrivi \textsf{range\_update} e \textsf{range\_sum} con lazy. Perché anche la query fa push?\end{domanda}
+\begin{domanda}Quali due operazioni servono per usare la lazy propagation con un altro tipo di update? Esempi.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D15.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Per i range update in $O(\log n)$ invece di $\Theta(\text{lunghezza}\cdot\log n)$. Un valore lazy per nodo; la somma di un nodo è sempre giusta, sono vecchi solo i nodi sotto un lazy non nullo.
+\item Visita a tre casi; nei totali si aggiorna il nodo e si lascia la nota; nei parziali prima push ai figli, poi si scende e si ricalcola. La query fa push perché i figli potrebbero non avere ancora ricevuto le note.
+\item Applicare un update pendente a un nodo senza guardare i figli, e comporre due update pendenti. Add+sum: $+v(r-l+1)$, somma dei lazy. Add+min: $+v$ al minimo. Assegnazione: tieni l'ultima.
+\end{enumerate}

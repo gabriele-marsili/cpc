@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper,oneside]{book}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\usepackage{babel}
+\babelprovide[import,main,hyphenrules=+]{italian}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,xcolor,listings,booktabs,enumitem,array,tabularx}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\Huge\bfseries}{\thechapter\hspace{0.6em}\textcolor{gray!60}{|}\hspace{0.6em}}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+
+% ---- colori: giallo generale, verde buono, viola cattivo, blu definizioni ----
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{buono}{HTML}{2F855A}
+\definecolor{cattivo}{HTML}{805AD5}
+\definecolor{giallo}{HTML}{B7791F}
+\usepackage{soul}
+\definecolor{hlY}{HTML}{FFF3A0}\definecolor{hlG}{HTML}{C8F2C2}\definecolor{hlP}{HTML}{E6D2F7}\definecolor{hlB}{HTML}{CFE3FF}
+\newcommand{\hly}[1]{{\sethlcolor{hlY}\hl{#1}}}
+\newcommand{\hlg}[1]{{\sethlcolor{hlG}\hl{#1}}}
+\newcommand{\hlp}[1]{{\sethlcolor{hlP}\hl{#1}}}
+\newcommand{\hlb}[1]{{\sethlcolor{hlB}\hl{#1}}}
+
+\tcbset{base/.style={boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small}}
+\newtcolorbox{definizione}[1][Definizione]{base,colback=hlB!40,colframe=accent,title=#1}
+\newtcolorbox{idea}[1][L'idea in una frase]{base,colback=hlY!45,colframe=giallo,title=#1}
+\newtcolorbox{costo}[1][Costo]{base,colback=hlG!40,colframe=buono,title=#1}
+\newtcolorbox{trappola}[1][Trappole]{base,colback=hlP!40,colframe=cattivo,title=#1}
+\newtcolorbox{rustbox}[1][Il Rust che serve qui]{base,colback=gray!5,colframe=gray!60,title=#1}
+\newtcolorbox{metodo}[1][]{base,colback=white,colframe=accent,title=#1}
+
+% intestazioni fisse di ogni scheda
+\newcommand{\parte}[1]{\par\medskip\noindent{\large\bfseries\textcolor{accent}{#1}}\par\smallskip}
+
+% ---- codice Rust, incluso dai file testati in codice/src ----
+\lstdefinelanguage{Rust}{
+  keywords={fn,let,mut,if,else,for,in,while,return,use,pub,struct,impl,loop,break,continue,as,match,const,self,Self,mod,move,where,true,false},
+  morekeywords=[2]{usize,i32,i64,u64,u32,u8,f64,bool,Vec,VecDeque,HashMap,HashSet,BTreeSet,BTreeMap,BinaryHeap,Option,Some,None,Ok,Err,Reverse,Fn,impl},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=Rust,basicstyle=\ttfamily\small,keywordstyle=\color{accent}\bfseries,
+  keywordstyle=[2]\color{teal},commentstyle=\color{gray!90!black}\itshape,stringstyle=\color{cattivo},
+  frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{gray!4},
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.8em,framexleftmargin=0.3em,breaklines=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  rangebeginprefix={//\ inizio:},rangeendprefix={//\ fine:},rangebeginsuffix={},rangeendsuffix={},includerangemarker=false,
+  extendedchars=true}
+\newcommand{\codicelungo}[2]{\lstinputlisting[linerange={#2-#2},firstnumber=0]{codice/src/#1.rs}}
+\newcommand{\codice}[2]{\par\noindent\begin{minipage}{\linewidth}\lstinputlisting[linerange={#2-#2},firstnumber=0]{codice/src/#1.rs}\end{minipage}\par}
+
+\newtheoremstyle{dom}{6pt}{3pt}{}{}{\bfseries}{.}{0.5em}{}
+\theoremstyle{dom}\newtheorem{domanda}{D}[chapter]
+
+\begin{document}\sloppy
+\begin{titlepage}
+\centering\vspace*{4cm}
+{\Huge\bfseries Competitive Programming\\[4pt] and Contests\par}\vspace{8pt}
+{\Large Dispensa per l'orale\par}\vspace{1.5cm}
+{\large Laurea magistrale in Informatica (AI) --- Università di Pisa\\ Corso del prof.\ Rossano Venturini, a.a.\ 2026/27\par}
+\vfill
+{\small Basata su: i tuoi appunti \texttt{notes.md} (fonte principale), le registrazioni, la lavagna e le note del prof.\\
+Il codice è in \texttt{Dispensa/codice} e passa i test: \texttt{cargo test -p dispensa}.\\
+Versione del 29/11/2026: tutte le lezioni da L1 a L17.\par}
+\end{titlepage}
+
+\tableofcontents
+
+\input{capitoli/00_metodo}
+\input{capitoli/01_rust}
+\input{capitoli/02_basi}
+\input{capitoli/03_swm}
+\input{capitoli/04_trw_dup}
+\input{capitoli/05_maggioranza}
+\input{capitoli/06_binary_search}
+\input{capitoli/07_due_puntatori}
+\input{capitoli/08_sweep_line}
+\input{capitoli/09_rane}
+\input{capitoli/10_prefix}
+\input{capitoli/11_fenwick}
+\input{capitoli/12_fenwick_app}
+\input{capitoli/13_segment_tree}
+\input{capitoli/14_st_strutture}
+\input{capitoli/15_lazy}
+\input{capitoli/16_persistente}
+\input{capitoli/17_mo}
+\input{capitoli/18_rmq_sparse}
+\input{capitoli/19_rmq_o1}
+\input{capitoli/99_puzzle}
+
+\end{document}

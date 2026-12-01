@@ -1,0 +1,143 @@
+\chapter{Sweep line}
+\label{cap:sweep}
+\textit{Lezioni L7 (07/10) e L8 (12/10). Codice: \texttt{codice/src/sweep\_line.rs}. Esercizi: \texttt{practice} L7 E32, E33, L8 E38; problema del corso: Check if all the integers in a range are covered (mandatory).}
+
+\medskip
+\begin{idea}[La tecnica]
+Immagina una \hlb{linea verticale che scorre l'asse da sinistra a destra}. In pratica: \textbf{ordina gli eventi} (estremi di intervalli, punti) per coordinata e
+\textbf{processali in ordine}, tenendo uno stato che descrive ciò che la linea sta attraversando. Ci si ferma \hly{solo nei punti in cui lo stato può cambiare}.
+\end{idea}
+Il prof: ``molto popolare; concettualmente semplice, a volte semplice da applicare, a volte è difficile capire perché funziona''.
+
+%=====================================================================
+\section{Massimo numero di intervalli sovrapposti}
+
+\parte{Il problema}
+\begin{definizione}
+Dati $n$ intervalli chiusi $[s_i,e_i]$ con estremi naturali, due intervalli si \textbf{sovrappongono} se esiste $x$ che sta in entrambi.
+Calcolare il \textbf{massimo numero di intervalli che contengono uno stesso punto}.
+\end{definizione}
+Esempio: $[1,4],[2,6],[3,5],[5,8],[7,9]$. Il punto 3 sta nei primi tre, il punto 5 in $[2,6],[3,5],[5,8]$. La risposta è \textbf{3}.
+
+\parte{Le soluzioni ovvie}
+Un contatore per ogni posizione di $[0,\ell]$, incrementato per ogni intervallo che la contiene. \hlp{Riempire i contatori costa la somma delle lunghezze}:
+quadratico anche se $\ell=\Theta(n)$, basta avere molti intervalli lunghi. (Con le prefix sums gli incrementi diventano $O(1)$: lo ``riscopriremo'' nel capitolo~\ref{cap:prefix}.)
+Osservazione chiave: \hlb{il contatore cambia solo dove un intervallo inizia o finisce}; tutte le altre posizioni hanno lo stesso valore della precedente.
+
+\parte{L'algoritmo}
+Ogni intervallo diventa due \textbf{eventi}: $(s_i,\text{inizio})$ ed $(e_i,\text{fine})$. Ordina i $2n$ eventi per coordinata e scorrili tenendo
+$\textit{attivi}$ = quanti intervalli la linea sta attraversando: inizio $\Rightarrow +1$, fine $\Rightarrow -1$. La risposta è il massimo di $\textit{attivi}$.
+
+\parte{Passo per passo}
+\begin{center}\small
+\begin{tabular}{l*{10}{c}}
+\toprule
+coordinata & 1&2&3&4&5&5&6&7&8&9\\
+evento & in&in&in&fi&\textbf{in}&\textbf{fi}&fi&in&fi&fi\\
+attivi & 1&2&\textbf{3}&2&\textbf{3}&2&1&2&1&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Massimo 3. Guarda la coordinata 5: \hlp{se la fine di $[3,5]$ venisse prima dell'inizio di $[5,8]$}, \textit{attivi} arriverebbe solo a 2 e perderemmo il massimo in 5.
+
+\parte{Perché funziona}
+Tra due eventi consecutivi l'insieme degli intervalli che contengono il punto non cambia, quindi basta guardare le coordinate degli eventi. Dopo aver processato gli eventi
+fino a $x$ (inizi prima delle fini), \textit{attivi} = numero di intervalli con $s_i\le x$ meno quelli con $e_i<x$, cioè proprio quelli che contengono $x$.
+\begin{trappola}[Pareggi]
+Gli intervalli sono \textbf{chiusi}: $[1,3]$ e $[3,5]$ si sovrappongono in 3. A parità di coordinata \hlb{gli inizi vanno prima delle fini}.
+Codificando gli eventi come \texttt{(coordinata, 0)} per l'inizio e \texttt{(coordinata, 1)} per la fine, l'ordinamento standard delle coppie lo fa da solo.
+\end{trappola}
+\begin{costo}
+$\Theta(n\log n)$, dominato dall'ordinamento degli estremi. La scansione è $\Theta(n)$.
+\end{costo}
+\codice{sweep_line}{overlap}
+
+\parte{La stessa cosa con le parentesi}
+Scorrendo gli eventi, scrivi ``('' per ogni inizio e ``)'' per ogni fine: ottieni una \hlb{sequenza bilanciata di parentesi}, e la risposta è la sua \hlb{profondità massima}
+(il massimo numero di parentesi aperte e non ancora chiuse). Non è una sorpresa: è esattamente lo stesso contatore. Molti problemi sulle parentesi sono problemi sugli intervalli travestiti, e viceversa.
+\codice{sweep_line}{parentesi}
+
+%=====================================================================
+\section{Closest pair of points}
+
+\parte{Il problema}
+\begin{definizione}
+Dati $n$ punti nel piano, trovare i \textbf{due più vicini} secondo la distanza euclidea $d=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}$.
+\end{definizione}
+\textbf{Ovvio}: tutte le coppie, \hlp{$\Theta(n^2)$}. Obiettivo: \hlb{$\Theta(n\log n)$}. Esiste una soluzione divide et impera (vale la pena leggerla, ma non è stata fatta a lezione);
+qui si usa la sweep line.
+
+\begin{idea}
+Scorri i punti per $x$ crescente tenendo $\delta$ = distanza minima tra i punti già visti. Il nuovo punto va confrontato \hlb{solo con i punti nel rettangolo
+$[x-\delta,x]\times[y-\delta,y+\delta]$}, che sono \hlg{al più 8}. Per trovarli: un \hlb{BST ordinato per $y$}, da cui si \hlg{eliminano per sempre} i punti rimasti troppo a sinistra.
+\end{idea}
+
+\parte{Passo 1: l'algoritmo con un oracolo}
+Ordina per $x$ e processa da sinistra a destra. Quando arriva $(x,y)$:
+\begin{itemize}[nosep]
+\item un punto già visto fuori dal rettangolo $[x-\delta,x]\times[y-\delta,y+\delta]$ dista più di $\delta$ già in una coordinata: inutile confrontarlo
+      (e i punti a destra lo confronteranno loro, quando arriverà il loro turno);
+\item supponi che un \textbf{oracolo} ti dia i punti nel rettangolo: calcoli le distanze, aggiorni $\delta$, inserisci il punto.
+\end{itemize}
+\textbf{Nel rettangolo ci sono pochi punti.} Due punti nel rettangolo distano almeno $\delta$ tra loro, perché sono stati visti entrambi e $\delta$ è il minimo tra i visti.
+Dividi il rettangolo ($\delta\times2\delta$) in \textbf{8 quadrati di lato $\delta/2$}: due punti nello stesso quadrato disterebbero al più $\delta/\sqrt2<\delta$.
+Quindi \hlg{al più un punto per quadrato: al più 8 punti} (con un ragionamento più fine, 6). Con l'oracolo, dopo l'ordinamento, il lavoro è lineare.
+
+\parte{Passo 2: implementare l'oracolo}
+\begin{itemize}[nosep]
+\item \hlp{BST ordinato per $x$}: con la query $x'\ge x-\delta$ restituisce tutta la striscia verticale sopra e sotto il rettangolo (in \textbf{blu} alla lavagna):
+      potenzialmente quasi tutti i punti (input avversario: punti sparsi in $y$ e stretti in $x$).
+\item \hlg{BST ordinato per $y$}: con la query $y'\in[y-\delta,y+\delta]$ (successore in $O(\log n)$, poi un passo alla volta) restituisce il rettangolo più la fascia orizzontale alla sua sinistra (in \textbf{verde}).
+      Anche questi possono essere tanti. Che differenza c'è?
+\item \hlb{La differenza cruciale}: un punto verde ($x'<x-\delta$) è \textbf{inutile per sempre}, perché i punti futuri hanno $x$ più grande e $\delta$ può solo diminuire.
+      Quindi ogni punto verde che incontri lo \textbf{elimini} dal BST. Un punto blu invece può servire più avanti.
+\end{itemize}
+\begin{costo}
+Ordinamento $\Theta(n\log n)$. Per ogni punto: una ricerca $O(\log n)$, al più 8 punti nel rettangolo, un inserimento. Ogni punto è \textbf{inserito una volta ed eliminato al più una volta}: i verdi costano $O(n\log n)$ in tutto
+(di nuovo l'ammortizzazione). \textbf{Totale $\Theta(n\log n)$.}
+\end{costo}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Il BST va \hlp{costruito passo per passo}: se ci metti subito tutti i punti, la query restituisce anche quelli a destra del rettangolo, non limitati in $x$.
+\item Il limite sui punti nel rettangolo \hly{è indispensabile}: quelli non vengono eliminati, e se fossero $\Theta(n)$ l'algoritmo sarebbe quadratico.
+\end{itemize}
+\end{trappola}
+
+\parte{Codice Rust}
+Due scelte \textsc{[extra]}: si lavora con le \textbf{distanze al quadrato} (interi, niente radici e niente \texttt{f64}); e i punti troppo a sinistra si eliminano con un indice \texttt{sinistra} che scorre
+i punti ordinati per $x$, invece di eliminarli quando la query li incontra. È equivalente (sono gli stessi punti inutili, ognuno eliminato una volta) ed è più semplice da scrivere.
+\codice{sweep_line}{closest}
+\begin{rustbox}
+\texttt{BTreeSet<(i64, i64)>} con le coppie \texttt{(y, x)}: le coppie si ordinano per il primo campo, quindi il set è ordinato per $y$.
+\texttt{attivi.range(a..=b)} scorre in ordine gli elementi tra \texttt{a} e \texttt{b}: con \texttt{(y - delta, i64::MIN)} e \texttt{(y + delta, i64::MAX)} prendiamo tutte le $x$ per quelle $y$.
+\texttt{best.isqrt()} è la radice quadrata intera.
+\end{rustbox}
+
+%=====================================================================
+\section{Domande d'orale}
+\begin{domanda}Che cos'è la sweep line? Che cosa vuol dire ``evento''?\end{domanda}
+\begin{domanda}Massimo numero di intervalli sovrapposti: perché i contatori per posizione non vanno bene? Descrivi la sweep line e il costo.\end{domanda}
+\begin{domanda}Come si gestiscono i pareggi tra un inizio e una fine?\end{domanda}
+\begin{domanda}Che legame c'è con le parentesi bilanciate?\end{domanda}
+\begin{domanda}Closest pair: perché basta confrontare il nuovo punto con quelli nel rettangolo, e perché sono al più 8?\end{domanda}
+\begin{domanda}Perché un BST ordinato per $x$ non funziona e uno ordinato per $y$ sì?\end{domanda}
+\begin{domanda}Costo del closest pair con la sweep line, e da dove viene.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D8.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Una linea immaginaria che scorre l'asse; in pratica si ordinano gli eventi (i punti in cui lo stato può cambiare) e si processano in ordine aggiornando uno stato.
+\item Riempire i contatori costa la somma delle lunghezze, quadratica. Sweep line: eventi inizio/fine ordinati, $+1/-1$, massimo del contatore. $\Theta(n\log n)$ per l'ordinamento.
+\item Intervalli chiusi: a parità di coordinata gli inizi prima delle fini, altrimenti $[1,3]$ e $[3,5]$ non risulterebbero sovrapposti.
+\item Inizio = ``('', fine = ``)'': la sequenza è bilanciata e la risposta è la profondità massima, cioè lo stesso contatore.
+\item Un punto fuori dal rettangolo dista più di $\delta$ in una coordinata. I punti nel rettangolo distano tra loro almeno $\delta$; 8 quadrati di lato $\delta/2$ ne contengono al più uno ciascuno.
+\item Per $x$ si ottiene la striscia verticale, che può contenere quasi tutto e i cui punti possono servire in futuro. Per $y$ si ottiene la fascia orizzontale, ma i punti a sinistra del rettangolo sono inutili per sempre e si eliminano: ognuno costa una volta sola.
+\item $\Theta(n\log n)$: ordinamento; per punto una ricerca nel BST, $O(1)$ punti nel rettangolo, un inserimento; ogni punto eliminato al più una volta.
+\end{enumerate}
+
+\section{Esercizi}
+\begin{itemize}[nosep]
+\item \textbf{L7 E32} --- massimo numero di intervalli sovrapposti. \textbf{L7 E33} --- profondità delle parentesi.
+\item \textbf{Check if all the integers in a range are covered (mandatory, LeetCode 1893)}: dati intervalli e $[left,right]$, ogni intero di $[left,right]$ è coperto?
+      Indizio di livello 1: è la sweep line con il contatore; cosa deve valere il contatore in ogni punto di $[left,right]$?
+\item \textbf{L8 E38} --- closest pair. Prima scrivi la forza bruta: ti serve per i test.
+\end{itemize}

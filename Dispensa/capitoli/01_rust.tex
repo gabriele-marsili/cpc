@@ -1,0 +1,53 @@
+\chapter*{Rust per CPC: il minimo indispensabile}
+\addcontentsline{toc}{chapter}{Rust per CPC: il minimo indispensabile}
+
+Non serve conoscere tutto Rust: nel corso ritornano sempre le stesse venti cose. Sono qui raccolte in blocchi da copiare.
+Ogni blocco è preso da \texttt{codice/src/cheatsheet.rs}, che compila: se un blocco qui funziona, funziona anche nel tuo codice.
+
+\section*{Le tre regole che causano il 90\% degli errori}
+\begin{trappola}[Leggi prima questo]
+\begin{enumerate}[nosep]
+\item \textbf{Gli indici sono \texttt{usize}, cioè senza segno.} \texttt{j - i} con $j<i$ \hlp{va in panic} (in debug) invece di diventare negativo.
+      Se una differenza può essere negativa, converti prima: \texttt{j as i64 - i as i64}. Occhio ai cicli che scendono: \texttt{while i >= 0} con \texttt{i: usize} non finisce mai.
+\item \textbf{\texttt{\&} vuol dire ``in prestito''.} Una funzione che deve solo leggere un array prende \texttt{\&[i64]}; se deve modificarlo, \texttt{\&mut [i64]}.
+      Non puoi modificare una struttura mentre la stai scorrendo con un iteratore (per esempio fare \texttt{push} su \texttt{v} dentro \texttt{for x in \&v}).
+\item \textbf{Ciò che può mancare è un \texttt{Option}.} \texttt{v.last()}, \texttt{map.get(\&k)}, \texttt{v.iter().max()} restituiscono \texttt{Option}:
+      devi gestire il caso \texttt{None} (con \texttt{match}, \texttt{if let}, \texttt{unwrap\_or}) oppure usare \texttt{unwrap()}, solo se sei certo che il valore c'è.
+\end{enumerate}
+\end{trappola}
+
+\section*{Vec e slice}
+\codice{cheatsheet}{cs_vec}
+
+\section*{Cicli e iteratori}
+I \texttt{for} con indici vanno benissimo: \hly{non sei obbligato a usare gli iteratori}. Però \texttt{filter}, \texttt{map}, \texttt{sum} e \texttt{count} fanno risparmiare righe e sono quello che il prof scrive alla lavagna.
+\codice{cheatsheet}{cs_iter}
+Come si leggono i \texttt{\&}: \texttt{v.iter()} produce \texttt{\&i64}; \texttt{filter} riceve un riferimento all'elemento, quindi \texttt{\&\&i64}: il pattern \texttt{|\&\&x|} li toglie entrambi.
+Se ti confondi, scrivi \texttt{|x|} e usa \texttt{*x} (o \texttt{**x}) dove il compilatore si lamenta.
+
+\section*{Mappe e insiemi}
+\texttt{HashMap}/\texttt{HashSet}: operazioni in $O(1)$ atteso, \textbf{senza ordine}. \texttt{BTreeMap}/\texttt{BTreeSet}: $O(\log n)$, \textbf{ordinati}, con \texttt{range} per predecessore e successore
+(sono il ``BST'' del corso: sliding window, frogs and mosquitoes, sweep line).
+\codice{cheatsheet}{cs_map}
+
+\section*{Code, heap e stack}
+\codice{cheatsheet}{cs_code}
+
+\section*{Numeri}
+\codice{cheatsheet}{cs_num}
+
+\section*{Funzioni, closure, Option}
+\codice{cheatsheet}{cs_fn}
+\codice{cheatsheet}{cs_opt}
+
+\section*{Struct con metodi (per Fenwick, segment tree, \dots)}
+\codice{cheatsheet}{cs_struct}
+
+\section*{Test: come leggere un errore}
+\begin{itemize}[nosep]
+\item \texttt{cargo test -p practice\_l6 e23} lancia solo i test che contengono \texttt{e23}; aggiungi \texttt{-{}- -{}-nocapture} per vedere i \texttt{println!}.
+\item \texttt{assertion `left == right` failed}: \texttt{left} è quello che ha restituito il tuo codice, \texttt{right} quello atteso. Il messaggio dopo ti dice l'input.
+\item \texttt{index out of bounds: the len is 5 but the index is 5}: stai leggendo \texttt{a[n]}. Controlla se il ciclo arriva a \texttt{n} o a \texttt{n-1}, e se l'intervallo è \texttt{[lo, hi)} o \texttt{[lo, hi]}.
+\item \texttt{attempt to subtract with overflow}: regola 1 qui sopra.
+\item Per stampare un vettore: \texttt{println!("\{:?\}", v)}, oppure \texttt{dbg!(\&v)}.
+\end{itemize}

@@ -10,11 +10,24 @@
 #[cfg(test)]
 mod util;
 
-
 /// E04 — SWM banale. Obiettivo: Θ(n·k).
 /// Rust: `slice::windows(k)`.
 pub fn swm_brute(a: &[i32], k: usize) -> Vec<i32> {
-    todo!()
+    if k == 0 || k > a.len() {
+        return vec![];
+    }
+    let mut r = Vec::new();
+    for i in 0..=a.len() - k {
+        let mut m = a[i];
+        for j in 1..k {
+            if a[i + j] > m {
+                m = a[i + j]
+            }
+        }
+        r.push(m);
+    }
+
+    r
 }
 
 /// E05 — SWM con max-heap e *lazy delete*: inserisci coppie (valore, posizione) e,
@@ -22,7 +35,28 @@ pub fn swm_brute(a: &[i32], k: usize) -> Vec<i32> {
 /// Obiettivo: Θ(n log n). Perché non Θ(n²)? (ogni elemento esce al più una volta)
 /// Rust: `std::collections::BinaryHeap` (è già un max-heap), `peek`, `pop`, `while let`.
 pub fn swm_heap(a: &[i32], k: usize) -> Vec<i32> {
-    todo!()
+    if k == 0 || k > a.len() {
+        return vec![];
+    }
+
+    use std::collections::BinaryHeap;
+    let mut r = Vec::with_capacity(a.len());
+    let mut max_h = BinaryHeap::new();
+    for (i, el) in a.iter().enumerate() {
+        max_h.push((el, i));
+
+        while let Some(&(_, j)) = max_h.peek() {
+            if j + k <= i {
+                max_h.pop();
+            } else {
+                break;
+            }
+        }
+        if i + 1 >= k {
+            r.push(*max_h.peek().unwrap().0);
+        }
+    }
+    r
 }
 
 /// E06 — SWM con un BST usato come *multiset*: inserisci il nuovo elemento, togli quello
@@ -31,7 +65,31 @@ pub fn swm_heap(a: &[i32], k: usize) -> Vec<i32> {
 /// `entry(..).or_insert(0)`, `last_key_value()`, `remove` quando il contatore arriva a 0.
 /// (Nella nota del prof si usa invece `BTreeSet<(valore, posizione)>`: prova anche quella.)
 pub fn swm_btree(a: &[i32], k: usize) -> Vec<i32> {
-    todo!()
+    if k == 0 || k > a.len() {
+        return vec![];
+    }
+
+    use std::collections::BTreeMap;
+    let mut bt: BTreeMap<i32, usize> = BTreeMap::new();
+    let mut r = Vec::with_capacity(a.len());
+    for (i, el) in a.iter().enumerate() {
+        *bt.entry(*el).or_insert(0) += 1;
+
+        if (i >= k) {
+            let c = bt.get_mut(&a[i - k]).unwrap();
+            *c -= 1;
+            if *c == 0 {
+                bt.remove(&a[i - k]);
+            }
+        }
+
+        let res = bt.last_key_value();
+        if i >= k - 1 {
+            r.push(*res.unwrap().0);
+        }
+    }
+
+    r
 }
 
 #[cfg(test)]
@@ -43,7 +101,9 @@ mod tests {
         if k == 0 || k > a.len() {
             return vec![];
         }
-        (0..=a.len() - k).map(|i| *a[i..i + k].iter().max().unwrap()).collect()
+        (0..=a.len() - k)
+            .map(|i| *a[i..i + k].iter().max().unwrap())
+            .collect()
     }
 
     const A: [i32; 9] = [1, 2, 3, 1, 4, 5, 2, 3, 1];

@@ -1,0 +1,321 @@
+\chapter{Maggioranza e heavy hitters}
+\label{cap:maggioranza}
+\textit{Lezioni L5 (30/09) e L6 (05/10). Codice: \texttt{codice/src/maggioranza.rs}. Esercizi: \texttt{practice} L5 E21, L6 E22, E23.}
+
+\medskip
+Questo capitolo fa parte della serie ``Tiny but mighty'': \hly{algoritmi di poche righe, che usano spazio costante (o quasi) e risolvono problemi che in quello spazio sembrano impossibili}.
+Il filo che lega le tre sezioni: \textbf{Boyer--Moore} trova la maggioranza; i \textbf{contatori di bit} la trovano anche quando si cancellano elementi;
+\textbf{Misra--Gries} generalizza Boyer--Moore da ``più della metà'' a ``più di $n/T$''.
+
+%=====================================================================
+\section{Elemento di maggioranza: Boyer--Moore}
+
+\parte{Il problema}
+\begin{definizione}
+Dato un array $A[1..n]$, l'\textbf{elemento di maggioranza} è un elemento che compare \textbf{più di $n/2$ volte}, cioè almeno $\lfloor n/2\rfloor+1$ volte.
+Se esiste è unico (due elementi così occuperebbero più di $n$ posizioni). \\
+Obiettivo: trovarlo in tempo $\Theta(n)$ e \textbf{spazio extra $O(1)$}, per elementi qualsiasi (interi, ma anche stringhe lunghissime).
+\end{definizione}
+Esempio: $A=[5,3,1,1,2,3,1,1,1]$, $n=9$: l'elemento 1 compare 5 volte, $5>4{,}5$, quindi è la maggioranza. In $[1,2,3]$ la maggioranza non c'è.
+
+\parte{Le soluzioni ovvie, e perché non bastano}
+\begin{itemize}[nosep]
+\item \textbf{Ordinare} e cercare una sequenza di elementi uguali lunga almeno $\lfloor n/2\rfloor+1$: tempo $\Theta(n\log n)$, e serve una copia dell'array (oppure lo distruggi).
+\item \textbf{Hash map} elemento $\to$ frequenza: tempo $\Theta(n)$ atteso, ma \hlp{spazio $\Theta(\text{numero di elementi distinti})$}, cioè $\Theta(n)$ nel caso peggiore.
+\end{itemize}
+Entrambe calcolano la frequenza di \emph{tutti} gli elementi. Con spazio costante sembra impossibile: possiamo ricordarci solo pochi elementi.
+\textbf{Verificare} se un elemento dato è la maggioranza invece è facile (una scansione che lo conta): il difficile è \textbf{trovare il candidato}.
+
+\begin{idea}
+Un'elezione in cui \hlb{ogni voto per un altro ``uccide'' un voto del candidato attuale}. La maggioranza ha più voti di tutti gli altri messi insieme,
+quindi non può essere uccisa del tutto: \hlb{se esiste, è il candidato che resta alla fine}.
+\end{idea}
+
+\parte{L'algoritmo}
+Teniamo un \textbf{candidato} $c$ e un \textbf{contatore} $z$, che misura quanto ci fidiamo di $c$. All'inizio $c=A[1]$ e $z=1$. Per ogni elemento $x$ successivo:
+\begin{itemize}[nosep]
+\item se $x=c$: $z\gets z+1$ (un voto in più per $c$);
+\item altrimenti: $z\gets z-1$ ($x$ uccide un voto di $c$); se $z$ arriva a 0, il candidato diventa $x$, con $z=1$.
+\end{itemize}
+Alla fine, \textbf{se la maggioranza non è garantita}, una seconda scansione conta le occorrenze di $c$ e controlla che siano più di $n/2$.
+
+\parte{Passo per passo}
+$A=[5,3,1,1,2,3,1,1,1]$. La colonna $Q$ ti serve per la dimostrazione qui sotto: per ora ignorala.
+\begin{center}\small
+\begin{tabular}{c*{9}{c}}
+\toprule
+$i$ & 1&2&3&4&5&6&7&8&9\\
+$x=A[i]$ & 5&3&1&1&2&3&1&1&1\\
+\midrule
+$c$ dopo & 5&3&1&1&1&3&1&1&1\\
+$z$ dopo & 1&1&1&2&1&1&1&2&3\\
+\midrule
+$Q$ dopo (con $e=1$) & 0&0&1&2&1&0&1&2&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+Al passo 2 il 3 uccide l'unico voto del 5 e diventa il candidato; al passo 6 ``cambiamo idea per sbaglio'' a favore del 3, ma gli 1 successivi lo uccidono.
+Alla fine $c=1$, che è giusto. \hlp{$z=3$ non è il numero di occorrenze di 1} (che sono 5): $z$ è sempre al più quel numero, perché alcuni voti di 1 sono stati uccisi.
+
+\parte{Perché funziona}
+\textbf{L'intuizione del prof.} Ogni elemento diverso dalla maggioranza $e$ può uccidere al più un voto. Accoppia ogni elemento diverso da $e$ con un'occorrenza di $e$:
+siccome $e$ compare più di $n/2$ volte, almeno un'occorrenza di $e$ resta senza partner, quindi non può essere uccisa, e alla fine il candidato è $e$.
+A volte l'array aiuta (gli altri elementi si uccidono tra loro), ma anche nell'ordine peggiore, per esempio $[5,1,3,1,2,1,3,1,1]$ dove ogni altro elemento uccide il candidato, $e=1$ sopravvive.
+
+\textbf{La dimostrazione in passi} \textsc{[extra]}. Sia $e$ l'elemento di maggioranza: $m$ occorrenze, mentre gli altri elementi sono $k=n-m<m$. Misuriamo il ``vantaggio di $e$'' con
+\[
+Q=\begin{cases} z & \text{se } c=e \quad(\text{i voti che ha } e)\\ -(z-1) & \text{se } c\ne e\end{cases}
+\qquad\text{quindi}\qquad c=e \iff Q\ge 1 .
+\]
+\begin{enumerate}[nosep]
+\item \textbf{Ogni occorrenza di $e$ alza $Q$ di esattamente 1.} Se $c=e$, $z$ cresce di 1. Se $c\ne e$ e $z>1$, $z$ cala di 1, cioè $-(z-1)$ sale di 1.
+      Se $c\ne e$ e $z=1$ ($Q=0$), $e$ diventa il candidato con $z=1$ ($Q=1$).
+\item \textbf{Ogni altro elemento abbassa $Q$ di al più 1.} Si controlla caso per caso: se $c=e$, $Q$ scende di 1 (anche quando $z=1$ e $x$ diventa il candidato: $Q$ passa da 1 a 0); se $c\ne e$ e $x=c$, scende di 1; se $c\ne e$ e $x\ne c$, sale di 1 o resta uguale (due elementi diversi da $e$ si uccidono tra loro).
+\item All'inizio $Q=1$ se $A[1]=e$, altrimenti $Q=0$. Nel primo caso alla fine $Q\ge 1+(m-1)-k=m-k\ge 1$; nel secondo $Q\ge 0+m-(k-1)\ge 2$.
+      In tutti e due i casi $Q\ge1$, cioè \hlg{$c=e$}.
+\end{enumerate}
+Nella tabella: gli 1 sono 5 e gli altri 4, e $Q$ finisce a 3.
+
+\textbf{Perché serve la seconda scansione.} La dimostrazione usa l'ipotesi che $e$ esista. Se non esiste, $c$ è un elemento qualsiasi: in $[1,2,3]$ l'algoritmo restituisce 3, che compare una volta sola.
+
+\begin{costo}
+Tempo $\Theta(n)$ (una o due scansioni), spazio extra $O(1)$: un candidato e un contatore.
+In pratica è velocissimo: due scansioni sequenziali, senza salti in memoria.
+\end{costo}
+
+\parte{Codice Rust}
+\codice{maggioranza}{bm}
+\codice{maggioranza}{bm_verifica}
+
+\begin{rustbox}
+\texttt{*a.first()?}: \texttt{first()} dà \texttt{Option<\&i64>}; il \texttt{?} esce con \texttt{None} se l'array è vuoto; l'asterisco copia il valore.
+\texttt{for \&x in \&a[1..]}: scorre dal secondo elemento in poi e prende ogni valore per copia.
+\texttt{a.iter().filter(|\&\&x| x == c).count()}: conta le occorrenze di \texttt{c}.
+\end{rustbox}
+
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Dire che \hlp{$z$ è la frequenza di $c$}: è falso (vedi la tabella).
+\item Dimenticare la seconda scansione quando la maggioranza non è garantita.
+\item Esiste anche una versione ``da manuale'' leggermente diversa: \emph{se $z=0$, prendi $x$ come nuovo candidato; altrimenti, se $x=c$, incrementa, se no decrementa}.
+      Funziona anche quella (cambia solo quando avviene il cambio di candidato), ma \hly{non mescolare le due versioni}: scegline una e usala sempre.
+\end{itemize}
+\end{trappola}
+
+\parte{E le modifiche?}
+\begin{itemize}[nosep]
+\item \textbf{Inserimenti: sì.} La risposta non dipende dall'ordine degli elementi: inserire un elemento in un punto qualsiasi equivale ad aggiungerlo in fondo,
+      e Boyer--Moore lo elabora come un elemento qualsiasi.
+\item \textbf{Cancellazioni: no.} Se cancelliamo occorrenze del candidato e $z$ arriva a 0, il nuovo candidato dovrebbe essere qualche altro elemento,
+      ma \hlp{degli altri elementi non sappiamo niente}: non li abbiamo memorizzati. Bisognerebbe ricominciare da capo. Ce ne occupiamo nella prossima sezione.
+\end{itemize}
+
+%=====================================================================
+\section{Maggioranza con inserimenti e cancellazioni: contatori di bit}
+
+\parte{Il problema}
+Vogliamo una struttura che supporti tre operazioni: \textsf{insert}$(x)$, \textsf{delete}$(x)$ (di un elemento presente) e \textsf{candidato}(),
+che restituisce l'elemento di maggioranza se esiste (un valore qualsiasi altrimenti). Lo spazio deve essere molto più piccolo dell'insieme.
+
+\parte{La soluzione ovvia}
+Una hash map delle frequenze supporta tutto, ma occupa spazio $\Theta(\text{numero di distinti})$. A prima vista sembra che senza memorizzare le frequenze non si possa fare.
+\hly{Sorpresa: si può, con spazio logaritmico.}
+
+\begin{idea}
+Guarda i numeri \textbf{in binario}. La maggioranza ``vince l'elezione'' \hlb{in ogni posizione di bit}: il bit $b$ dell'elemento di maggioranza è il valore più frequente in posizione $b$.
+Quindi basta un contatore per ogni bit, e i contatori \hlg{si possono anche decrementare}.
+\end{idea}
+
+\parte{L'algoritmo}
+Per ogni posizione $b=0,\dots,\log u$ (con $u$ il valore massimo) teniamo $\textit{uni}[b]$, cioè quanti elementi hanno il bit $b$ uguale a 1, e $n$, cioè quanti elementi ci sono
+(gli zeri in posizione $b$ sono $n-\textit{uni}[b]$).
+\begin{itemize}[nosep]
+\item \textsf{insert}$(x)$: $n\gets n+1$; per ogni bit $b$ di $x$ che vale 1, $\textit{uni}[b]\gets\textit{uni}[b]+1$.
+\item \textsf{delete}$(x)$: lo stesso, con i $-1$.
+\item \textsf{candidato}(): il bit $b$ del risultato è 1 se e solo se $\textit{uni}[b]>n-\textit{uni}[b]$.
+\end{itemize}
+
+\parte{Passo per passo}
+$A=[5,3,1,1,2,3,1,1,1]$, con 3 bit: $5=101$, $3=011$, $1=001$, $2=010$.
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+& bit 2 & bit 1 & bit 0\\
+\midrule
+uni / zeri, tutti e 9 & 1 / 8 & 3 / 6 & 8 / 1\\
+bit vincente & 0 & 0 & 1 \\
+\multicolumn{4}{l}{\textbf{candidato $=001=1$} \quad (giusto)}\\
+\midrule
+cancello cinque 1 $\Rightarrow$ resta $\{5,3,2,3\}$ & 1 / 3 & 3 / 1 & 3 / 1\\
+bit vincente & 0 & 1 & 1\\
+\multicolumn{4}{l}{\textbf{candidato $=011=3$}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Dopo le cancellazioni il 3 compare 2 volte su 4: è un pareggio, non una maggioranza, ma l'algoritmo lo restituisce già. Basta inserire un altro 3 perché lo diventi.
+
+\parte{Perché funziona}
+Sia $e$ la maggioranza, con $m>n/2$ occorrenze, e fissa un bit $b$. Tutte le $m$ copie di $e$ hanno in posizione $b$ lo stesso valore $e_b$.
+Quindi gli elementi con il bit $b$ uguale a $e_b$ sono almeno $m>n/2$, e quelli con l'altro valore sono meno di $n/2$: \hlg{il valore $e_b$ vince in posizione $b$}.
+Questo vale per ogni bit, quindi il numero costruito con i bit vincenti è esattamente $e$.
+
+\begin{costo}
+Ogni operazione tocca tutti i bit: \textbf{$\Theta(\log u)$ tempo per operazione} e \textbf{$\Theta(\log u)$ spazio}, con $u$ il valore massimo.
+Su un array statico questo fa $\Theta(n\log u)$: \hlp{asintoticamente peggio di Boyer--Moore}, ma supporta le cancellazioni.
+\end{costo}
+
+\parte{Codice Rust}
+\codice{maggioranza}{bit}
+\begin{rustbox}
+\texttt{(x >> b) \& 1} è il bit $b$ di \texttt{x} (0 o 1); \texttt{as usize} lo converte per poterlo sommare a un contatore.
+\texttt{c |= 1 << b} accende il bit $b$ di \texttt{c}. \texttt{\&mut self} perché \textsf{insert} e \textsf{delete} modificano la struttura;
+\texttt{\&self} in \textsf{candidato} perché la legge soltanto.
+\end{rustbox}
+
+\begin{trappola}
+\begin{itemize}[nosep]
+\item \hlp{Non si può verificare} che il candidato sia davvero la maggioranza: servirebbero le frequenze vere. Un avversario può cancellare e reinserire elementi in modo che la maggioranza cambi a ogni passo,
+      e non c'è modo di accorgersene in spazio logaritmico. La struttura risponde correttamente solo \emph{se} la maggioranza esiste.
+\item Confronto stretto: con \texttt{>=} un pareggio in un bit accenderebbe il bit a caso.
+\end{itemize}
+\end{trappola}
+
+\paragraph{La domanda aperta del prof.} Quale dei due è più veloce \emph{in pratica} su un array statico? Questo fa $\Theta(n\log u)$ operazioni ma \hly{non ha \texttt{if}},
+quindi niente branch misprediction, e si presta alle istruzioni SIMD; Boyer--Moore fa $\Theta(n)$ operazioni ma con un \texttt{if} per elemento.
+Il prof l'ha proposto come piccolo progetto in Rust (esercizio E73): ``se lo fate, mandatemi una mail''.
+
+%=====================================================================
+\section{Heavy hitters: Misra--Gries}
+
+\parte{Il problema}
+\begin{definizione}[Heavy hitters]
+Dati un array $A$ di $n$ elementi e un intero $T\ge 2$, trovare \textbf{tutti} gli elementi che compaiono \textbf{più di $n/T$ volte}, cioè almeno $\lfloor n/T\rfloor+1$ volte.
+Vincolo: \textbf{una sola scansione} e memoria $O(T)$, non proporzionale al numero di distinti.
+\end{definizione}
+\begin{itemize}[nosep]
+\item Sono \hly{al più $T-1$}: $T$ elementi con più di $n/T$ occorrenze ciascuno occuperebbero più di $n$ posizioni. Possono anche essere meno, o nessuno.
+\item Con $T=2$ è esattamente il problema della maggioranza.
+\item \textbf{Perché interessa: lo streaming.} Dentro un router passano pacchetti: gli elementi sono gli indirizzi IP dei mittenti, e vogliamo sapere chi sta congestionando la rete
+      senza tenere un contatore per ogni indirizzo. In ogni momento possiamo dire ``questi sono i candidati'': se un heavy hitter esiste, è tra loro.
+\end{itemize}
+Esempio: $A=[5,3,1,1,2,3,1,1,1]$, $T=3$: serve comparire almeno $\lfloor 9/3\rfloor+1=4$ volte. L'1 compare 6 volte, il 3 due, il 5 e il 2 una. \textbf{Risposta: $\{1\}$.}
+
+\parte{La soluzione ovvia}
+Una hash map di tutte le frequenze: corretta e $\Theta(n)$, ma \hlp{spazio pari al numero di distinti}, che nello streaming è proprio ciò che non possiamo permetterci.
+
+\begin{idea}
+\hlb{Boyer--Moore con $T$ candidati invece di uno.} Quando arriva un elemento nuovo e i candidati diventano $T+1$, tutti e $T+1$ perdono una ``vita'':
+è come se $T+1$ elementi \emph{diversi} si uccidessero a vicenda. Un heavy hitter ha troppe occorrenze per essere ucciso del tutto.
+\end{idea}
+
+\parte{L'algoritmo}
+Un dizionario $K$: \textbf{elemento $\to$ contatore}. Le chiavi sono i \textbf{candidati}; il contatore è un numero di ``vite'', \hlp{non le occorrenze}. Per ogni elemento $e$ letto:
+\begin{enumerate}[nosep]
+\item se $e\in K$, aggiungi 1 al suo contatore; altrimenti inseriscilo con contatore 1;
+\item se ora $K$ ha \textbf{più di $T$ chiavi}, togli 1 a \textbf{tutti} i contatori (anche a quello appena inserito) ed elimina le chiavi arrivate a 0.
+\end{enumerate}
+Alla fine, se vogliamo la risposta esatta e possiamo rileggere i dati, una \textbf{seconda scansione} conta le occorrenze vere dei candidati e tiene quelli con almeno $\lfloor n/T\rfloor+1$.
+
+\parte{Passo per passo}
+$A=[5,3,1,1,2,3,1,1,1]$, $T=3$. Nella colonna $K$, \texttt{1:2} vuol dire ``elemento 1, contatore 2''.
+\begin{center}\small
+\begin{tabular}{clll}
+\toprule
+passo & letto & cosa succede & $K$ dopo\\
+\midrule
+1 & 5 & nuovo & \texttt{\{5:1\}}\\
+2 & 3 & nuovo & \texttt{\{5:1, 3:1\}}\\
+3 & 1 & nuovo & \texttt{\{5:1, 3:1, 1:1\}}\\
+4 & 1 & c'è già: $+1$ & \texttt{\{5:1, 3:1, 1:2\}}\\
+5 & 2 & nuovo, 4 chiavi $>3$: tutti $-1$ & \texttt{\{1:1\}} \quad (5, 3, 2 eliminati)\\
+6 & 3 & nuovo & \texttt{\{1:1, 3:1\}}\\
+7--9 & 1, 1, 1 & $+1$ tre volte & \texttt{\{1:4, 3:1\}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+I candidati finali sono 1 e 3. L'1 è un heavy hitter; \hlp{il 3 no} (compare 2 volte): è un \textbf{falso positivo}, e la seconda scansione lo elimina.
+
+\parte{Perché funziona}
+La garanzia va in una sola direzione: \hlb{ogni heavy hitter è in $K$} alla fine, ma non tutto ciò che è in $K$ è un heavy hitter.
+\begin{enumerate}[nosep]
+\item Chiamiamo \textbf{round} un passo in cui togliamo 1 a tutti. Un round avviene quando $K$ ha $T+1$ chiavi, quindi distrugge \textbf{$T+1$ vite}, una per ciascuno di $T+1$ elementi diversi.
+\item In tutto vengono create esattamente $n$ vite (un $+1$ per ogni elemento letto) e non se ne possono distruggere di più: quindi i round sono \textbf{al più $n/(T+1)$}.
+\item Prendi un elemento $x$ e considera il suo contatore, contando 0 quando $x$ non è in $K$. Ogni occorrenza di $x$ lo alza di 1; ogni round lo abbassa al più di 1.
+      Quindi alla fine il contatore di $x$ è almeno $\text{occ}(x)-\#\text{round}\ \ge\ \text{occ}(x)-\frac{n}{T+1}$.
+\item Se $x$ è un heavy hitter, $\text{occ}(x)>\frac nT>\frac n{T+1}$, quindi il suo contatore è \hlg{positivo: $x$ è in $K$}.
+\end{enumerate}
+\textbf{Perché $K$ ha al più $T$ chiavi.} Quando compare la $(T+1)$-esima chiave, quella nuova ha contatore 1: il round la porta a 0 e la elimina (e forse ne elimina altre). Quindi si torna ad al più $T$ chiavi.
+
+\parte{Il costo: l'argomento ammortizzato}
+L'analisi ingenua dice $O(n\cdot T)$: $n$ elementi, e per ciascuno forse un giro su tutte le $\le T+1$ chiavi. Il prof ha fatto cercare agli studenti un caso cattivo: non c'è.
+Il punto di vista giusto è \hlb{non guardare l'elemento che stai leggendo, ma la chiave il cui contatore viene decrementato}.
+Ogni decremento di $K[k]$ ``consuma'' un incremento avvenuto prima (un'occorrenza precedente di $k$): \textbf{non si può decrementare un contatore più volte di quante sia stato incrementato}.
+Gli incrementi in tutto sono $n$, quindi tutti i round insieme costano $O(n)$.
+\begin{costo}
+Misra--Gries: tempo \textbf{$\Theta(n)$} (atteso, per la hash map), spazio \textbf{$O(T)$}. La seconda scansione costa altri $\Theta(n)$.
+\end{costo}
+\begin{idea}[Lezione generale: l'ammortizzazione]
+Quando un ciclo dentro un altro ciclo sembra costoso, o l'algoritmo è davvero lento (costo = prodotto delle iterazioni), oppure il costo del ciclo interno
+\hly{va ``pagato'' da qualcosa successo prima}, spesso l'inserimento dell'elemento che ora stai togliendo. Questo argomento ritorna in continuazione nel corso (per esempio nella sliding window con la deque).
+\end{idea}
+
+\parte{Codice Rust}
+\codice{maggioranza}{mg}
+\codice{maggioranza}{hh}
+\begin{rustbox}
+\texttt{*k.entry(e).or\_insert(0) += 1} è il modo standard di contare con una \texttt{HashMap}: \texttt{entry} trova il posto della chiave, \texttt{or\_insert(0)} la crea se manca,
+e restituisce un riferimento mutabile al contatore, che l'asterisco permette di incrementare.
+\texttt{retain(|\_, vite| \dots)} scorre tutte le coppie e tiene solo quelle per cui la closure restituisce \texttt{true}: qui decrementa e tiene i contatori ancora positivi.
+\texttt{into\_keys()} consuma la mappa e dà le chiavi.
+\end{rustbox}
+
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Credere che i contatori siano le frequenze, o che \hlp{tutti i candidati siano heavy hitter}: possono esserci falsi positivi.
+\item Soglia sbagliata: ``più di $n/T$'' con interi è \texttt{n / t + 1}, non \texttt{n / t}.
+\item Dire che il costo è $O(nT)$: è $\Theta(n)$ per l'argomento ammortizzato, e all'orale lo devi saper spiegare.
+\item In Python, eliminare chiavi mentre scorri il dizionario è un errore: serve \texttt{for k in list(K)}. In Rust \texttt{retain} lo fa per te.
+\end{itemize}
+\end{trappola}
+
+\paragraph{Storia.} Misra e Gries lo pubblicarono nel 1982; fu dimenticato e riscoperto in modo indipendente all'inizio degli anni 2000 (Karp--Shenker--Papadimitriou, Demaine--López-Ortiz--Munro),
+quando il problema divenne importante per l'analisi del traffico di rete e dei database.
+
+%=====================================================================
+\section{Domande d'orale}
+\begin{domanda}Definisci l'elemento di maggioranza. Quali sono le soluzioni ovvie e quanto costano?\end{domanda}
+\begin{domanda}Descrivi Boyer--Moore ed eseguilo su $[2,2,1,3,2]$.\end{domanda}
+\begin{domanda}Perché Boyer--Moore è corretto?\end{domanda}
+\begin{domanda}Il contatore finale è il numero di occorrenze del candidato? Quando serve la seconda scansione?\end{domanda}
+\begin{domanda}Boyer--Moore supporta inserimenti e cancellazioni?\end{domanda}
+\begin{domanda}Come si trova la maggioranza con inserimenti e cancellazioni? Costo? Perché funziona? Si può verificare il risultato?\end{domanda}
+\begin{domanda}Definisci gli heavy hitters. Quanti possono essere al massimo? Che cosa c'entrano con la maggioranza?\end{domanda}
+\begin{domanda}Descrivi Misra--Gries e dimostra che nessun heavy hitter può sparire.\end{domanda}
+\begin{domanda}Misra--Gries ha un ciclo su tutte le chiavi dentro il ciclo sugli elementi. Perché il costo è $\Theta(n)$ e non $O(nT)$?\end{domanda}
+\begin{domanda}Misra--Gries può restituire elementi che non sono heavy hitter? Fai un esempio.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D5.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Un elemento con più di $n/2$ occorrenze. Ordinare: $\Theta(n\log n)$. Hash map: $\Theta(n)$ atteso ma spazio $\Theta(n)$. Boyer--Moore: $\Theta(n)$ e spazio $O(1)$.
+\item $c,z$: $(2,1)$, $(2,2)$, $(2,1)$ con l'1, poi il 3 porta $z$ a 0, quindi $(3,1)$; infine il 2 porta $z$ a 0, quindi $(2,1)$. Candidato 2; la seconda scansione conta 3 occorrenze su 5: è la maggioranza.
+\item Intuizione: ogni elemento diverso dalla maggioranza uccide al più un voto, e la maggioranza ha più voti di tutti gli altri insieme.
+      Formalmente: il vantaggio $Q$ ($z$ se $c=e$, $-(z-1)$ altrimenti) sale di esattamente 1 con ogni $e$ e scende al più di 1 con ogni altro elemento; parte da 0 o 1 e quindi finisce $\ge1$, cioè $c=e$.
+\item No, è un limite inferiore: alcuni voti sono stati uccisi. La seconda scansione serve quando la maggioranza non è garantita: in $[1,2,3]$ il candidato è 3 ma non è maggioranza.
+\item Gli inserimenti sì: l'ordine non conta, quindi inserire equivale ad aggiungere in fondo. Le cancellazioni no: se il candidato perde tutti i voti, non sappiamo nulla degli altri elementi per sceglierne uno nuovo.
+\item Un contatore di uni per ogni bit: insert e delete aggiornano i contatori, il candidato ha in ogni posizione il bit più frequente.
+      $\Theta(\log u)$ per operazione e spazio $\Theta(\log u)$. Funziona perché la maggioranza ha lo stesso bit in tutte le sue copie, quindi vince in ogni posizione.
+      Non si può verificare: servirebbero le frequenze vere, che in spazio logaritmico non abbiamo.
+\item Gli elementi con più di $n/T$ occorrenze. Al più $T-1$, perché $T$ di loro occuperebbero più di $n$ posizioni. Con $T=2$ è la maggioranza.
+\item Dizionario di al più $T$ candidati con contatori; se diventano $T+1$, tutti $-1$ ed eliminazione degli zeri. Ogni round distrugge $T+1$ vite e le vite in tutto sono $n$, quindi i round sono al più $n/(T+1)$.
+      Il contatore di un heavy hitter $x$ è almeno $\text{occ}(x)-n/(T+1)>n/T-n/(T+1)>0$.
+\item Ammortizzazione: ogni decremento del contatore di $k$ consuma un incremento precedente dello stesso $k$. Gli incrementi sono $n$, quindi i decrementi, cioè tutto il lavoro dei round, sono al più $n$.
+\item Sì: con $[5,3,1,1,2,3,1,1,1]$ e $T=3$ restituisce $\{1,3\}$, ma il 3 compare solo 2 volte. Serve la seconda scansione, se si possono rileggere i dati.
+\end{enumerate}
+
+\section{Esercizi}
+\begin{itemize}[nosep]
+\item \textbf{L5 E21} --- Boyer--Moore con verifica. Prima fai a mano la tabella su $[2,2,1,3,2]$, poi il codice.
+\item \textbf{L6 E22} --- la struttura con i contatori di bit (\texttt{struct} + \texttt{impl}). Ti serve il blocco ``Struct con metodi'' del cheat sheet.
+\item \textbf{L6 E23} --- Misra--Gries + seconda scansione. Indizio, solo se sei bloccato: la soglia è \texttt{n / t + 1}, e alla fine di ogni passo la mappa non deve avere più di \texttt{t} chiavi.
+\end{itemize}
+Comando: \texttt{cargo test -p practice\_l6 e23}. Ricorda la regola degli indizi a livelli (pagina iniziale).

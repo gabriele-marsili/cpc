@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,xcolor,listings,booktabs,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{warn}{HTML}{C53030}
+\newtcolorbox{keybox}[1][]{colback=accent!5,colframe=accent,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{warnbox}{colback=warn!5,colframe=warn,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+
+\lstdefinelanguage{Rust}{
+  keywords={fn,let,mut,if,else,for,in,while,return,use,pub,struct,impl,loop,break,Some,None,as,match,const,Self,self},
+  morekeywords=[2]{usize,i32,i64,u64,f64,bool,Vec,VecDeque,BTreeSet,BTreeMap,BinaryHeap,HashMap,Option,str},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=Rust,basicstyle=\ttfamily,keywordstyle=\color{accent}\bfseries,
+  keywordstyle=[2]\color{teal},commentstyle=\color{gray}\itshape,stringstyle=\color{warn},
+  frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{gray!4},
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em,breaklines=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false}
+\lstdefinestyle{py}{language=Python,keywordstyle=\color{accent}\bfseries,morekeywords={True,False,None}}
+
+\theoremstyle{definition}\newtheorem*{definition}{Definition}
+
+\usepackage{soul}
+\definecolor{hlY}{HTML}{FFF3A0}\definecolor{hlG}{HTML}{C8F2C2}\definecolor{hlP}{HTML}{E6D2F7}\definecolor{hlB}{HTML}{CFE3FF}
+\newcommand{\hly}[1]{{\sethlcolor{hlY}\hl{#1}}}
+\newcommand{\hlg}[1]{{\sethlcolor{hlG}\hl{#1}}}
+\newcommand{\hlp}[1]{{\sethlcolor{hlP}\hl{#1}}}
+\newcommand{\hlb}[1]{{\sethlcolor{hlB}\hl{#1}}}
+\newcommand{\img}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\fcolorbox{gray!50}{white}{\includegraphics[width=#1]{#2}}\\[-2pt]{\footnotesize\textcolor{gray}{#3}}\end{minipage}\end{center}}
+\newcommand{\extra}{\textsuperscript{\textcolor{warn}{[extra]}}}
+\newcommand{\board}[3]{\img{#1}{board/#2}{Board, #3 (recording \texttt{L\_17.MP4})}}
+\newcommand{\proffig}[3]{\img{#1}{figs_prof/#2.pdf}{Figure from the prof's 2026 notes (blog \texttt{2026/rmq}): #3}}
+
+\title{\textbf{CPC --- Lecture 17}\\[2pt]\large Static RMQ, the end: trees in $2n$ bits (BP, LOUDS, 2 bits per node) $\cdot$ tabulating small blocks $\cdot$ \textbf{Cartesian tree, RMQ $=$ LCA} $\cdot$ colored range queries (statement)}
+\author{Competitive Programming and Contests --- Monday 23/11/2026 (recording \texttt{L\_17.MP4}, 99 min)}
+\date{}
+
+\begin{document}\sloppy
+\maketitle
+\vspace{-1.5em}
+\begin{keybox}
+\textbf{Sources.} Recording \texttt{L\_17.MP4} (file metadata: recorded \textbf{23/11/2026}; 99 min, complete) and its automatic transcript \texttt{L17\_transcript.txt} (not revised; parts are garbled, I say so where it matters);
+the prof's board (\texttt{board/l17\_*.jpg}); \textbf{your notes} \texttt{notes.md}, taken in class (checked against the recording: see the box in \S\ref{sec:yournotes});
+\textbf{the prof's new 2026 notes} {\small\url{https://pages.di.unipi.it/rossano/blog/2026/rmq/}} (published after L16; the course page links them from the row of 18/11/2026). They cover L16 + L17 + the colored range queries of the next lecture;
+their figures are in \texttt{figs\_prof/}. Everything marked \extra{} is mine.
+
+\smallskip
+\noindent Code: \texttt{Lessons/L17/src} (\texttt{cargo test -p l17}): \texttt{prof\_blog} = the prof's Rust code \textbf{verbatim} from the notes (sparse table, distinct colors), tested on every number of the page;
+\texttt{trees} (BP, LOUDS, 2 bits per node), \texttt{cartesian}, \texttt{block\_rmq} (Solution \#4 complete), \texttt{blocks3}; benchmark \texttt{cargo run -p l17 --release --bin bench\_rmq}.
+\texttt{prof/distinct.py}: the prof's Python code from the board (runnable). Exercises: \texttt{Lessons/L17/practice}, E69--E72.
+
+\smallskip
+\noindent\textbf{Highlights:} \hly{general / to remember} \quad \hlg{good: works, efficient, correct} \quad \hlp{bad: pitfalls, wrong ideas, costs} \quad \hlb{definitions and key results}
+\end{keybox}
+
+\begin{keybox}[colback=gray!4,colframe=gray!60]
+\textbf{Where we are.} L16 (18/11) did Solutions \#1--\#3 for static RMQ and stopped inside the digression on how to store a tree in $2n$ bits (heading ``Cartesian tree'' already on the board).
+This lecture \textbf{closes RMQ}: recap (0--16 min), succinct trees (16--51), why small blocks can be tabulated (51--75), Cartesian tree and $\textsf{RMQ}=\textsf{LCA}$ (75--96), the final bound (96--98),
+and only the \emph{statement} of the colored range query problem, ``an application of RMQ we see next time'' (98--99).
+\end{keybox}
+
+\tableofcontents
+
+%==========================================================
+\section{Announcements (0:00--1:20)}
+%==========================================================
+\begin{itemize}[nosep]
+\item The prof revised the notes and says \hly{these are new notes}: \hly{read them and send feedback} if something is wrong or not clear enough --- also while preparing the exam, ``to help other students''.
+\item \hly{All the notes will be published by the end of the course}; ``nothing is missing apart from the two pointers trick'' (probably not worth a note).
+\item \hlb{Next lectures: dynamic programming, greedy algorithms, maybe graph algorithms.} ``This lecture we conclude the topic; next lecture probably we move on with dynamic programming'' (but see \S\ref{sec:colored}: the colored range queries come first).
+\end{itemize}
+
+%==========================================================
+\section{Recap: static RMQ, Solutions \#1--\#3 (1:20--15:40)}
+%==========================================================
+\begin{definition}[Static RMQ]
+The array $A[0,n-1]$ is fixed. \hlb{\mbox{$\textsf{RMQ}(i,j)$} returns the \emph{position} of the minimum of \mbox{$A[i..j]$}}, the \hlb{leftmost} one on ties.
+\end{definition}
+\begin{itemize}[nosep]
+\item \hly{Position, not value}: from the position you get the value, not vice versa. And it allows something surprising: \hlb{after the preprocessing you can throw \mbox{$A$} away}; the best structures use \hlb{\mbox{$2n$} bits \mbox{$+$} something very small},
+      for any array, ``no matter how big the elements are'' --- less than $A$ itself.
+\item \textbf{\#1} (checklist: \hly{``can I store all the answers?''}): table of all $\Theta(n^2)$ answers, $O(1)$ time.
+\item \textbf{\#2 sparse table}: the min of $[i,j]$ is the min of two \emph{overlapping} ranges $\Rightarrow$ store, for every $i$, the answers of the ranges of length $2^k$ starting at $i$: \hlg{\mbox{$\Theta(n\log n)$} space, two lookups}.
+      \hly{``Used a lot in competitive programming'': \mbox{$n\log n$} is usually enough to pass.}
+\item \textbf{\#3 two levels} (``using two levels in a data structure happens often''): blocks of $\log n$, $A'$ with the block minima ($|A'|=n/\log n$), sparse table on $A'$ $\to$ $\Theta(n)$ space;
+      a query = aligned middle part in $O(1)$ + two border parts scanned in $O(\log n)$. ``Sparse table on top of a sparse array.''
+\end{itemize}
+\proffig{0.62\textwidth}{rmq_blocks}{blocks of 3 on $A=[5,2,7,3,8,1,6,4]$, $A'=[1,5,7]$ and the three parts of \textsf{rmq}$(2,6)$}
+
+\subsection{The experiment the prof proposed (14:10)}
+\hly{``If you have time --- or tokens --- try this solution against the previous one. Which one is faster?''} His guess: \hlp{maybe \#3, because it uses less memory and the scans of the border blocks are cheap on a modern CPU}, even if the complexity says $\log n$. ``In Rust, of course.''
+
+\noindent\extra{} I ran it (\texttt{bench\_rmq}, cloud machine, random queries, so most queries are long):
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{$n=2^{22}$} & \multicolumn{2}{c}{$n=2^{16}$} \\
+ & build & ns/query & build & ns/query \\\midrule
+\#2 sparse table (prof's code) & 2.6\,s & \textbf{64} & 14\,ms & \textbf{17} \\
+\#3 blocks of $\log n$ & \textbf{67\,ms} & 195 & \textbf{0.8\,ms} & 61 \\
+\#4 tables per shape (mine) & 197\,ms & 77 & 2.3\,ms & 17 \\\bottomrule
+\end{tabular}
+\end{center}
+\noindent\hlp{Here the guess does not hold for the queries}: \#3 is about $3\times$ slower (two scans of $\sim$22 elements cost more than two cache misses), but \hlg{it builds \mbox{$40\times$} faster and uses \mbox{$\sim\log n$} times less memory};
+the sparse table of the prof (a \texttt{Vec<Vec<usize>>}, one allocation per position) is slow to build. With short queries or many more queries than $n$ the picture can change: try it.
+
+%==========================================================
+\section{Storing the shape of a tree in $2n$ bits (15:40--51:10)}
+%==========================================================
+Back to the digression of L16. \hly{An arbitrary binary tree} (not complete: for a complete tree the shape costs nothing, the number of nodes is enough). \textbf{How many bits do we need?} Last time: \hlb{two bits per node}.
+``There are at least three ways'': \textbf{1) BP}, \textbf{2) LOUDS}, \textbf{3) DFUDS} (the prof could not remember the names at first; he checked them at 29:40--30:30). \hlp{DFUDS was only named.}
+\board{0.70\textwidth}{l17_bp_louds.jpg}{34:00: the tree with its parentheses (red) and the LOUDS degrees next to the nodes; top right ``1) BP 2) LOUDS 3) DFUDS''}
+
+\subsection{BP --- balanced parentheses (17:50--29:30)}
+\hlb{Visit the tree: open a parenthesis when you enter a node (pre-order), close it when you come back (post-order).} They are balanced; \hlb{2 parentheses per node, 1 bit each: \mbox{$2n$} bits}.
+\begin{itemize}[nosep]
+\item \hlb{A subtree is a substring}: the substring between the open and the close parenthesis of the node.
+\item With two primitives, \hlb{\textsf{findopen}/\textsf{findclose}} (given a node, its open / matching close parenthesis, \hlg{in constant time}), many operations come for free:
+  \begin{itemize}[nosep]
+  \item \textbf{subtree size} $=(\textsf{findclose}-\textsf{findopen}+1)/2$ (\hlp{the transcript says ``divided by three'': a slip, it is by two});
+  \item \textbf{first child}: look at $\textsf{findopen}+1$: \hlb{``)'' \mbox{$\Rightarrow$} the node is a leaf; ``('' \mbox{$\Rightarrow$} that is the first child};
+  \item \textbf{next child} = right sibling of the current child: look at $\textsf{findclose}(\text{child})+1$: \hlb{``('' \mbox{$\Rightarrow$} the next child, ``)'' \mbox{$\Rightarrow$} it was the last child}.
+  \end{itemize}
+\item \textsf{findclose} in $O(1)$: ``a little bit difficult but doable'', \hly{group the bits into blocks, store some information for each block, plus precomputed tables} --- ``and it is also practical''. Not explained.
+\item \hlp{BP describes an ordered tree, not a binary one: with a single child you cannot say if it is left or right} (26:40). Fix: \hlb{three symbols, ``)'', ``\mbox{(\textsubscript{L}}'', ``\mbox{(\textsubscript{R}}''} (left/right child of my parent); the root needs no label.
+\end{itemize}
+\proffig{0.55\textwidth}{rmq_bp_lr}{a single left child and a single right child give the same BP, the labels distinguish them}
+
+\subsection{LOUDS --- degrees in unary, level by level (30:35--37:20)}
+\hlb{For each node, in level order (level by level, left to right), write its degree in unary}: \hlb{\mbox{$1=$} degree 0, \mbox{$01=$} degree 1, \mbox{$001=$} degree 2}, \ldots{} For the tree on the board:
+\begin{center}\hlb{\mbox{\texttt{001 001 01 01 1 1 1}}}\end{center}
+\textbf{Why $2n$ bits} (32:20, the question left open in L16): \hlb{each node writes one 1} (the end of its unary code) and \hlb{each node except the root causes one 0} (in the code of its parent): $n$ ones $+$ $(n-1)$ zeros $=2n-1$ bits.
+
+\noindent\textbf{Decoding} (35:00, ``without looking at the tree''): read a code, \hly{create the node in the first empty spot} (the first edge still without a node), and add as many edges below it as its zeros. \hlp{LOUDS does not distinguish left and right either} (37:00).
+
+\noindent\extra{} \texttt{l17::trees}: \texttt{louds\_encode/decode} and \texttt{bp\_encode/decode}, tested on this tree (\texttt{0010010101111}) and on random trees; practice E69.
+
+\subsection{Two bits per node for binary trees (37:20--42:00)}
+For a \emph{binary} tree each node is in one of \hlb{four cases: leaf, only left, only right, both}: \hlg{2 bits per node, and left/right is preserved}.
+The prof first assigned arbitrary codes; a student proposed the readable one, adopted: \hlb{11 both, 10 only left, 01 only right, 00 leaf} (one bit per child: present or not). Level by level, the board tree becomes
+\hlb{\mbox{\texttt{11 11 10 10 00 00 00}}} (``I'm just inventing this part now, because it is needed later on'').
+\board{0.62\textwidth}{l17_two_bits.jpg}{46:00: the 2-bit codes (right column), $|C|=2^{2n}+\ldots$, the ``dense'' class $|C_D|$, and $|B(n)|=2^n$}
+
+\subsection{Digression: lower bounds by counting (42:30--51:00)}
+A student asked whether dense trees could be stored in less. The general method:
+\begin{keybox}
+\hlb{Fix a class of objects, count how many objects of a given size it has: \mbox{$\log_2|\text{class}|$} bits is the theoretical minimum} to represent any of them.
+\end{keybox}
+\begin{itemize}[nosep]
+\item Trees with $n$ nodes: about \hlb{\mbox{$2^{2n}$}} $\Rightarrow$ \hlb{\mbox{$2n$} bits} ($\pm$ lower order terms). (``I don't remember the Catalan number'' \extra{} $C_n\approx 4^n/n^{3/2}$, see L16.)
+\item Binary strings of length $n$: $2^n$ $\Rightarrow$ $n$ bits; \hlp{anything shorter must fail on some input}.
+\item With a parameter, e.g.\ binary strings of length $n$ with $z$ zeros: $\binom{n}{z}$ objects, \hlb{\mbox{$\log\binom nz\approx z\log\frac nz+1.44\,z$} bits} --- \hly{the lower bound for posting lists / increasing sequences} (store the positions of the rarer bit).
+      For sparse vectors this is much less than $n$. \hly{Same for trees: if you restrict the class (for example dense trees), count it again and you may need much less.}
+\end{itemize}
+``This part about succinct and compressed data structures is very interesting: if you want to go more in detail, contact me.''
+
+%==========================================================
+\section{Solution \#4: tabulate the blocks (51:50--75:00)}
+%==========================================================
+\hly{Start from Solution \#3}: we only need \hlb{RMQ inside a block in constant time} (the prefix/suffix scans are the only $\log n$ part).
+Plan, kept \hly{abstract on purpose} (``this does not depend on the particular problem''):
+\begin{enumerate}[nosep]
+\item \hlb{transform each block of \mbox{$x$} numbers into a tree of \mbox{$x$} nodes}, such that an RMQ in the block becomes a query \hlb{that depends only on the structure of the tree} (no values stored, otherwise the bits grow);
+\item the tree takes \hlb{\mbox{$2x$} bits} $\Rightarrow$ \hlb{at most \mbox{$2^{2x}$} possible trees}, whatever the transformation and the query are;
+\item if there are few trees, \hlb{tabulate all the answers of all the queries for all the possible trees}.
+\end{enumerate}
+\textbf{Shrinking the blocks is free} (54:30): blocks of $\frac12\log n$ or $\frac14\log n$ give $2\times$ or $4\times$ more blocks, \hlg{still \mbox{$\Theta(n)$} space} (a constant factor).
+\begin{center}
+\begin{tabular}{lll}\toprule
+block size $x$ & bits per tree $2x$ & possible trees $2^{2x}$ \\\midrule
+$\log n$ & $2\log n$ & \hlp{\mbox{$n^2$}} --- ``not a good choice'' \\
+$\frac12\log n$ & $\log n$ & $n$ \\
+$\frac14\log n$ & $\frac12\log n$ & \hlg{\mbox{$\sqrt n$}} $\to$ ``use a table'' \\\bottomrule
+\end{tabular}
+\end{center}
+\board{0.70\textwidth}{l17_blocks_trees.jpg}{66:20: ``block of $x=\log n$ numbers $\to$ a tree of $x=\log n$ nodes, i.e.\ $2x$ bits'', $x'=\frac12\log n\to n$, $x'=\frac14\log n\to\sqrt n$ possible trees $\to$ use a table}
+\textbf{The table} (63:30): one row per possible tree --- \hly{simply all binary strings of length \mbox{$2x$}} (\texttt{000\ldots00}, \texttt{000\ldots01}, \ldots; some are not valid trees, who cares) ---
+and for each one \hlb{the answers of all the \mbox{$\binom{x}{2}+x=O(x^2)$} queries} $(1,1)\to\cdot$, $(1,2)\to\cdot$, \ldots{} (``I don't even know what the answers are: I just tabulate them'').
+\hlg{Size \mbox{$\sqrt n\cdot(\frac14\log n)^2=o(n)$}.}
+\board{0.62\textwidth}{l17_table.jpg}{65:00: the table, $(\frac14\log n)^2$ answers per tree: \texttt{000\ldots00}, $(1,1)\to A$, $(1,2)\to A$, \ldots}
+\begin{itemize}[nosep]
+\item \textbf{Why stop at $\frac14$?} (70:10) $\frac18\log n$ gives $n^{1/4}$ trees: \hlp{just a smaller table, nothing gained}; \hly{once the table is small enough, stop}.
+      In real life $\log n\approx 32$, the block is 8: \hly{\mbox{$2^{16}$} trees with 8 nodes, a table of \mbox{$\sim$}65 thousand rows}: fine.
+\item \hly{The trick is universal}: whenever the objects you must answer for are small binary strings (8 or 16 bits), \hlg{tabulate} --- as for the most significant bit in L16.
+\end{itemize}
+\noindent\extra{} \texttt{l17::block\_rmq::BlockRmq}: the whole Solution \#4 (block size $\max(1,\lfloor\frac14\log n\rfloor)$, shape code of the Cartesian tree in $2b$ bits, one table per shape \emph{that occurs}, sparse table on the blocks);
+on $2^{16}$ random values only 14 shapes $=C_4$ appear. Practice E71.
+
+%==========================================================
+\section{The Cartesian tree: $\textsf{RMQ}=\textsf{LCA}$ (75:00--96:30)}
+%==========================================================
+\begin{definition}[Cartesian tree]
+A binary tree built recursively on an array: \hlb{the root is the leftmost occurrence of the minimum}; \hlb{the left subtree is the Cartesian tree of the subarray on its left, the right subtree that of the subarray on its right}.
+\end{definition}
+\textbf{Board example} $A=[2,1,1,3,2,2,1,2]$ (your notes have the same steps): root = position 1 (the first 1); left: $[2]$ (position 0), stop;
+right: $[1,3,2,2,1,2]$ $\to$ position 2 (``the leftmost: no way of choice''), with nothing on its left; on its right $[3,2,2,1,2]$ $\to$ position 6; its left $[3,2,2]$ $\to$ position 4 with children 3 and 5; its right $[2]$ $\to$ position 7.
+\board{0.50\textwidth}{l17_cartesian.jpg}{95:20: the Cartesian tree of $A$ (node labels = values, written only to follow) and the query \textsf{RMQ}$(3,7)$}
+\begin{itemize}[nosep]
+\item \hlb{Values and positions are not stored}: \hlb{the position is implicit in the structure} (in-order: a node's position = number of nodes before it in symmetric order; ``position 6 because the left subtree has 3 nodes: $5+1$'').
+      \hly{This is exactly what we need: the answer depends only on the shape.}
+\item \textbf{The query} (83:00, found with the students): \hlb{\mbox{$\textsf{RMQ}(i,j)=$} the lowest common ancestor of \mbox{$i$} and \mbox{$j$}}. On the board: \textsf{RMQ}$(3,7)$ = LCA = position 6 (value 1).
+\end{itemize}
+\textbf{Proof} (86:30--94:30). Follow the recursive construction. \hlb{As long as the selected minimum is outside \mbox{$[i,j]$}, positions \mbox{$i$} and \mbox{$j$} stay in the same subarray}, and every selected node is a common ancestor of both.
+\hlb{The first time the selected element is inside \mbox{$[i,j]$}, the two positions are split} into different subarrays: that node is the \emph{last} common ancestor, i.e.\ the LCA.
+It was selected as \hlb{the minimum of a subarray that contains \mbox{$[i,j]$}, so it is also the minimum of \mbox{$[i,j]$}} (``if it is the minimum in a bigger array, it is the minimum in the smaller one''). $\square$
+\proffig{0.60\textwidth}{rmq_cartesian}{the Cartesian tree of $[5,2,7,3,8,1,6,4]$; $\textsf{LCA}(2,6)=5=\textsf{rmq}(2,6)$}
+\extra{} In this argument ties work because the root is the \emph{leftmost} minimum: \texttt{l17::cartesian} builds it recursively (as defined) and with a stack in $\Theta(n)$ (popping only \emph{strictly} larger elements), and checks RMQ $=$ LCA on all ranges of random arrays with many repeated values. Practice E70.
+
+\subsection{Putting it together (94:40--98:30)}
+\begin{itemize}[nosep]
+\item For each block: its Cartesian tree, \hlb{stored in 2 bits per node}; for each possible tree and each pair of positions, \hlb{tabulate the position of the LCA}. A query inside a block = one table access.
+      (``Depending on the representation, LCA can also be computed directly on it, which is even more succinct.'')
+\item \hlb{Result: \mbox{$O(1)$} time, \mbox{$\Theta(n)$} space} (blocks $+$ sparse table on $A'$ $+$ one small tree per block $+$ the table).
+\item \hlp{\mbox{$\Theta(n)$} words are \mbox{$\Theta(n\log n)$} bits}: \hly{the known optimum is \mbox{$2n+o(n)$} bits}, ``using something a little bit different'' --- ``in the notes I give you a reference to the paper'' (Fischer and Heun, SIAM J.\ Computing 2011). Not explained: out of scope.
+\item \hly{The message: tabulate the answers when the size of the problem is small enough. It works in many, many cases in practice.}
+\end{itemize}
+
+%==========================================================
+\section{Colored range queries: only the statement (98:30--99:20)}\label{sec:colored}
+%==========================================================
+\begin{definition}[Distinct colors]
+Given an array $A[0,n-1]$ of colors (integers $\le n$), answer $\textsf{Distinct}(i,j)$: \hlb{report all the distinct colors in \mbox{$A[i..j]$} in time proportional to \mbox{$k$} = their number}.
+\end{definition}
+\board{0.62\textwidth}{l17_colored.jpg}{99:00: the statement and the example $A=[2,1,1,2,2,2,1,3]$, \textsf{Distinct}$(3,6)=\{2,1\}$}
+\hly{``A possible application of RMQ, we do it next time.''} \hlb{``If you want, think about it: for example solving it with a segment tree is something you may exercise with.''}
+\hlg{``Next lecture we will see a super elegant solution using range minimum query. Very clever.''} $\to$ practice \textbf{E72} (the segment tree of sets).
+
+\begin{warnbox}
+\textbf{Spoiler alert.} The solution is already in the prof's notes (section ``RMQ as a building block'') and its Python code was visible on the board pages during the lecture (top of the screen around 43--50 min), \emph{not explained}.
+It is in \texttt{prof/distinct.py} (verbatim, plus my helpers to run it) and in \texttt{l17::prof\_blog} (the Rust version of the notes). If you want to think about it first, don't open them yet.
+\end{warnbox}
+
+%==========================================================
+\section{The prof's 2026 notes vs the lecture \extra}
+%==========================================================
+The notes (blog \texttt{2026/rmq}) follow the same path; \hlp{differences to keep in mind}:
+\begin{itemize}[nosep]
+\item running example $A=[5,2,7,3,8,1,6,4]$ and \textsf{rmq}$(2,6)=5$ for every solution (at the lecture: $[2,1,1,3,2,2,1,2]$ for the Cartesian tree);
+\item the notes code a binary tree with the \emph{labelled} parentheses ``('', ``\mbox{(\textsubscript{L}}'', ``\mbox{(\textsubscript{R}}'', ``)'': \hlp{4 bits per node, so blocks of \mbox{$\frac18\log n$}} to get $\sqrt n$ shapes; they remark that 2 bits per node (``('', left subtree, ``)'', right subtree) allow $\frac14\log n$, \hlb{as in Fischer--Heun} --- the lecture used the 2-bit level-order code;
+\item the notes count the table space in bits: $O(\sqrt n\log^2 n\log\log n)=o(n)$; preprocessing $\Theta(n)$ (shapes filled by brute force in $O(\sqrt n\,b^2)$);
+\item LOUDS, DFUDS and the counting lower bounds are \emph{not} in the notes; Sadakane's $4n+o(n)$ bits solution is mentioned.
+\end{itemize}
+\proffig{0.62\textwidth}{rmq_shapes}{$[3,1,2]$ and $[9,4,7]$ have the same shape, hence the same answers; $[2,1]$ and $[1,2]$ differ only in the labels}
+\noindent\extra{} I checked the code and \emph{all} the numbers of the page (tables, $T[2][2]=5$, the 21 entries, $A'=[1,5,7]$, $P=[-1,-1,1,0,3,4,2,-1]$, \textsf{distinct}$(3,6)$, the codes of the shapes): \hlg{no error found}.
+\texttt{l17::prof\_blog} has the code verbatim with these tests.
+
+%==========================================================
+\section{Your notes, checked against the recording}\label{sec:yournotes}
+%==========================================================
+\begin{keybox}[colback=warn!3,colframe=warn!70]
+Your \texttt{notes.md} match the lecture (BP, labels L/R, LOUDS \texttt{001 001 01 01 1 1 1}, the 2-bit code \texttt{11 11 10 10 00 00 00}, the block sizes, the Cartesian tree on $[2,1,1,3,2,2,1,2]$, RMQ $=$ LCA). Three points to fix:
+\begin{enumerate}[nosep]
+\item \hlp{``a table (\mbox{$\sqrt n\cdot\sqrt n=n$})''}: the table has $\sqrt n$ rows of $(\frac14\log n)^2$ answers, i.e.\ \hlb{\mbox{$O(\sqrt n\log^2 n)=o(n)$}}, not $n$.
+\item \hlp{``The tree in each node stores the min value of the related subtree''}: \hlb{nothing is stored in the nodes} --- \emph{by construction} each node is the minimum of its subtree, and positions/values are implicit (the answer depends only on the shape).
+\item ``\#4 \ldots{} $\theta(1),\theta(n)$'': right, but \hly{in words}; $2n+o(n)$ \emph{bits} is the (unexplained) optimum.
+\end{enumerate}
+The first line of your notes (``recheck for notes on RMQ on Teams''): the notes are on the blog, linked above.
+\end{keybox}
+
+%==========================================================
+\section{Exercises}
+%==========================================================
+\begin{keybox}
+\textbf{Course page (checked 24/11/2026): no row for 23/11/2026.} The row of \textbf{18/11/2026} (Static RMQ: sparse table, blocks, Cartesian trees; colored range queries) now links the new notes, optional reading ``Static RMQ in $2n+o(n)$ bits'' (Fischer--Heun), \textbf{no exercises}.
+
+\smallskip
+\textbf{Spoken today}: the speed experiment \#2 vs \#3 (done above, \texttt{bench\_rmq}); think about colored range queries, e.g.\ with a segment tree (E72).
+
+\smallskip
+\textbf{Still open, from earlier rows of this year's table} (as the page shows them on 24/11): \textbf{Powerful Array} (CF 86D) and \textbf{Tree and Queries} (CF 375D), mandatory in the row of \textbf{16/11/2026};
+\emph{Circular RMQ} (CF 52C), optional in the row of 02/11/2026; \textbf{Nested Segments with segment trees}, mandatory in the row of \textbf{26/10/2026}; \textbf{Nested Segments} (CF 652D), mandatory in the row of \textbf{21/10/2026};
+\textbf{Update the Array} (SPOJ UPDATEIT), mandatory in the row of \textbf{19/10/2026}.
+
+\smallskip
+\textbf{Practice L17}: E69 LOUDS encode/decode, E70 Cartesian tree with a stack, E71 Solution \#4 with tables per shape, E72 distinct colors with a segment tree of sets.
+\end{keybox}
+
+%==========================================================
+\section{Next time}
+%==========================================================
+\hlb{The colored range query problem solved with RMQ} (``super elegant''); then dynamic programming, greedy algorithms, maybe graph algorithms.
+
+\end{document}

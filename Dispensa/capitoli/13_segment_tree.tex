@@ -1,0 +1,132 @@
+\chapter{Segment tree}
+\label{cap:segtree}
+\textit{Lezioni L13 (28/10), L14 (02/11), inizio di L15. Codice: \texttt{codice/src/segment\_tree.rs}. Esercizi: \texttt{practice} L13 E55, L14 E56--E58, L15 E59, E60.}
+
+\medskip
+\begin{idea}[In una frase]
+Un \hlb{albero binario sopra l'array}: le foglie sono gli elementi, ogni nodo interno copre l'intervallo delle sue foglie. \hlb{Regola d'oro: ogni nodo memorizza la risposta della query per il suo intervallo.}
+Gli update vanno dalla foglia alla radice; le query partono dalla radice e usano \textbf{tre casi}. Entrambe le operazioni costano $\Theta(\log n)$.
+\end{idea}
+Per le somme non è meglio del Fenwick tree (\hlp{il doppio dello spazio o più}); la sua forza è che \hlg{si adatta a moltissimi problemi}: basta cambiare cosa si memorizza nei nodi.
+
+%=====================================================================
+\section{La struttura: somme}
+Esempio della lavagna: $A=[3,1,-2,4,6,13,2,0]$, posizioni $0..7$.
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum width=11mm},
+  level distance=13mm, level 1/.style={sibling distance=60mm}, level 2/.style={sibling distance=30mm}, level 3/.style={sibling distance=15mm}, edge from parent/.style={draw,gray}]
+\node {27\\$[0,7]$}
+  child {node {6\\$[0,3]$}
+    child {node {4\\$[0,1]$} child {node {3}} child {node {1}}}
+    child {node {2\\$[2,3]$} child {node {$-2$}} child {node {4}}}}
+  child {node {21\\$[4,7]$}
+    child {node {19\\$[4,5]$} child {node {6}} child {node {13}}}
+    child {node {2\\$[6,7]$} child {node {2}} child {node {0}}}};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}[nosep]
+\item \textbf{Costruzione bottom-up}: foglie, poi i genitori (somma dei due figli), e così via: $n+n/2+n/4+\dots\le2n$ nodi, \hlg{$\Theta(n)$}.
+      (Top-down riscandendo l'array a ogni livello costerebbe $\Theta(n\log n)$.)
+\item \textbf{Memoria}: con la radice in 1 e i figli di $u$ in $2u$ e $2u+1$, un vettore di $4n$ celle basta sempre, anche quando $n$ non è una potenza di 2.
+\item \textbf{\textsf{Add}$(i,v)$}: cambia la foglia $i$ e ricalcola i nodi sul cammino fino alla radice. $\textsf{Add}(4,+3)$ tocca la foglia 4, $[4,5]$, $[4,7]$, $[0,7]$. \hlg{$\Theta(\log n)$}.
+\end{itemize}
+
+\parte{\textsf{RangeSum}$(i,j)$: i tre casi}
+Dalla radice, per ogni nodo confronta il suo intervallo $[l,r]$ con la query $[i,j]$:
+\begin{enumerate}[nosep]
+\item \hlb{nessuna sovrapposizione}: restituisci l'elemento neutro (0) e \textbf{fermati};
+\item \hlb{sovrapposizione totale} ($[l,r]\subseteq[i,j]$): restituisci il valore del nodo e \textbf{fermati};
+\item \hlb{sovrapposizione parziale}: \textbf{vai in entrambi i figli} e combina (somma) i risultati.
+\end{enumerate}
+$\textsf{RangeSum}(2,5)$: radice parziale $\to$ $[0,3]$ parziale $\to$ $[0,1]$ nessuna, $[2,3]$ totale (2); $[4,7]$ parziale $\to$ $[4,5]$ totale (19), $[6,7]$ nessuna. Risposta \textbf{21}, 7 nodi visitati.
+Il prof: ``gli algoritmi che vanno sia a sinistra sia a destra su un albero sono pericolosi, molto pericolosi''. Quindi bisogna dimostrare il costo.
+
+\parte{Perché \textsf{RangeSum} visita $O(\log n)$ nodi}
+I casi 1 e 2 si fermano subito. Il problema è il caso 3, che va in entrambi i figli. Ha tre sottocasi, a seconda di dove sta il punto medio $m$ del nodo:
+\begin{itemize}[nosep]
+\item la query sta \textbf{tutta a sinistra} o \textbf{tutta a destra} di $m$: uno dei due figli è ``nessuna sovrapposizione'' e si ferma subito. Si prosegue su un solo cammino;
+\item \hlb{il punto medio taglia la query}: entrambi i figli sono parziali, ma \hlb{speciali}: la parte di query del figlio sinistro \textbf{finisce esattamente nel suo estremo destro}, quella del figlio destro
+      \textbf{inizia esattamente nel suo estremo sinistro} (sono \emph{ancorate}). In un nodo con la query ancorata, uno dei due figli è sempre totale o vuoto (si ferma subito),
+      e solo l'altro prosegue, ancora ancorato.
+\end{itemize}
+Quindi la visita ha questa forma: \hlb{un cammino dalla radice fino al primo nodo che taglia la query, poi due cammini}, uno per lato, e lungo ogni cammino ogni nodo ha un fratello che si ferma subito.
+Il taglio avviene \hly{una sola volta}. \hlg{Al più 4 nodi per livello, cioè al più $4\log n$ nodi}.
+\begin{costo}
+Costruzione $\Theta(n)$, \textsf{Add} $\Theta(\log n)$, \textsf{RangeSum} $\Theta(\log n)$ (nodi visitati $\times$ costo per nodo, qui $O(1)$). Spazio $\le 4n$.
+\end{costo}
+\begin{idea}[La domanda giusta]
+Non ``qual è il tempo?'' ma \hlb{``quanti nodi visito?''}: tempo = nodi visitati $\times$ costo di un nodo. Nei capitoli seguenti il costo di un nodo non sarà più costante.
+\end{idea}
+\codicelungo{segment_tree}{st}
+\begin{rustbox}
+Funzioni ricorsive con parametri \texttt{(u, l, r)}: il nodo e il suo intervallo, calcolati scendendo (non vengono memorizzati).
+\texttt{m = (l + r) / 2}: il figlio sinistro copre $[l,m]$, il destro $[m+1,r]$.
+\end{rustbox}
+
+%=====================================================================
+\section{Oltre le somme: il segment tree generico}
+Che cosa abbiamo usato della somma? \hlb{(1) la risposta su un intervallo si ottiene combinando le risposte su due sottointervalli che lo dividono; (2) un elemento neutro} per il caso ``nessuna sovrapposizione''.
+\begin{itemize}[nosep]
+\item La combinazione deve essere \hlb{associativa} (la query raggruppa i nodi in modo diverso da come sono stati costruiti). Non serve che sia commutativa, ma allora si combina sempre sinistra poi destra.
+\item Funziona con \hlg{qualsiasi operazione associativa con neutro}: somma, prodotto, min, max, gcd, and/or/xor, prodotto di matrici\dots
+\item \hlp{Il Fenwick deve sottrarre} ($\textsf{Sum}(j)-\textsf{Sum}(i-1)$): \hlp{il minimo non si può ``annullare'' così}. Quando funzionano entrambi, il Fenwick è più corto, più veloce e usa $n$ celle invece di $4n$.
+\end{itemize}
+\codicelungo{segment_tree}{gen}
+
+\parte{Dynamic RMQ}
+$\textsf{RMQ}(i,j)$ = la \textbf{posizione} del minimo in $A[i..j]$, con \textsf{Add}. Regola d'oro: ogni nodo memorizza il minimo del suo intervallo (o la sua posizione, e si legge $A$).
+Stessa visita, combinata con $\min$. Su $[2,5]$: $\min(-2,6)=-2$. Una query \hlb{divide l'intervallo in $O(\log n)$ sottointervalli che non si sovrappongono}
+(per la somma è indispensabile, altrimenti si conta due volte; per il minimo no, e lo sfrutteremo nella sparse table, capitolo~\ref{cap:rmq}).
+
+\parte{RMQ con numero di occorrenze}
+Query: il minimo di $A[i..j]$ \textbf{e quante volte compare}. Ogni nodo memorizza la coppia (minimo, occorrenze); la combinazione somma le occorrenze se i minimi sono uguali, altrimenti tiene la coppia con il minimo più piccolo
+(un sottointervallo con un minimo più grande non contiene il minimo globale). È \texttt{comb\_min\_occ} qui sopra.
+Esempio: $A=[3,0,0,4,0,13,2,0]$: radice $(0,4)$; $\textsf{query}(2,5)$ combina $(0,1)$ e $(0,1)$ in $(0,2)$. Dopo aver messo $A[4]=13$: $(0,1)$ e $(13,2)$ danno $(0,1)$.
+
+%=====================================================================
+\section{\textsf{Search}$(s)$: scendere nell'albero}
+\parte{Il problema}
+$A$ con valori \textbf{non negativi}; \textsf{Add}, \textsf{RangeSum} e \textsf{Search}$(s)$ = \textbf{la più piccola posizione $i$ con $A[0]+\dots+A[i]\ge s$}.
+Con valori non negativi le prefix sums non decrescono, quindi la risposta è ben definita.
+
+\parte{Soluzione 1: binary search for the answer}
+Il predicato ``la prefix sum fino a $i$ è $\ge s$?'' è monotono: $\log n$ passi, ognuno una \textsf{RangeSum} da $\log n$: \hlp{$\Theta(\log^2 n)$}.
+Funziona, ma ogni passo riparte dalla radice e ricalcola gli stessi nodi.
+
+\parte{Soluzione 2: discesa, $\Theta(\log n)$}
+Dalla radice: \hlb{confronta $s$ con la somma del figlio sinistro}. Se basta, la risposta è a sinistra; altrimenti vai a destra cercando \hlb{$s$ meno la somma di sinistra}.
+Esempio: $A=[3,1,0,4,6,13,2,0]$, $\textsf{Search}(22)$: sinistra $[0,3]=8<22$ $\to$ destra con 14; $[4,5]=19\ge14$ $\to$ sinistra; foglia $6<14$ $\to$ destra con 8; foglia $13\ge8$: \textbf{posizione 5}.
+(Controllo: $3+1+0+4+6=14<22$, $14+13=27\ge22$.)
+\codice{segment_tree}{search}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Se la somma totale è $<s$ la risposta non esiste: \hlp{senza il controllo iniziale la discesa finisce nell'ultima foglia} e restituisce una risposta sbagliata.
+\item La checklist (binary search for the answer) dà \emph{una} soluzione, non sempre la migliore: \hly{guarda il problema e cerca la soluzione più adatta}.
+\end{itemize}
+\end{trappola}
+Il prof: \hly{``il segment tree deve entrare direttamente nella vostra checklist''}, alla voce ``strutture dati standard''.
+
+%=====================================================================
+\section{Domande d'orale}
+\begin{domanda}Descrivi il segment tree per le somme: struttura, costruzione, spazio, \textsf{Add}.\end{domanda}
+\begin{domanda}Come funziona \textsf{RangeSum}? Esegui $\textsf{RangeSum}(2,5)$ sull'esempio.\end{domanda}
+\begin{domanda}Dimostra che \textsf{RangeSum} visita $O(\log n)$ nodi.\end{domanda}
+\begin{domanda}Quali proprietà deve avere un'operazione per stare in un segment tree? Perché il Fenwick non fa il minimo?\end{domanda}
+\begin{domanda}RMQ dinamico e RMQ con occorrenze: cosa c'è nei nodi e come si combinano?\end{domanda}
+\begin{domanda}\textsf{Search}$(s)$: due soluzioni e i loro costi. Perché servono valori non negativi?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D13.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Albero binario con le foglie sugli elementi; ogni nodo ha la somma del suo intervallo. Costruzione bottom-up $\Theta(n)$; spazio $\le4n$ celle; \textsf{Add} aggiorna il cammino foglia--radice, $\Theta(\log n)$.
+\item Dalla radice: nessuna sovrapposizione $\to$ 0; totale $\to$ valore del nodo; parziale $\to$ entrambi i figli e somma. $[2,3]=2$ e $[4,5]=19$: 21.
+\item Parziale con la query da un solo lato: un figlio si ferma, un solo cammino. Il caso in cui il medio taglia la query avviene una volta sola; da lì i figli hanno la query ancorata a un estremo, quindi a ogni passo un figlio si ferma.
+      Un cammino più due cammini, con un fratello per nodo: al più 4 nodi per livello.
+\item Combinazione associativa ed elemento neutro. Il Fenwick ricava $[i,j]$ come differenza di due prefissi, e il minimo non ha inverso.
+\item Il minimo (o la sua posizione); la coppia (minimo, occorrenze). Combinazione: $\min$; per le coppie, se i minimi sono uguali si sommano le occorrenze, altrimenti vince il minimo più piccolo.
+\item Binary search for the answer sulla prefix sum, $\Theta(\log^2 n)$; discesa confrontando $s$ con la somma del figlio sinistro e sottraendo quando si va a destra, $\Theta(\log n)$.
+      Senza valori non negativi le prefix sums non sono monotone e la risposta non si trova così.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L13 E55} (somme), \textbf{L14 E56} (RMQ), \textbf{E57} (minimo con occorrenze), \textbf{E58} (\textsf{Search} nei due modi), \textbf{L15 E59} (segment tree generico), \textbf{E60}.
+Facoltativo dal corso: \emph{Nested Segments con il segment tree}.

@@ -1,0 +1,85 @@
+\chapter[RMQ statico: sparse table e blocchi]{RMQ statico: tabella completa, sparse table, blocchi}
+\label{cap:rmq}
+\textit{Lezioni L16 (18/11) e L17 (23/11). Codice: \texttt{codice/src/rmq.rs}. Esercizi: \texttt{practice} L16 E65--E67.}
+
+\section{Il problema}
+\begin{definizione}[Static RMQ]
+Array \textbf{statico} $A[0..n-1]$; $\textsf{RMQ}(i,j)$ = la \textbf{posizione} del minimo di $A[i..j]$ (la più a sinistra a parità). \textbf{Obiettivo: query $O(1)$ e spazio $\Theta(n)$.}
+\end{definizione}
+\hly{Posizione, non valore}: dalla posizione si ricava il valore, non il contrario; e dopo il preprocessing le migliori strutture possono perfino buttare via $A$.
+Il segment tree (capitolo~\ref{cap:segtree}) fa $O(\log n)$ con spazio $\Theta(n)$ e supporta anche gli update; qui l'array è statico e si vuole $O(1)$.
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+& query & spazio & idea\\\midrule
+\#1 & $O(1)$ & \hlp{$\Theta(n^2)$} & tutte le risposte\\
+\#2 sparse table & $O(1)$ & $\Theta(n\log n)$ & solo intervalli lunghi $2^k$\\
+\#3 blocchi & $\Theta(\log n)$ & $\Theta(n)$ & blocchi di $\log n$ + \#2 sui minimi dei blocchi\\
+\#4 (capitolo~\ref{cap:rmqo1}) & \hlg{$O(1)$} & \hlg{$\Theta(n)$} & \#3 + query dentro i blocchi tabulate (albero cartesiano)\\\bottomrule
+\end{tabular}
+\end{center}
+Esempio di tutto il capitolo (note del prof): $A=[5,2,7,3,8,1,6,4]$; $\textsf{RMQ}(2,6)=5$ (il valore 1).
+
+\section{Soluzione \#1: tutte le risposte}
+Checklist: \hly{quante query distinte ci sono?} $\Theta(n^2)$: tante, ma la tabella $T[i][j]$ ci sta nello spazio concesso. Riempire ogni cella con una scansione costerebbe \hlp{$\Theta(n^3)$};
+\hlg{riga per riga}, fissato $i$ ed estendendo $j$ di uno alla volta, $T[i][j]=$ il migliore tra $T[i][j-1]$ e $j$: \hlg{$\Theta(n^2)$}. (``È impossibile usare meno tempo dello spazio.'')
+\codice{rmq}{full}
+\begin{idea}[La proprietà da ricordare]
+Il minimo di $[i,j]$ si può ottenere da \hlb{due intervalli che coprono $[i,j]$ anche sovrapponendosi}: il minimo è \textbf{idempotente} ($\min(x,x)=x$).
+\hlp{Per la somma non funziona}: le parti sovrapposte verrebbero contate due volte.
+\end{idea}
+
+\section{Soluzione \#2: la sparse table}
+``Spazio $n\log n$ vuol dire: per ogni posizione non posso memorizzare $n$ risposte, ma $\log n$ sì.'' Per ogni $i$ si memorizzano \hlb{le risposte degli intervalli che iniziano in $i$ e hanno lunghezza potenza di 2}:
+\[ T[k][i]=\textsf{RMQ}(i,\ i+2^k-1),\qquad k=0,1,\dots,\lfloor\log_2 n\rfloor. \]
+\textbf{Costruzione}: la riga $k$ dalla riga $k-1$, perché un intervallo lungo $2^k$ è fatto di due metà lunghe $2^{k-1}$: $T[k][i]=$ il migliore tra $T[k-1][i]$ e $T[k-1][i+2^{k-1}]$. \hlg{$\Theta(n\log n)$}.
+
+\textbf{Query}: sia $2^k$ la più grande potenza di 2 $\le j-i+1$. Allora $2^k$ è almeno metà della lunghezza, quindi i due intervalli lunghi $2^k$, \textbf{uno che inizia in $i$ e uno che finisce in $j$}, coprono $[i,j]$
+(sovrapponendosi), e sono entrambi in tabella, \hly{nella stessa riga $k$}:
+\[ \boxed{\textsf{RMQ}(i,j)=\text{migliore}\big(T[k][i],\ T[k][j-2^k+1]\big),\qquad k=\lfloor\log_2(j-i+1)\rfloor} \]
+Esempio: $\textsf{RMQ}(0,6)$: lunghezza 7, $2^k=4$, $k=2$. $T[2][0]$ copre $[0,3]$ (minimo 2), $T[2][3]$ copre $[3,6]$ (minimo 1): risposta la posizione 5.
+\textbf{Calcolare $k$ in $O(1)$}: è la posizione del bit più significativo, un'istruzione della CPU (\texttt{leading\_zeros} in Rust). Senza, si tabula: una tabella di 256 voci, byte per byte.
+\begin{costo}
+Costruzione e spazio $\Theta(n\log n)$; query $O(1)$, due accessi. ``Usata tantissimo nel competitive programming: $n\log n$ di solito basta per passare.''
+\end{costo}
+\codice{rmq}{sparse}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item \texttt{j - (1 << k) + 1} su \texttt{usize} \hlp{va in underflow} quando $i=0$ e $j+1=2^k$: scrivi \texttt{j + 1 - (1 << k)}.
+\item \hlp{Niente update}: un valore cambiato compare in tantissime celle. La sparse table è per array statici; per gli update c'è il segment tree.
+\item La sovrapposizione va bene per min, max, gcd (idempotenti), \hlp{non per la somma}.
+\end{itemize}
+\end{trappola}
+
+\section{Soluzione \#3: blocchi di $\log n$}
+``Scambiamo tempo con spazio.'' Il prof avverte che da sola è \hlp{quasi inutile} (il segment tree fa altrettanto), ma è il passo verso la \#4.
+\begin{itemize}[nosep]
+\item Dividi $A$ in blocchi di $b\approx\log n$ elementi e memorizza il minimo di ogni blocco: un array $A'$ lungo $n/\log n$. Sparse table su $A'$: \hlg{$\frac{n}{\log n}\cdot\log n=\Theta(n)$ spazio}, ``i logaritmi si cancellano''.
+\item Una query si divide in \textbf{tre parti}: la \textbf{parte centrale}, fatta di blocchi interi, si risolve con la sparse table in $O(1)$; il \textbf{suffisso del primo blocco} e il \textbf{prefisso dell'ultimo} si scandiscono in $O(\log n)$.
+      (Se $i$ e $j$ sono nello stesso blocco o in blocchi vicini, si scandisce e basta.)
+\end{itemize}
+\begin{costo}
+Spazio $\Theta(n)$, query $\Theta(\log n)$. ``Usare due livelli in una struttura dati succede spesso.'' Per arrivare a $O(1)$ serve rispondere \emph{dentro un blocco} in tempo costante: capitolo~\ref{cap:rmqo1}.
+\end{costo}
+\codice{rmq}{blocchi}
+\paragraph{L'esperimento proposto dal prof.} Quale è più veloce in pratica, \#2 o \#3? La sua ipotesi: forse la \#3, perché usa meno memoria e le scansioni corte sono economiche.
+Un benchmark nelle note di L17 dice che con query casuali (lunghe) la \#3 è circa 3 volte più lenta a rispondere, ma si costruisce 40 volte più in fretta. Dipende dal tipo di query.
+
+\section{Domande d'orale}
+\begin{domanda}Definisci lo static RMQ. Perché restituire la posizione e non il valore?\end{domanda}
+\begin{domanda}Soluzione \#1: come si costruisce la tabella in $\Theta(n^2)$?\end{domanda}
+\begin{domanda}Sparse table: cosa si memorizza, come si costruisce, come si risponde. Perché va bene che i due intervalli si sovrappongano?\end{domanda}
+\begin{domanda}Come si calcola $\lfloor\log_2(j-i+1)\rfloor$ in $O(1)$?\end{domanda}
+\begin{domanda}Soluzione \#3: come si arriva a spazio lineare e quanto costa la query?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D18.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Array statico, posizione del minimo in $A[i..j]$; obiettivo $O(1)$ e $\Theta(n)$. Dalla posizione si ha il valore; e la struttura può fare a meno di $A$.
+\item Riga per riga: $T[i][j]=$ migliore tra $T[i][j-1]$ e $j$.
+\item $T[k][i]$ = RMQ dell'intervallo lungo $2^k$ che inizia in $i$, costruito dalle due metà della riga $k-1$. Query: $k=\lfloor\log_2\text{lunghezza}\rfloor$, migliore tra $T[k][i]$ e $T[k][j-2^k+1]$.
+      Il minimo è idempotente, quindi contare due volte un elemento non cambia nulla.
+\item Bit più significativo con un'istruzione della CPU; oppure una tabella da 256 voci consultata byte per byte.
+\item Blocchi di $\log n$, minimi dei blocchi in $A'$, sparse table su $A'$ in spazio $\Theta(n)$. Query: parte centrale $O(1)$, bordi scanditi in $O(\log n)$.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L16 E65} --- sparse table generica (min, max, gcd). \textbf{E66} --- bit più significativo con la tabella da 256. \textbf{E67} --- soluzione \#3.

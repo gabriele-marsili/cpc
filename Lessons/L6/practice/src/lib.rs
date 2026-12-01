@@ -7,6 +7,8 @@
 
 #![allow(unused_variables)] // le tracce con todo!() non usano i parametri
 
+use std::collections::HashMap;
+
 #[cfg(test)]
 mod util;
 
@@ -14,22 +16,47 @@ mod util;
 /// elementi hanno quel bit a 1; il candidato ha in ogni bit il valore più frequente.
 /// O(log u) per operazione. Il candidato è significativo solo se una maggioranza esiste.
 pub struct BitMajority {
-    // scegli tu i campi
+    counter_0: Vec<i32>,
+    counter_1: Vec<i32>,
+    bits: usize,
 }
 
 impl BitMajority {
     /// `bits` = numero di bit dei valori (u < 2^bits)
     pub fn new(bits: usize) -> Self {
-        todo!()
+        BitMajority {
+            counter_0: vec![0; bits],
+            counter_1: vec![0; bits],
+            bits,
+        }
     }
     pub fn insert(&mut self, x: u64) {
-        todo!()
+        for i in 0..self.bits {
+            if ((x >> i) & 1) == 1 {
+                self.counter_1[i] += 1;
+            } else {
+                self.counter_0[i] += 1;
+            }
+        }
     }
     pub fn delete(&mut self, x: u64) {
-        todo!()
+        for i in 0..self.bits {
+            if ((x >> i) & 1) == 1 {
+                self.counter_1[i] -= 1;
+            } else {
+                self.counter_0[i] -= 1;
+            }
+        }
     }
     pub fn candidate(&self) -> u64 {
-        todo!()
+        let mut r = 0;
+        for i in 0..self.bits {
+            if self.counter_1[i] > self.counter_0[i] {
+                r += 2_u64.pow(i as u32);
+                // r |= 1 << i;
+            }
+        }
+        r
     }
 }
 
@@ -39,7 +66,33 @@ impl BitMajority {
 /// Obiettivo: Θ(n) (oltre al costo della mappa). Perché non O(t·n)?
 /// Rust: `HashMap::retain`.
 pub fn heavy_hitters(a: &[i64], t: usize) -> Vec<i64> {
-    todo!()
+    let mut hmap: HashMap<i64, usize> = HashMap::new();
+    let times = a.len() / t + 1;
+
+    for el in a {
+        *hmap.entry(*el).or_insert(0) += 1;
+
+        if hmap.len() > t {
+            hmap.retain(|_chiave, contatore| {
+                // `contatore` è un &mut usize: con * si arriva al numero
+                *contatore -= 1;
+                *contatore > 0
+            });
+        }
+    }
+
+    // secondo giro: i contatori ripartono da 0 e contano le comparse vere dei candidati
+    hmap.values_mut().for_each(|c| *c = 0);
+    for el in a {
+        if let Some(c) = hmap.get_mut(el) {
+            *c += 1;
+        }
+    }
+    hmap.retain(|_, c| *c >= times);
+
+    let mut out: Vec<i64> = hmap.into_keys().collect();
+    out.sort();
+    out
 }
 
 // ------------------------- Binary search (note 2025 + blog del prof) -------------------------
@@ -112,8 +165,9 @@ mod tests {
             let n = 1 + rng.below(40);
             let t = 1 + rng.below(4);
             let a: Vec<i64> = (0..n).map(|_| rng.below(6) as i64).collect();
-            let brute: Vec<i64> =
-                (0..6).filter(|&v| a.iter().filter(|&&x| x == v).count() >= n / t + 1).collect();
+            let brute: Vec<i64> = (0..6)
+                .filter(|&v| a.iter().filter(|&&x| x == v).count() >= n / t + 1)
+                .collect();
             assert_eq!(heavy_hitters(&a, t), brute, "{a:?} t={t}");
         }
     }
@@ -131,7 +185,11 @@ mod tests {
             let mut v = rng.vec_i32(n, 0, 10);
             v.sort();
             let k = rng.below(11) as i32;
-            assert_eq!(first_occurrence(&v, k), v.iter().position(|&x| x == k), "{v:?} {k}");
+            assert_eq!(
+                first_occurrence(&v, k),
+                v.iter().position(|&x| x == k),
+                "{v:?} {k}"
+            );
         }
     }
 
@@ -169,8 +227,14 @@ mod tests {
 
     #[test]
     fn e26_social_distancing() {
-        assert_eq!(social_distancing(&[(0, 2), (4, 7), (9, 9), (12, 15)], 5), Some(3));
-        assert_eq!(social_distancing(&[(1, 1), (4, 5), (9, 12), (14, 16)], 2), Some(15));
+        assert_eq!(
+            social_distancing(&[(0, 2), (4, 7), (9, 9), (12, 15)], 5),
+            Some(3)
+        );
+        assert_eq!(
+            social_distancing(&[(1, 1), (4, 5), (9, 12), (14, 16)], 2),
+            Some(15)
+        );
         assert_eq!(social_distancing(&[(0, 1)], 3), None);
         let mut rng = Rng(26);
         for _ in 0..1000 {
@@ -184,7 +248,11 @@ mod tests {
             let p = rng.permutation(iv.len());
             let shuffled: Vec<(usize, usize)> = p.iter().map(|&i| iv[i]).collect();
             let c = 2 + rng.below(7);
-            assert_eq!(social_distancing(&shuffled, c), social_brute(&iv, c), "{iv:?} c={c}");
+            assert_eq!(
+                social_distancing(&shuffled, c),
+                social_brute(&iv, c),
+                "{iv:?} c={c}"
+            );
         }
     }
 
@@ -203,3 +271,50 @@ mod tests {
         }
     }
 }
+
+// =====================================================================
+// Aggiunto il 28/11/2026, dopo aver rifatto L6 sulla registrazione.
+
+/// E73 — Maggioranza con i contatori per bit su un array statico (L6, 12:40-22:50).
+/// Il prof: Θ(n log u) contro il Θ(n) di Boyer-Moore, ma senza `if` e adatto a SIMD:
+/// "quale dei due è più veloce in pratica? Se lo fai in Rust mandami una mail".
+/// `majority_bits`: per ogni bit b (0..64) conta gli elementi con il bit a 1 e costruisci il
+/// candidato con i bit di maggioranza. `boyer_moore`: candidato di Boyer-Moore.
+/// Entrambi restituiscono la maggioranza se esiste, altrimenti un valore qualsiasi.
+/// (Facoltativo, fuori dai test: confronta i tempi su n = 10^7 con `std::time::Instant`,
+/// compilando con `--release`.)
+pub fn majority_bits(a: &[u64]) -> u64 {
+    todo!()
+}
+
+pub fn boyer_moore(a: &[u64]) -> u64 {
+    todo!()
+}
+
+#[cfg(test)]
+mod tests_e73 {
+    use super::*;
+    use crate::util::Rng;
+
+    #[test]
+    fn e73_majority_bits_vs_boyer_moore() {
+        assert_eq!(majority_bits(&[5, 3, 1, 1, 2, 3, 1, 1, 1]), 1);
+        assert_eq!(boyer_moore(&[5, 3, 1, 1, 2, 3, 1, 1, 1]), 1);
+        let mut rng = Rng(73);
+        for _ in 0..2000 {
+            let n = 1 + rng.below(30);
+            let maj = rng.below(1000) as u64;
+            let mut a: Vec<u64> = (0..n).map(|_| rng.below(1000) as u64).collect();
+            // forza una maggioranza: almeno n/2 + 1 copie di `maj`
+            for i in 0..n / 2 + 1 {
+                a[i] = maj;
+            }
+            let p = rng.permutation(n);
+            let a: Vec<u64> = p.iter().map(|&i| a[i]).collect();
+            assert_eq!(majority_bits(&a), maj, "{a:?}");
+            assert_eq!(boyer_moore(&a), maj, "{a:?}");
+        }
+    }
+}
+
+

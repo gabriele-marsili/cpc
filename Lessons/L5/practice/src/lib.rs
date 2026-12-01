@@ -8,7 +8,6 @@
 #[cfg(test)]
 mod util;
 
-
 /// E19 — Soluzione del prof in L5 (distrugge A): parti dall'ultima posizione n, prendi l'elemento
 /// e mettilo nella cella col suo indice, togliendo quello che c'era; continua con l'elemento tolto.
 /// Quando la cella di destinazione contiene già quel valore, hai trovato il duplicato.
@@ -17,7 +16,16 @@ mod util;
 /// Obiettivo: Θ(n) tempo, O(1) spazio extra. Stesso contratto dei problemi sul duplicato di L4.
 /// Rust: `std::mem::replace` per "metti x qui e dammi quello che c'era".
 pub fn dup_place_from_n(a: &mut [usize]) -> usize {
-    todo!()
+    let mut el = a[a.len() - 1]; // prendo l'ultimo
+
+    loop {
+        let tolto = a[el]; // cosa c'è nella cella di destinazione
+        if tolto == el {
+            return el; // c'è già: doppione
+        }
+        a[el] = el; // metto il mio numero al suo posto
+        el = tolto; // ora ho in mano quello tolto
+    }
 }
 
 /// E20 — Duplicato con `a` in SOLA LETTURA, Θ(n) tempo, O(1) spazio extra: algoritmo di Floyd.
@@ -26,7 +34,28 @@ pub fn dup_place_from_n(a: &mut [usize]) -> usize {
 /// nel ciclo. Fase 2: uno riparte dall'inizio, entrambi a 1 passo: si incontrano all'ingresso.
 /// Stesso contratto dei problemi sul duplicato di L4.
 pub fn dup_floyd(a: &[usize]) -> usize {
-    todo!()
+    let n = a.len() - 1;
+    let mut slow_pointer = n;
+    let mut fast_pointer = n;
+
+    loop {
+        slow_pointer = a[slow_pointer];
+        fast_pointer = a[a[fast_pointer]];
+
+        if slow_pointer == fast_pointer {
+            break;
+        }
+    }
+
+    fast_pointer = n;
+    loop {
+        slow_pointer = a[slow_pointer];
+        fast_pointer = a[fast_pointer];
+
+        if slow_pointer == fast_pointer {
+            return slow_pointer;
+        }
+    }
 }
 
 /// E21 — Elemento di maggioranza (compare più di n/2 volte), se esiste.
@@ -34,7 +63,29 @@ pub fn dup_floyd(a: &[usize]) -> usize {
 /// Esempio delle note: [5, 3, 1, 1, 2, 3, 1, 1, 1] -> Some(1);  [1, 2, 3] -> None
 /// Obiettivo: Θ(n) tempo, O(1) spazio.
 pub fn majority(a: &[i64]) -> Option<i64> {
-    todo!()
+    let mut candidato = 0;
+    let mut contatore = 0;
+
+    // passata 1: trovo l'unico possibile vincitore
+    for &el in a {
+        if contatore == 0 {
+            candidato = el;
+            contatore = 1;
+        } else if el == candidato {
+            contatore += 1;
+        } else {
+            contatore -= 1;
+        }
+    }
+
+    // passata 2: controllo che lo sia davvero
+    let volte = a.iter().filter(|&&x| x == candidato).count();
+
+    if volte > a.len() / 2 {
+        Some(candidato)
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]

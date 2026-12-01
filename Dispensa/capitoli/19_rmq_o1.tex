@@ -1,0 +1,124 @@
+\chapter[RMQ in $O(1)$: alberi in $2n$ bit, albero cartesiano]{RMQ in $O(1)$ e spazio lineare: alberi in $2n$ bit, albero cartesiano}
+\label{cap:rmqo1}
+\textit{Lezioni L16 (18/11) e L17 (23/11). Codice: \texttt{codice/src/rmq.rs}. Esercizi: \texttt{practice} L16 E68, L17 E69--E71.}
+
+\medskip
+\begin{idea}[Il piano della soluzione \#4]
+Parti dalla \#3: manca solo \hlb{l'RMQ dentro un blocco in $O(1)$}. (1) Trasforma ogni blocco di $x$ numeri in un \textbf{albero} di $x$ nodi tale che la risposta dipenda \hlb{solo dalla forma} dell'albero;
+(2) la forma occupa $2x$ bit, quindi le forme possibili sono al più $2^{2x}$; (3) se sono poche, \hlb{tabula tutte le risposte per tutte le forme}.
+\end{idea}
+Per arrivarci servono due ingredienti: come memorizzare la forma di un albero in $2n$ bit, e l'albero cartesiano.
+
+\section{La forma di un albero in $2n$ bit}
+Albero \emph{senza valori}, solo la struttura. \hlp{Con i puntatori} servono $n\log n$ bit. \hlp{Il layout da heap} (figli in $2i$, $2i+1$) funziona solo per alberi quasi completi:
+per una catena di $n$ nodi servirebbero $2^n-1$ celle.
+
+\parte{BP: parentesi bilanciate}
+Visita l'albero: \hlb{``('' quando entri in un nodo, ``)'' quando ne esci}. 2 simboli per nodo, 1 bit ciascuno: \hlb{$2n$ bit}.
+\begin{itemize}[nosep]
+\item \hlb{Un sottoalbero è una sottostringa} (dalla sua ``('' alla ``)'' corrispondente).
+\item Con le primitive \textsf{findopen}/\textsf{findclose} (in $O(1)$ con blocchi e tabelle precalcolate, non spiegato in dettaglio) si ottengono gratis:
+      dimensione del sottoalbero $=(\textsf{findclose}-\textsf{findopen}+1)/2$; primo figlio: guarda il simbolo dopo la ``('' (se è ``)'' il nodo è una foglia);
+      figlio successivo: guarda il simbolo dopo la ``)'' del figlio corrente.
+\item \hlp{Descrive un albero ordinato, non binario}: con un solo figlio non si sa se è sinistro o destro. Si risolve con tre simboli: ``)'', ``(\textsubscript{L}'', ``(\textsubscript{R}''.
+\end{itemize}
+
+\parte{LOUDS: i gradi in unario, livello per livello}
+Per ogni nodo, \hlb{livello per livello e da sinistra a destra, scrivi il suo grado in unario}: grado $d$ = $d$ zeri seguiti da un 1 (\texttt{1} = foglia, \texttt{01} = un figlio, \texttt{001} = due figli).
+Albero della lavagna: \texttt{001 001 01 01 1 1 1}.
+\textbf{Perché $2n-1$ bit} (la domanda lasciata aperta in L16): \hlb{ogni nodo scrive un 1} (la fine del suo codice) e \hlb{ogni nodo tranne la radice causa uno 0} (nel codice del padre): $n+(n-1)$.
+\textbf{Decodifica}: leggi un codice, metti il nodo nel primo posto libero (il primo arco ancora senza nodo) e aggiungi sotto di lui tanti archi quanti sono i suoi zeri. Anche LOUDS perde sinistra/destra.
+
+\parte{Due bit per nodo, per alberi binari}
+Ogni nodo di un albero binario è in uno di \hlb{quattro casi}: un bit per figlio, presente o no: \texttt{11} entrambi, \texttt{10} solo sinistro, \texttt{01} solo destro, \texttt{00} foglia.
+Livello per livello: \hlg{$2n$ bit, e sinistra/destra è conservato}.
+\codice{rmq}{louds}
+
+\parte{Perché $2n$ è il minimo: contare gli oggetti}
+\begin{idea}[Limite inferiore per conteggio]
+Se una classe di oggetti di una certa taglia ne contiene $N$, servono almeno \hlb{$\log_2 N$ bit} per rappresentarne uno qualsiasi.
+\end{idea}
+Gli alberi con $n$ nodi sono circa $2^{2n}$ (numero di Catalan $C_n\approx4^n/n^{3/2}$), quindi servono circa \hlb{$2n$ bit}: le tre rappresentazioni sono ottime.
+Stesso metodo: stringhe binarie lunghe $n$ con $z$ zeri: $\log\binom nz$ bit, molto meno di $n$ se $z$ è piccolo (il limite per le posting list).
+
+\section{L'albero cartesiano: $\textsf{RMQ}=\textsf{LCA}$}
+\begin{definizione}[Albero cartesiano]
+Albero binario costruito ricorsivamente su un array: \hlb{la radice è l'occorrenza più a sinistra del minimo}; il sottoalbero sinistro è l'albero cartesiano della parte a sinistra, il destro quello della parte a destra.
+\end{definizione}
+Esempio della lavagna: $A=[2,1,1,3,2,2,1,2]$. Radice: posizione 1 (il primo 1). A sinistra $[2]$: la posizione 0. A destra $[1,3,2,2,1,2]$ (posizioni 2--7): radice la posizione 2, niente a sinistra;
+a destra $[3,2,2,1,2]$: radice la posizione 6; a sinistra di 6 $[3,2,2]$: radice 4 con figli 3 e 5; a destra di 6 la posizione 7.
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,circle,inner sep=1.5pt,font=\footnotesize,minimum size=7mm},level distance=11mm,
+  level 1/.style={sibling distance=24mm}, level 2/.style={sibling distance=18mm}, level 3/.style={sibling distance=14mm}, edge from parent/.style={draw,gray}]
+\node {1}
+  child {node {0}}
+  child {node {2}
+    child[missing] {}
+    child {node {6}
+      child {node {4} child {node {3}} child {node {5}}}
+      child {node {7}}}};
+\end{tikzpicture}\\[-2pt]{\footnotesize\textcolor{gray}{Nei nodi le posizioni; i valori non servono}}
+\end{center}
+\begin{itemize}[nosep]
+\item \hlb{Valori e posizioni non si memorizzano}: la posizione è implicita nella forma (nella visita simmetrica, la posizione di un nodo è il numero di nodi che lo precedono).
+\item \hlb{$\textsf{RMQ}(i,j)=\textsf{LCA}(i,j)$}, il minimo antenato comune dei nodi $i$ e $j$. Esempio: $\textsf{RMQ}(3,7)$: LCA di 3 e 7 è 6, e $A[6]=1$ è il minimo di $A[3..7]=[3,2,2,1,2]$.
+\end{itemize}
+\textbf{Dimostrazione.} Segui la costruzione ricorsiva. Finché il minimo scelto cade \emph{fuori} da $[i,j]$, le posizioni $i$ e $j$ restano nello stesso sottoarray, e ogni nodo scelto è un antenato comune di entrambe.
+\hlb{La prima volta che il nodo scelto cade dentro $[i,j]$}, $i$ e $j$ finiscono in sottoarray diversi (o uno dei due è il nodo stesso): quel nodo è l'\emph{ultimo} antenato comune, cioè l'LCA.
+Ed era stato scelto come \hlb{minimo di un sottoarray che contiene $[i,j]$}, quindi è anche il minimo di $[i,j]$. $\square$
+(Con i pareggi funziona perché la radice è il minimo \emph{più a sinistra}.)
+
+\parte{Costruzione in $\Theta(n)$ con uno stack \textsc{[extra]}}
+Si scorre l'array tenendo in uno stack il ``bordo destro'' dell'albero costruito finora. Per ogni nuovo elemento si tolgono dallo stack quelli \textbf{strettamente maggiori}: l'ultimo tolto diventa il figlio sinistro del nuovo;
+il nuovo diventa il figlio destro della cima rimasta. Ogni elemento entra ed esce dallo stack una volta (ammortizzazione).
+\codice{rmq}{cartesiano}
+
+\section{La soluzione \#4: tabulare i blocchi}
+\begin{itemize}[nosep]
+\item Rimpicciolire i blocchi non costa niente: blocchi di $\frac12\log n$ o $\frac14\log n$ danno solo un fattore costante di blocchi in più, sempre spazio $\Theta(n)$.
+\item Blocco di $x$ elementi $\to$ il suo albero cartesiano, $2x$ bit $\to$ al più $2^{2x}$ forme:
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+blocco $x$ & bit per albero $2x$ & forme possibili $2^{2x}$\\\midrule
+$\log n$ & $2\log n$ & \hlp{$n^2$}: troppe\\
+$\frac12\log n$ & $\log n$ & $n$\\
+$\frac14\log n$ & $\frac12\log n$ & \hlg{$\sqrt n$}: si tabula\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}[nosep]
+\item \textbf{La tabella}: una riga per ogni stringa di $2x$ bit (anche quelle che non sono alberi validi: non importa) e, per ognuna, la risposta (la posizione dell'LCA) per tutte le $O(x^2)$ coppie di posizioni.
+      Dimensione $\sqrt n\cdot(\frac14\log n)^2=o(n)$. Più piccolo di $\frac14$ non serve: la tabella è già abbastanza piccola.
+\item In pratica: con $\log n\approx32$ il blocco è di 8 elementi, $2^{16}$ forme, una tabella da circa 65 mila righe.
+\item \textbf{Query}: parte centrale con la sparse table sui blocchi; i due bordi con un accesso alla tabella ciascuno (forma del blocco, posizioni). \hlb{Tempo $O(1)$, spazio $\Theta(n)$.}
+\end{itemize}
+\begin{idea}[Il messaggio]
+\hly{Quando gli oggetti su cui rispondere sono abbastanza piccoli (stringhe di 8--16 bit), tabula tutte le risposte.} Funziona in moltissimi casi (anche per il bit più significativo, capitolo~\ref{cap:rmq}).
+\end{idea}
+\hlp{$\Theta(n)$ parole sono $\Theta(n\log n)$ bit}: l'ottimo noto è $2n+o(n)$ bit (Fischer e Heun, 2011), fuori programma.
+
+\section{Accenno: colored range queries}
+$\textsf{Distinct}(i,j)$ = tutti i colori distinti di $A[i..j]$, in tempo proporzionale al loro numero $k$. Il prof l'ha solo enunciato a fine L17 (``una soluzione super elegante che usa l'RMQ, la prossima volta'');
+la soluzione è nelle sue note (sezione ``RMQ as a building block''). Con un segment tree di insiemi è l'esercizio E72.
+
+\section{Domande d'orale}
+\begin{domanda}Qual è l'idea della soluzione \#4? Perché bastano blocchi di $\frac14\log n$?\end{domanda}
+\begin{domanda}Come si memorizza la forma di un albero in $2n$ bit? Descrivi BP e LOUDS. Perché LOUDS usa $2n-1$ bit?\end{domanda}
+\begin{domanda}Perché $2n$ bit sono (circa) il minimo?\end{domanda}
+\begin{domanda}Definisci l'albero cartesiano e costruiscilo su $[2,1,1,3,2,2,1,2]$.\end{domanda}
+\begin{domanda}Dimostra che $\textsf{RMQ}(i,j)=\textsf{LCA}(i,j)$ nell'albero cartesiano.\end{domanda}
+\begin{domanda}Quanto spazio occupa la tabella della soluzione \#4, e perché è $o(n)$?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D19.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Dalla \#3 manca solo l'RMQ dentro un blocco. Ogni blocco diventa il suo albero cartesiano (la risposta dipende solo dalla forma), $2x$ bit; con $x=\frac14\log n$ le forme sono $\le\sqrt n$ e si tabulano tutte le risposte.
+\item BP: ``('' entrando e ``)'' uscendo, 2 bit per nodo. LOUDS: livello per livello, grado in unario. Ogni nodo scrive un 1, ogni nodo tranne la radice uno 0 nel codice del padre: $2n-1$.
+\item Gli alberi con $n$ nodi sono circa $4^n$ (Catalan), e per distinguerli servono $\log_2$ del loro numero, circa $2n$ bit.
+\item Radice = minimo più a sinistra, ricorsione sui due lati. Radice 1; figli 0 e 2; 2 ha figlio destro 6; 6 ha figli 4 (con figli 3 e 5) e 7.
+\item Finché il minimo scelto è fuori da $[i,j]$, $i$ e $j$ stanno nello stesso sottoarray e il nodo è antenato comune; il primo scelto dentro $[i,j]$ li separa, quindi è l'LCA, ed è il minimo di un sottoarray che contiene $[i,j]$, quindi di $[i,j]$.
+\item $\sqrt n$ forme $\times$ $O((\log n)^2)$ coppie $=O(\sqrt n\log^2 n)=o(n)$.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L16 E68} --- la domanda del prof sui bit della rappresentazione livello per livello. \textbf{L17 E69} --- LOUDS: codifica e decodifica. \textbf{E70} --- albero cartesiano con lo stack.
+\textbf{E71} --- soluzione \#4 ``giocattolo''. \textbf{E72} --- colori distinti con un segment tree di insiemi.

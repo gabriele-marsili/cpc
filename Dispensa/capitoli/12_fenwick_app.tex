@@ -1,0 +1,175 @@
+\chapter{Applicazioni del Fenwick tree}
+\label{cap:fenwickapp}
+\textit{Lezioni L11 (21/10), L12 (26/10), L13 (28/10). Codice: \texttt{codice/src/fenwick.rs}. Esercizi: \texttt{practice} L11 E48, L12 E50--E52, L13 E53, E54;
+problemi del corso: Nested Segments (mandatory), Update the Array (mandatory), Pashmak and Parmida's problem.}
+
+%=====================================================================
+\section{Contare le inversioni}
+\parte{Il problema}
+\begin{definizione}
+Un'\textbf{inversione} di $A$ è una coppia di posizioni $i<j$ con $A[i]>A[j]$. Contarle.
+\end{definizione}
+Esempio: $[3,2,1,6,5,4]$ ha 6 inversioni: $(3,2),(3,1),(2,1),(6,5),(6,4),(5,4)$. Possono essere fino a $n(n-1)/2$ (array decrescente):
+\hlb{misurano quanto l'array è disordinato}, cioè quanti scambi di elementi adiacenti servono per ordinarlo.
+
+\parte{Il legame con gli ordinamenti}
+\begin{itemize}[nosep]
+\item \textbf{Insertion sort} fa tanti passi quante sono le inversioni (ogni elemento torna indietro di tanti posti quanti sono i maggiori alla sua sinistra): le conta, \hlp{ma in tempo fino a quadratico}.
+      (In pratica è molto usato: è l'ultimo passo di molti sort delle librerie, sui pezzi piccoli.)
+\item \textbf{Bubble sort} fa esattamente tanti scambi quante inversioni, ma è sempre quadratico.
+\end{itemize}
+
+\parte{Soluzione 1: variante del mergesort, $\Theta(n\log n)$}
+Le inversioni dentro ciascuna metà le conta la ricorsione; nel merge contiamo quelle \textbf{tra} le due metà. Il merge emette ogni volta il minimo tra le due teste:
+\begin{itemize}[nosep]
+\item se viene da \textbf{sinistra}: nessuna inversione;
+\item se viene da \textbf{destra}: era a destra di tutti gli elementi di sinistra ed è minore di \hlb{tutti quelli rimasti a sinistra}: aggiungi quanti sono.
+\end{itemize}
+Esempio della lavagna, sinistra $[2,4,6,7]$, destra $[1,3,5,6]$: escono $1\,(+4)$, 2, $3\,(+3)$, 4, $5\,(+2)$, $6_L$, $6_R\,(+1)$, 7: \textbf{10}.
+(Valori uguali: prima quello di sinistra, e non è un'inversione.)
+\codice{fenwick}{inv_merge}
+
+\parte{Soluzione 2: Fenwick tree sulle frequenze dei valori}
+\begin{idea}
+Scorri da sinistra a destra con un Fenwick tree $F$ indicizzato per \textbf{valore}: $F[v]$ = quante volte ho già visto $v$. Per ogni elemento $x$, \hlb{gli elementi a sinistra maggiori di $x$}
+sono $\textsf{RangeSum}(x+1,\max)$ su $F$; poi $\textsf{Add}(x,1)$.
+\end{idea}
+``A sinistra'' è garantito perché $F$ contiene solo ciò che ho già visto; ``maggiori'' perché sommo le frequenze dei valori dopo $x$.
+Su $[3,2,1,6,5,4]$ i contributi sono $0,1,2,0,1,2$: totale 6.
+\begin{costo}
+$n$ iterazioni, ognuna una \textsf{RangeSum} e una \textsf{Add}: $n\log\max(A)$. \hlp{Più l'inizializzazione di $F$}, una cella per valore possibile:
+$\Theta(\max(A)+n\log\max(A))$, cioè $\Theta(n\log n)$ se $\max(A)=O(n)$.
+\end{costo}
+\codice{fenwick}{inv_ft}
+
+%=====================================================================
+\section{Remapping}
+Se $\max(A)$ è enorme, ad esempio $A=[1,150,10^6,155,6,8]$, \hlp{$F$ è troppo grande}. Ma il problema dipende solo dall'\textbf{ordine relativo} dei valori, non dai valori stessi.
+\begin{itemize}[nosep]
+\item \hlp{Sbagliato}: dare id in ordine di prima apparizione con una hash map ($1\to1$, $150\to2$, $10^6\to3$, \dots): \hlp{non conserva l'ordine}, e ``i valori maggiori di me'' non sono più quelli con id maggiore.
+\item \hlb{Giusto: ordina e sostituisci ogni valore con il suo rango}: $1,6,8,150,155,10^6\to1..6$, quindi $A$ diventa $[1,4,6,5,2,3]$. $\Theta(n\log n)$.
+\end{itemize}
+\begin{idea}[Da ora in poi]
+\hlb{Se i valori sono troppo grandi, il primo passo è rimapparli in un intervallo piccolo} (molti problemi dipendono solo dall'ordine relativo).
+\end{idea}
+\codice{fenwick}{remap}
+\textbf{Ne vale la pena rispetto al mergesort?} Asintoticamente no: per rimappare bisogna ordinare, e il Fenwick costa comunque $n\log n$. Ma \hly{il remapping serve in tanti problemi
+in cui non c'è una soluzione semplice basata sull'ordinamento} (il prossimo, per esempio). E in pratica l'unico modo di sapere cosa è più veloce è misurare.
+
+%=====================================================================
+\section{Nested Segments (CF 652D, mandatory)}
+\parte{Il problema}
+$n$ segmenti $[l_i,r_i]$ con estremi tutti distinti: per ognuno, \textbf{quanti segmenti contiene} (completamente). Obiettivo $\Theta(n\log n)$.
+Esempio (già rimappato): $[1,5],[2,10],[3,4],[6,8],[7,11],[9,12]$. Risposte: $[1,5]\to1$ (contiene $[3,4]$), $[2,10]\to2$ ($[3,4]$ e $[6,8]$), gli altri 0.
+
+\parte{Tentativi (fatti in classe)}
+\begin{itemize}[nosep]
+\item Un Fenwick con un 1 a ogni inizio: per $[2,10]$ gli inizi dentro sono 3, 6, 7, 9, cioè 4. \hlp{Sovrastima}: $[7,11]$ e $[9,12]$ iniziano dentro ma finiscono dopo.
+      Un secondo Fenwick con le fini non aiuta: \hlp{gli 1 dei due alberi non sono collegati} tra loro.
+\item ``Quanti 1 in $[l,r]$ hanno la fine $<r$?'': nessuna struttura semplice risponde a questa domanda.
+\end{itemize}
+Due cose che non stavamo sfruttando: \hlb{possiamo processare i segmenti nell'ordine che vogliamo}, e \hlb{il Fenwick può togliere gli 1}.
+``Se scrivessi la letterina a Babbo Natale'', per $[2,10]$ chiederei di togliere gli 1 dei segmenti che finiscono dopo 10.
+
+\begin{idea}
+Un 1 all'inizio di ogni segmento. Processa i segmenti per \hlb{fine decrescente}: per $[l,r]$ la risposta è $\textsf{RangeSum}(l,r)-1$ (meno il proprio inizio), poi \hlb{togli il proprio 1}.
+Quando arrivi a $[l,r]$, i segmenti che finiscono dopo $r$ hanno già tolto il loro 1: quelli che restano dentro $[l,r]$ finiscono prima di $r$, cioè sono contenuti.
+\end{idea}
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+segmento & \textsf{RangeSum}$(l,r)$ & risposta & tolgo\\
+\midrule
+$[9,12]$ & 1 (9) & 0 & 9\\
+$[7,11]$ & 1 (7; il 9 è già stato tolto) & 0 & 7\\
+$[2,10]$ & 3 (2, 3, 6) & \textbf{2} & 2\\
+$[6,8]$ & 1 & 0 & 6\\
+$[1,5]$ & 2 (1, 3) & \textbf{1} & 1\\
+$[3,4]$ & 1 & 0 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{costo}
+Remapping dei $2n$ estremi in $1..2n$, ordinamento per fine, una \textsf{RangeSum} e una \textsf{Add} per segmento: \textbf{$\Theta(n\log n)$}, un solo Fenwick tree.
+\end{costo}
+\codice{fenwick}{nested}
+\begin{rustbox}
+\texttt{flat\_map(|\&(l, r)| [l, r])} produce $l_0,r_0,l_1,r_1,\dots$: dopo il remapping \texttt{rk[2*i]} e \texttt{rk[2*i+1]} sono gli estremi del segmento $i$.
+\texttt{unzip()} trasforma un iteratore di coppie in due vettori. \texttt{sort\_by\_key(|\&i| Reverse(r[i]))} ordina per fine decrescente.
+\end{rustbox}
+\textbf{Varianti} (domanda di uno studente): segmenti dati e risposta per ciascuno (questo); \hlp{online}, qualsiasi segmento-query (molto più difficile);
+query \hly{offline} note in anticipo (più facile: si processano segmenti e query insieme per fine decrescente, la query fa solo la \textsf{RangeSum}).
+
+%=====================================================================
+\section{Update the Array (SPOJ UPDATEIT, mandatory)}
+\parte{Il problema}
+$A[1..n]$ inizialmente a zero. \textbf{$\textsf{Update}(i,j,v)$}: $A[k]\mathrel{+}=v$ per ogni $k\in[i,j]$. \textbf{$\textsf{Access}(i)$}: restituisce $A[i]$. Entrambe in $O(\log n)$.
+Ovvio: aggiornare cella per cella, \hlp{$\Theta(j-i+1)$}. Mettere $A$ in un Fenwick e fare una \textsf{Add} per cella è anche peggio.
+
+\begin{idea}
+\hlb{Memorizza $V$ tale che $A[i]=\textsf{Sum}_V(i)$}: è il trucco $+v/-v$ di Little Girl (capitolo~\ref{cap:prefix}), su un Fenwick tree.
+$\textsf{Update}(i,j,v)$ = $\textsf{Add}_V(i,v)$ e $\textsf{Add}_V(j+1,-v)$; $\textsf{Access}(i)=\textsf{Sum}_V(i)$.
+\end{idea}
+Un valore aggiunto in $i$ si propaga a destra attraverso le prefix sums; il $-v$ in $j+1$ ne ferma la propagazione. \hlg{Ogni update paga $\log n$ ma vale per qualsiasi numero di posizioni.}
+\codice{fenwick}{update}
+
+%=====================================================================
+\section{Prefix sums con range update}
+\parte{Il problema, e perché è più difficile}
+Supportare \textbf{$\textsf{RangeUpdate}(i,j,v)$} e \textbf{$\textsf{Sum}(p)=A[1]+\dots+A[p]$}.
+\begin{itemize}[nosep]
+\item \textbf{Riduzione}: $\textsf{Access}(i)=\textsf{Sum}(i)-\textsf{Sum}(i-1)$, quindi chi risolve questo risolve anche il precedente: \hlb{non può essere più facile}.
+\item \textbf{Perché è più difficile}: dopo $\textsf{RangeUpdate}(4,6,10)$, $\textsf{Sum}(6)=30$. La risposta dipende \hlp{da dove sta $p$ dentro l'intervallo aggiornato}, cioè dall'inizio dell'intervallo.
+      Il tempo resta $\Theta(\log n)$: \hly{la difficoltà si paga in spazio} (due Fenwick).
+\end{itemize}
+
+\parte{Il caso facile, e l'errore da correggere}
+Se ogni intervallo iniziasse in 1, il contributo di ogni update a $\textsf{Sum}(p)$ sarebbe $p\cdot v$, quindi $\textsf{Sum}(p)=p\cdot(\text{somma dei } v \text{ che coprono } p)$, e quella somma è
+proprio $FT_1.\textsf{Access}(p)$ con $FT_1$ la struttura di Update the Array. In generale è \textbf{un'approssimazione}, e l'errore di un update $(i,j,v)$ è:
+\begin{itemize}[nosep]
+\item \textbf{prima} dell'intervallo ($p<i$): 0;
+\item \textbf{dentro} ($i\le p\le j$): $p\cdot v$ invece di $(p-i+1)\,v$, cioè \hlb{$v\,(i-1)$ in più}: le celle prima di $i$ contate per sbaglio. \hlg{Non dipende da $p$};
+\item \textbf{dopo} ($p>j$): $FT_1$ dà 0 invece di $(j-i+1)\,v$, cioè \hlb{$v\,(j-i+1)$ in meno}. Anche questo \hlg{non dipende da $p$}.
+\end{itemize}
+Gli errori sono costanti a tratti: si memorizzano in una seconda struttura \textbf{Err}, anch'essa ``range update + access'':
+\begin{gather*}
+\mathrm{Err}.\textsf{RangeUpdate}(i,j,\ v(i-1)),\qquad \mathrm{Err}.\textsf{RangeUpdate}(j+1,n,\ -v(j-i+1)),\\
+\boxed{\textsf{Sum}(p)=p\cdot FT_1.\textsf{Access}(p)-\mathrm{Err}.\textsf{Access}(p)}
+\end{gather*}
+\textbf{Esempio della lavagna}: $\textsf{RangeUpdate}(2,7,10)$ e poi $\textsf{RangeUpdate}(3,4,5)$. $A=[0,10,15,15,10,10,10,0]$.
+Err vale 10 su $2..7$ e $-60$ su 8 (primo update), più 10 su $3..4$ e $-10$ da 5 in poi (secondo).
+$\textsf{Sum}(6)=6\cdot10-(10-10)=60$ \hlg{giusto}; $\textsf{Sum}(4)=4\cdot15-(10+10)=40$ \hlg{giusto}.
+\codice{fenwick}{rangeupd}
+Il blog del prof scrive la stessa cosa come $\textsf{Sum}(i)=FT_1.\textsf{Sum}(i)\cdot i+FT_2.\textsf{Sum}(i)$, con $FT_2=-\mathrm{Err}$ scritto direttamente come array delle differenze.
+\begin{costo}
+Tutte le operazioni $\Theta(\log n)$, con due strutture (\hlp{il doppio dello spazio}).
+\end{costo}
+
+%=====================================================================
+\section{Domande d'orale}
+\begin{domanda}Che cos'è un'inversione? Quante possono essere? Che legame c'è con insertion sort?\end{domanda}
+\begin{domanda}Conta le inversioni con il mergesort: dove si contano e perché è corretto?\end{domanda}
+\begin{domanda}Conta le inversioni con un Fenwick tree. Costo? Cosa succede se i valori sono grandi?\end{domanda}
+\begin{domanda}Che cos'è il remapping? Perché la mappa ``in ordine di apparizione'' è sbagliata?\end{domanda}
+\begin{domanda}Nested Segments: descrivi la soluzione e perché è corretta.\end{domanda}
+\begin{domanda}Update the Array: come si fa il range update in $O(\log n)$?\end{domanda}
+\begin{domanda}Range update + \textsf{Sum}: perché è più difficile di range update + \textsf{Access}? Come si corregge l'errore?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D12.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Coppia $i<j$ con $A[i]>A[j]$; al più $n(n-1)/2$. Insertion sort fa tanti spostamenti quante inversioni.
+\item Nel merge: quando esce un elemento della metà destra, è minore di tutti i rimasti a sinistra, e quelli erano alla sua sinistra: si aggiunge il loro numero. Le inversioni interne alle metà le conta la ricorsione. $\Theta(n\log n)$.
+\item Da sinistra a destra, Fenwick sulle frequenze dei valori: \textsf{RangeSum}$(x+1,\max)$ conta i maggiori già visti, poi \textsf{Add}$(x,1)$. $\Theta(\max+n\log\max)$. Se i valori sono grandi, prima remapping.
+\item Sostituire i valori con il loro rango nell'ordinamento, conservando l'ordine relativo. Gli id in ordine di apparizione non conservano l'ordine, quindi ``maggiori di $x$'' non corrisponde più a ``id maggiore''.
+\item 1 a ogni inizio; per fine decrescente: risposta $\textsf{RangeSum}(l,r)-1$, poi si toglie il proprio 1. Quando si arriva a $[l,r]$ i segmenti che finiscono dopo hanno già tolto il loro 1, quindi gli inizi rimasti in $[l,r]$ sono di segmenti contenuti. $\Theta(n\log n)$.
+\item Fenwick su $V$ con $A[i]=\textsf{Sum}_V(i)$: update = $\textsf{Add}(i,v)$, $\textsf{Add}(j+1,-v)$; access = $\textsf{Sum}_V(i)$.
+\item Perché il contributo a $\textsf{Sum}(p)$ dipende da dove inizia l'intervallo; e si riduce: Access = differenza di due Sum. $p\cdot FT_1.\textsf{Access}(p)$ sbaglia di $v(i-1)$ dentro l'intervallo e di $-v(j-i+1)$ dopo,
+      costanti rispetto a $p$: si memorizzano in una seconda struttura range update + access e si sottraggono.
+\end{enumerate}
+
+\section{Esercizi}
+\begin{itemize}[nosep]
+\item \textbf{L11 E48} (mergesort), \textbf{L12 E50} (Fenwick), \textbf{E51} (remapping).
+\item \textbf{L12 E52} --- Nested Segments (mandatory). Rifai a mano la tabella prima del codice.
+\item \textbf{L13 E53} --- Update the Array (mandatory). \textbf{E54} --- range update con \textsf{Sum}.
+\end{itemize}

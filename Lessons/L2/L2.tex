@@ -1,0 +1,272 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,xcolor,listings,booktabs,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{warn}{HTML}{C53030}
+\newtcolorbox{keybox}[1][]{colback=accent!5,colframe=accent,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{warnbox}{colback=warn!5,colframe=warn,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+
+\lstdefinelanguage{Rust}{
+  keywords={fn,let,mut,if,else,for,in,while,return,use,pub,struct,impl,loop,break,Some,None,as,match,const,Self,self},
+  morekeywords=[2]{usize,i32,i64,u64,f64,bool,Vec,VecDeque,BTreeSet,BTreeMap,BinaryHeap,HashMap,Option,str},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=Rust,basicstyle=\ttfamily\small,keywordstyle=\color{accent}\bfseries,
+  keywordstyle=[2]\color{teal},commentstyle=\color{gray}\itshape,stringstyle=\color{warn},
+  frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{gray!4},
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em,breaklines=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false}
+\lstdefinestyle{py}{language=Python,keywordstyle=\color{accent}\bfseries,morekeywords={True,False,None}}
+
+\theoremstyle{definition}\newtheorem*{definition}{Definition}
+
+\usepackage{soul}
+\definecolor{hlY}{HTML}{FFF3A0}\definecolor{hlG}{HTML}{C8F2C2}\definecolor{hlP}{HTML}{E6D2F7}\definecolor{hlB}{HTML}{CFE3FF}
+\newcommand{\hly}[1]{{\sethlcolor{hlY}\hl{#1}}}
+\newcommand{\hlg}[1]{{\sethlcolor{hlG}\hl{#1}}}
+\newcommand{\hlp}[1]{{\sethlcolor{hlP}\hl{#1}}}
+\newcommand{\hlb}[1]{{\sethlcolor{hlB}\hl{#1}}}
+\newcommand{\img}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\fcolorbox{gray!50}{white}{\includegraphics[width=#1]{#2}}\\[-2pt]{\footnotesize\textcolor{gray}{#3}}\end{minipage}\end{center}}
+\newcommand{\extra}{\textsuperscript{\textcolor{warn}{[extra]}}}
+\newcommand{\board}[3]{\img{#1}{board/#2}{Board, #3 (recording \texttt{L\_02.MP4})}}
+% pages of the prof's notebook (in Lessons/L3): width, page, bottom trim
+\newcommand{\profpage}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\fcolorbox{gray!50}{white}{\includegraphics[page=#2,width=#1,trim=0 #3 0 0,clip]{../L3/SlidingWindowMaxima.pdf}}\\[-2pt]{\footnotesize\textcolor{gray}{Prof.'s notebook, \texttt{Lessons/L3/SlidingWindowMaxima.pdf} p.\,#2 (his clean version of the board)}}\end{minipage}\end{center}}
+\newcommand{\proffig}[3]{\img{#1}{figs_prof/#2.pdf}{Figure from the prof's note (blog \texttt{2023/swm}): #3}}
+
+\title{\textbf{CPC --- Lecture 2}\\[2pt]\large Sliding Window Maxima: trivial solution $\cdot$ max-heap (and why it cannot delete) $\cdot$ \textbf{lazy delete} $\Theta(n\log n)$ $\cdot$ classic data structures $\cdot$ BST $\Theta(n\log k)$}
+\author{Competitive Programming and Contests --- Monday 21/09/2026 (recording \texttt{L\_02.MP4}, 98 min)}
+\date{}
+
+\begin{document}\sloppy
+\maketitle
+\vspace{-1.5em}
+\begin{keybox}
+\textbf{Sources.} Recording \texttt{L\_02.MP4} (file metadata: recorded \textbf{21/09/2026}; 98 min, complete) and its automatic transcript \texttt{L2\_transcript.txt} (not revised);
+the prof's board (\texttt{board/l2\_*.jpg}) and, where it covers the same content, \textbf{his notebook} \texttt{SlidingWindowMaxima.pdf} (in \texttt{Lessons/L3}; pages 2--6 are this lecture);
+his note {\small\url{https://pages.di.unipi.it/rossano/blog/2023/swm/}} (Rust code); \textbf{your notes} \texttt{notes.md} and your \texttt{naive\_sol.py} (checked: \S\ref{sec:yournotes}). Everything marked \extra{} is mine.
+
+\smallskip
+\noindent Code: \texttt{Lessons/L2/src/claude.rs} (\texttt{cargo test -p l2}; your \texttt{lib.rs} only got the line \texttt{pub mod claude;}): \texttt{prof} = the code of the note \textbf{verbatim} (brute force, BST, heap); \texttt{lecture} = the board solutions in Rust (trivial, lazy heap, BST multiset, predecessor).
+Exercises: \texttt{Lessons/L2/practice}, E04--E06 (already there).
+
+\smallskip
+\noindent\textbf{Highlights:} \hly{general / to remember} \quad \hlg{good: works, efficient, correct} \quad \hlp{bad: pitfalls, wrong ideas, costs} \quad \hlb{definitions and key results}
+\end{keybox}
+
+\begin{keybox}[colback=gray!4,colframe=gray!60]
+\textbf{Where we are.} Second lecture. The course page titles this day ``Solutions of Trapping Rain Water and Sliding Window Maxima'', but \hlp{Trapping Rain Water was not discussed}: at the end the prof asks to think about it, ``we will discuss it next lecture'' (it is in \texttt{L3.pdf}).
+The whole lecture is \textbf{Sliding Window Maxima (SWM)}, used to teach \hly{the method}: example $\to$ trivial solution $\to$ the operations it needs $\to$ the best data structure for them. It ends at $\Theta(n\log k)$; \hlb{the linear solution (deque) is in L3}.
+\end{keybox}
+
+\tableofcontents
+
+%==========================================================
+\section{The problem (0:30--4:50)}
+%==========================================================
+\hly{``Please come to the lecture, not just watch the recording'': in class we discuss your doubts.}
+\begin{definition}[Sliding Window Maxima]
+Given an array $A[1,n]$ and an integer $k$, \hlb{find the largest element of each window of size \mbox{$k$}} (a window = a subarray of $k$ consecutive elements, sliding one position at a time: $n-k+1$ windows).
+\end{definition}
+\textbf{Example} (board): \hlb{\mbox{$A=1\,2\,3\,1\,4\,5\,2\,3\,1$}, \mbox{$k=3$} \mbox{$\to$} \mbox{$3,3,4,5,5,5,3$}}. The prof also drew two ``partial'' windows starting before the array (the crossed ones): \hly{some algorithms prefer to have them, others not --- ``just a minor detail''}; for now no.
+\profpage{0.52\textwidth}{2}{140bp}
+
+%==========================================================
+\section{Method, step 1--2: example and trivial solution (5:00--11:40)}
+%==========================================================
+\begin{keybox}
+\textbf{The method} (repeated many times in the lecture, ``for interviews and for your job''):
+\begin{enumerate}[nosep]
+\item \hlb{clarify the problem with a running example} --- you may notice a \emph{property} to exploit;
+\item \hlb{design a trivial solution} (correct, nothing clever);
+\item \hlb{understand which basic operations the trivial solution performs};
+\item \hlb{find the best data structure supporting exactly those operations}.
+\end{enumerate}
+\hly{This gives in ``ten minutes'' a solution that is often good enough}; the optimal one needs properties of the problem and more effort.
+\end{keybox}
+\textbf{Trivial solution}: slide the window, for every window scan its $k$ elements and compute the max.
+\begin{lstlisting}[style=py,numbers=none]
+r = []
+for i in range(1, n-k):         # board, 1-based ("like in the course: take care when translating")
+    M = A[i]
+    for j in range(i, i+k):
+        M = max(M, A[j])
+    r.append(M)
+\end{lstlisting}
+\hlp{As written the bounds are only indicative} \extra{}: with Python's \texttt{range} and 1-based $A$ the outer loop should be \texttt{range(1, n-k+2)}; your \texttt{naive\_sol.py} (0-based, \texttt{range(0, len(A)-k+1)}) is correct.
+``Is this the shortest program? Of course not: \texttt{max} on the window replaces the inner loop --- but this shows explicitly that there is an inner loop.''
+
+\noindent\textbf{Running time} \hlb{\mbox{$\Theta(nk)$}}: $n-k+1=O(n)$ windows, $\Theta(k)$ each. \textbf{$O$ vs $\Theta$} (7:50): \hlb{\mbox{$\Theta$} = an upper bound that is also reached by at least one instance of every size \mbox{$n$}}: more informative than $O$ (``the best you can say about that algorithm'').
+
+%==========================================================
+\section{Step 3: the operations --- a multiset (11:40--17:30)}
+%==========================================================
+From one window to the next, \hlb{the first element of the previous window is removed and a new element is inserted}. So the window is a \hlb{multiset of \mbox{$k$} elements} on which we need:
+\begin{center}\hlb{\textbf{remove} an element \quad \textbf{insert} an element \quad \textbf{report the maximum}}\end{center}
+\hly{The trivial solution is just the most trivial data structure for these operations}: the $k$ elements in an unsorted array; remove = scan, insert = append, max = scan: \hlp{\mbox{$\Theta(k)$} per window}.
+\profpage{0.52\textwidth}{3}{440bp}
+\hlb{\textbf{Big question:} what is the best data structure supporting these operations?} --- \hly{you need to know the classic data structures} (``refresh the ones of your first year'') \hly{and map each to the standard library of your language}, with the complexity of its operations.
+
+%==========================================================
+\section{Step 4, first try: the max-heap (17:30--35:40)}
+%==========================================================
+Students immediately said \emph{max-heap} (``every student gives me this answer since the beginning: because of the word \emph{max}''). The heap is \hly{one implementation of the \textbf{priority queue}} (``not the only one: Fibonacci heaps and many others'').
+\begin{definition}[(Max) priority queue]
+Store a set $S$ of values and support: \hlb{\textsf{Max}\mbox{$(S)$} \mbox{$O(1)$}}, \hlb{\textsf{Insert}\mbox{$(x,S)$} \mbox{$\Theta(\log|S|)$}}, \hlb{\textsf{ExtractMax}\mbox{$(S)$} \mbox{$\Theta(\log|S|)$}}.
+\end{definition}
+\begin{itemize}[nosep]
+\item Binary heap: \hly{a complete binary tree stored in an array}; \hlb{max-heap property: every node \mbox{$\ge$} its children} $\Rightarrow$ the max is the root.
+\item \textsf{ExtractMax}: swap the root with the last element, remove it, call \textsf{max-heapify} on the root (push the small key down, swapping with the larger child): $O(\log n)$. \textsf{Insert}: append as a leaf and push it up.
+      \hly{``Not so important to remember how: always remember which operations are supported.''}
+\item \hlp{No delete of an arbitrary element}: to delete you need its \emph{position}; \hlp{a heap has no search} (you cannot go left/right as in a BST), and keeping the positions needs another structure (a hash map\ldots): expensive. \hlp{So standard libraries do not offer it.}
+\end{itemize}
+\profpage{0.52\textwidth}{4}{340bp}
+
+\subsection{Your own heap with pointers: $\Theta(n\log k)$, but never do it (36:00--44:20)}
+Since the problem is a \emph{sliding window}, we could implement our own heap and \hlb{store in each cell of the window a pointer to its node in the heap}: then deleting the element that leaves the window is possible (follow the pointer, remove that node), $\Theta(\log k)$; \hlb{overall \mbox{$\Theta(n\log k)$}}.
+\board{0.55\textwidth}{l2_heap_pointers.jpg}{40:40: ``we cannot delete arbitrary elements'', the window ($k=6$) with pointers into the heap}
+\hlp{``Something you will never implement'': unreadable code, ``spaghetti pointers'', probably slow (jumps in memory, a heap not as optimized as the library's), hard to modify, unsure if correct.} Only ``if you are forced to'', e.g.\ in an interview.
+
+%==========================================================
+\section{The standard heap with lazy delete: $\Theta(n\log n)$ (44:20--64:00)}
+%==========================================================
+With the standard heap we can insert, ask for the max and extract the max --- no delete. \textbf{Idea: be lazy.}
+\begin{itemize}[nosep]
+\item Don't remove the element that leaves the window. \hlb{When the max is outside the window, extract it and look at the next max}.
+\item \hlb{Is it safe to throw it away forever?} \hlg{Yes: the window moves right, an element on its left will never be in a window again.}
+\item \hlb{How do we know if it is in the window?} Store \hlb{pairs \mbox{$\langle$}value, position\mbox{$\rangle$}}: value = key of the heap, position = satellite data.
+\end{itemize}
+\profpage{0.52\textwidth}{5}{260bp}
+\textbf{Running time} (48:10). Each operation costs $\log$ of the size of the heap --- \hlp{which is not \mbox{$k$}: being lazy, the heap can contain up to \mbox{$n$} elements} $\Rightarrow$ $\log n$.
+\begin{itemize}[nosep]
+\item \hlp{Wrong analysis}: $n$ windows $\times$ the maximum cost of a window; a single window can extract up to $n$ elements $\Rightarrow$ $n^2$. \hlp{Too pessimistic: windows do not all cost the same.}
+\item \hlg{Right analysis: count the operations overall.} \hlb{\mbox{$\#\text{insertions}=n$}; every element is inserted once and extracted at most once, so \mbox{$\#\text{extractions}\le\#\text{insertions}=n$}.}
+\end{itemize}
+\begin{center}\hlb{\mbox{$\Theta\big((\#\text{insertions}+\#\text{extractions})\log n\big)=\Theta(n\log n)$}}\end{center}
+\begin{keybox}
+\hly{``Every time we are lazy, one iteration may be much more costly than the others: measure the cost overall.''} \hly{The argument is always the same: bound the cost of something with respect to something else --- you cannot extract more than you inserted.} ``It will happen many times in this course.''
+\end{keybox}
+\noindent\extra{} \texttt{l2::claude::lecture::lazy\_heap} counts the extractions and the tests check $\le n$; test \texttt{heap\_size\_can\_grow\_to\_n}: on an increasing array nothing is ever extracted and the heap reaches $n$ elements.
+The prof's note has the same algorithm in Rust (\texttt{prof::heap}, verbatim):
+\begin{lstlisting}
+pub fn heap(nums: &Vec<i32>, k: usize) -> Vec<i32> {
+    let n = nums.len();
+    if k > n { return Vec::<i32>::new(); }
+    let mut heap: BinaryHeap<(i32, usize)> = BinaryHeap::new();
+    for i in 0..k - 1 { heap.push((nums[i], i)); }
+    let mut maxs = Vec::with_capacity(n - k + 1);
+    for i in k - 1..n {
+        heap.push((nums[i], i));
+        while let Some((_, idx)) = heap.peek() {
+            if *idx < i - (k - 1) { heap.pop(); } else { break; }
+        }
+        maxs.push(heap.peek().unwrap().0);
+    }
+    maxs
+}
+\end{lstlisting}
+\noindent(Here compressed in fewer lines; the file has it with the original layout.) \hly{The note says it is often faster in practice than the BST solution}, although theoretically slightly worse.
+
+\subsection{Digression: and the AI tools? (65:40--67:20)}
+The prof asked how many use AI tools for coding (``everybody is doing it now, industry too''). \hly{In his experience they are not very good at algorithms: ``I have to provide a lot of hints to get what I want; usually they go with the trivial solution.''} ``We will investigate this when we have all the solutions.''
+
+%==========================================================
+\section{Classic problems and their data structures (67:30--72:30)}
+%==========================================================
+\hly{``If there is something you should remember about this course'': the classic data structures, which problem each solves, its operations and their cost, and the implementation in your language.} They are classic because they recur in every task.
+\begin{center}
+{\small\begin{tabular}{lp{6.2cm}p{4.6cm}}\toprule
+problem & operations & data structure \\\midrule
+priority queue & insert, max, extract-max & \hlb{heap} \\
+dictionary & insert, delete, search (+ satellite data) & \hlb{hash map} (Python dict/set, unordered maps) \\
+predecessor & the above + min/max, successor, predecessor & \hlb{(balanced) BST} \\\bottomrule
+\end{tabular}}
+\end{center}
+``BBST'': the first B is \emph{balanced}; AVL, 2-3 trees, red-black trees\ldots{} \hly{``How many of them do I remember? None.''} No need for the technical details: know the operations and use the standard implementation.
+
+\subsection{Digression: why Rust uses B-trees (72:50--80:10)}
+In a B-tree each node has up to $B$ children (and $B-1$ keys): \hlb{\mbox{$\log_B n$} levels} instead of $\log_2 n$. \hlp{But fewer levels does not mean fewer comparisons}: choosing the child costs $\log B$ (binary search) or $B$ (scan), so $\log_B n\cdot\log B=\log_2 n$ comparisons.
+\board{0.50\textwidth}{l2_btree.jpg}{80:00: $\log_2 n$ vs $\log_B n\cdot\log B$}
+\hlg{The point is memory}: \hly{``the bottleneck is not the CPU, it is the access to memory''}. A binary tree loads $\log n$ cache lines, each access unpredictable (you cannot prefetch, you don't know left or right), using one key per line; a B-tree loads \hlg{fewer cache lines, using all the data in each}.
+\hly{``Especially if you want very fast algorithms, keep cache lines and memory in mind.''}
+
+%==========================================================
+\section{The predecessor problem and the BST solution (80:20--94:10)}
+%==========================================================
+\begin{definition}[Predecessor problem]
+Store a set $S$ supporting \hlb{\textsf{Insert}\mbox{$(x)$}, \textsf{Delete}\mbox{$(x)$}, \textsf{Search}\mbox{$(x)$}} (these three alone = the \emph{dictionary problem} $\to$ hash map), \hlb{\textsf{Max}/\textsf{Min}, \textsf{Successor}\mbox{$(x)$}, \textsf{Predecessor}\mbox{$(x)=\max\{y\in S \mid y\le x\}$}}.
+\hlb{A balanced BST does all of them in \mbox{$\Theta(\log|S|)$}.}
+\end{definition}
+\board{0.55\textwidth}{l2_pred_ops.jpg}{93:00: the operations; example $S=\{1,3,4,\ldots,8\}$, $x=5$: predecessor 4}
+\begin{itemize}[nosep]
+\item Example: \hlb{\mbox{$x=5$} \mbox{$\to$} predecessor 4}; $x$ itself need not be in $S$. (The board shows $1,3,4$ and $8$; the transcript says ``1, 3, 4, 7, 8'' --- either way the answer is 4.)
+\item Min: always go left; max: always go right. \hlp{The min is not necessarily a leaf}: it can be an internal node (with a right child).
+\item \hlb{Balanced} does not mean complete: \hlb{for every node the heights of the two subtrees differ by at most some bound}, which guarantees logarithmic height. A complete tree is balanced, not vice versa.
+\item Insert: go down to an empty spot, attach, rebalance. Delete: three cases on the number of children. Successor/predecessor ``a bit harder''. All $O(\log n)$.
+\end{itemize}
+\textbf{Why not always a BST}, if it supports everything? (88:00) \hlb{Fewer operations (or more restrictions) allow faster solutions}: only insert/delete/search $\to$ \hlg{hash map, faster}; only insert/max/extract-max $\to$ \hlg{heap, faster and smaller} (an array, no tree structure to store);
+\hly{small integer keys} $\to$ maybe direct access is even better. \hly{Identify the data structure that provides exactly the operations you need, ``and potentially no more'': the more operations, the slower.}
+\profpage{0.52\textwidth}{6}{40bp}
+\textbf{SWM with a BST} (92:10): \hlb{store the window in a BST: insert the new element, delete the one that leaves, ask for the max}: \hlb{\mbox{$\Theta(n\log k)$}} --- ``nothing easier''; \hly{the best we have so far}.
+\extra{} A BST stores a \emph{set}: repeated values need care. The prof's note stores pairs \texttt{(value, position)} in a \texttt{BTreeSet} (and keeps the max so far to call \texttt{last()} less often):
+\begin{lstlisting}
+for (i, &v) in nums.iter().enumerate() {
+    set.insert((v, i));
+    max_sf = max_sf.max(v); // keep track of the max so far to avoid a costly query to the set
+    if i >= k {
+        set.remove(&(nums[i - k], i - k));
+        if max_sf == nums[i - k] { max_sf = set.last().unwrap().0; }
+    }
+    if i >= k - 1 { maxs.push(max_sf); }
+}
+\end{lstlisting}
+\noindent(Excerpt of \texttt{prof::bst}.) \texttt{lecture::bst\_multiset} uses instead a \texttt{BTreeMap} value $\to$ multiplicity (practice E06).
+
+%==========================================================
+\section{Wrap-up and what comes next (94:10--98:10)}
+%==========================================================
+\begin{itemize}[nosep]
+\item \hly{``We spent two hours, but once you isolate the operations and have a clear picture of the classic data structures, you reach this point in ten minutes --- and with a prompt to Claude you have a solution to your task.''}
+\item $\Theta(n\log k)$ is a factor $\log k$ from the optimum, \hlb{which is linear} (next lecture: ``quite elegant, but it needs more intellectual effort''). \hly{The optimal solution is needed only if this is in the hot loop of your application}; otherwise ``this solution you find in ten minutes is more than enough, move on''. \hlp{A quadratic one ``will kill your application''.}
+\item \hlb{Homework: look at the other problem in the lecture slides, \emph{Trapping Rain Water}, think about it and try to find a solution: we discuss it next lecture.}
+\item ``I really want your opinion about the lectures: let me know.''
+\end{itemize}
+
+%==========================================================
+\section{Your notes, checked against the recording}\label{sec:yournotes}
+%==========================================================
+\begin{keybox}[colback=warn!3,colframe=warn!70]
+Your \texttt{notes.md} follow the lecture closely (multiset, heap, own heap with pointers $\Theta(n\log k)$, lazy delete and its amortized count, method in 5 points, B-trees, predecessor). To fix:
+\begin{enumerate}[nosep]
+\item In the naive pseudocode: \hlp{\texttt{for i = 0 to n-1}} should stop at \hlb{\mbox{$n-k$}}, and \hlp{\texttt{for j=1 to k-2}} should go to \hlb{\mbox{$k-1$}}. Your \texttt{naive\_sol.py} is correct (I ran it on your example and on 3000 random arrays against \texttt{max(A[i:i+k])}).
+\item ``At most $n-k$ extraction of the max for each window $\Rightarrow n(n-k)\approx n^2$'': that is the \emph{wrong} (pessimistic) analysis the prof discussed; your next line has the right one ($\le n$ extractions overall). The heap size is up to $n$, so each operation is $\log n$, not $\log k$.
+\item Your \texttt{src/lib.rs} contains only a comment: I left it as it was and added \texttt{pub mod claude;}.
+\end{enumerate}
+\end{keybox}
+
+%==========================================================
+\section{Exercises}
+%==========================================================
+\begin{keybox}
+\textbf{Course page, row of 21/09/2026} (``Solutions of Trapping Rain Water and Sliding Window Maxima'', notes: blog \texttt{2023/swm}): \textbf{Trapping Rain Water} (LeetCode 42) and \textbf{Sliding Window Maximum} (LeetCode 239), both \textbf{mandatory}.
+
+\smallskip
+\textbf{Said in class}: think about Trapping Rain Water (``in the slides'') before the next lecture.
+
+\smallskip
+\textbf{Still open from earlier rows (2026)}: \textbf{Kadane's algorithm} (LeetCode 53), mandatory in the row of \textbf{16/09/2026}; Leaders in an array, Missing number (optional, same row).
+
+\smallskip
+\textbf{Practice L2}: E04 SWM trivial, E05 heap with lazy delete, E06 BST (multiset).
+\end{keybox}
+
+\section{Next time}
+L3 (23/09): the \hlb{linear-time solution with a deque} (right leaders), and Trapping Rain Water --- see \texttt{Lessons/L3/L3.pdf}.
+
+\end{document}

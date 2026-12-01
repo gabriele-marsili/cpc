@@ -1,0 +1,24 @@
+\appendix
+\chapter{I puzzle (facoltativi, non chiesti all'esame)}
+\label{cap:puzzle}
+Il prof li ama e ``i colloqui li chiedevano'' (hanno smesso perché i candidati li sanno a memoria). Le idee però tornano: cicli di permutazioni, parità, programmazione dinamica.
+
+\section{I 100 prigionieri (L3--L4)}
+100 prigionieri numerati, 100 cassetti con i numeri da 1 a 100 in ordine sconosciuto. Ognuno, da solo, apre al più 50 cassetti e deve trovare il proprio numero; sono liberi solo se \textbf{tutti} lo trovano.
+A caso: $(1/2)^{100}\approx8\cdot10^{-31}$.
+\textbf{Strategia}: il prigioniero $i$ apre il cassetto $i$; se trova $j$ apre il cassetto $j$, e così via: \hlb{segue il ciclo della permutazione che contiene $i$}, e trova il suo numero quando il ciclo si chiude.
+Vince se il suo ciclo è lungo al più 50, e \hlb{tutti quelli dello stesso ciclo vincono o perdono insieme}: vincono tutti se la permutazione non ha cicli più lunghi di 50.
+(Per evitare una permutazione scelta apposta dal direttore, rinumerano i cassetti a caso.)
+\textbf{Probabilità}: le permutazioni con un ciclo di lunghezza $\ell>50$ sono $\binom{100}{\ell}(\ell-1)!\,(100-\ell)!=100!/\ell$, e un ciclo così è unico. Quindi
+\[ P(\text{vittoria})=1-\sum_{\ell=51}^{100}\frac1\ell\approx0{,}31,\qquad\to1-\ln2\approx0{,}307. \]
+
+\section{La scacchiera mutilata (L6--L8)}
+Una scacchiera $8\times8$ senza due angoli opposti si può coprire con domino $2\times1$? \textbf{No}: ogni domino copre una casella bianca e una nera, e i due angoli tolti hanno lo stesso colore (restano 30 caselle di un colore e 32 dell'altro).
+\textbf{Seguito}: se si tolgono una bianca e una nera qualsiasi, si può sempre? \textbf{Sì} (teorema di Gomory): disegna \hlb{un unico percorso chiuso che passa per tutte le caselle}; togliendo le due caselle si spezza in due catene
+che iniziano e finiscono con colori diversi, quindi di lunghezza pari: si coprono con domino consecutivi. Niente casi.
+
+\section{Alice e Bob (L8)}
+$2n$ monete in fila; a turno, iniziando da Alice, si prende una moneta da uno dei due estremi. Alice può sempre prendere almeno quanto Bob?
+\textbf{Sì}: somma le monete in posizione dispari e in posizione pari e scegli la classe più ricca. All'inizio i due estremi hanno parità diversa; Alice prende quello della sua classe, e a Bob restano agli estremi solo monete dell'altra classe;
+qualunque cosa prenda, scopre una moneta della classe di Alice. Così Alice prende \emph{tutte} le monete della sua classe.
+\hlp{Garantisce di non perdere, non il guadagno massimo}: per quello si esplora l'albero del gioco, che ha $2^{2n}$ foglie ma solo $\Theta(n^2)$ sottoproblemi distinti (sottosequenze contigue): \hlb{programmazione dinamica}.
