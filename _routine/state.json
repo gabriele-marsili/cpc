@@ -221,6 +221,18 @@
   "Lessons/L17/src/lib.rs": "2c5e0228f27484823ee5edda0fd52f3d804ad1cf",
   "Lessons/L17/src/prof_blog.rs": "c9c2d8bd89449495c3617a36aff6b8dafdaae80d",
   "Lessons/L17/src/trees.rs": "d5af47b31783c7838eb0ee45f928f5982a14c00f",
+  "Lessons/L18/L18.pdf": "2633f837e9dfb263a3d5a31a15b8163a5fcb9a8c",
+  "Lessons/L18/L18.tex": "10001862fbc90e801d1c0ee968ef5be40df058f9",
+  "Lessons/L18/L18_transcript.txt": "50fee33b95eb8bd9f1bea5ac81c8e8576a10e2eb",
+  "Lessons/L18/claude_notes.md": "feb19d3d54a3e4a54e9b52791da9c8580d11fec0",
+  "Lessons/L18/practice/src/lib.rs": "b64c4015922cbaa080e9d496ad1074812e5bbad5",
+  "Lessons/L18/src/lib.rs": "d1c49b2653fcd867c61295e0b45d846a68c0495a",
+  "Lessons/L19/L19.pdf": "9bbe3a5ef9e172e5008393ffec7844684044cc47",
+  "Lessons/L19/L19.tex": "9768c91f8619423e384c8ce0103fed77db421d00",
+  "Lessons/L19/L19_transcript.txt": "4b6f715c7ed9f1d145551ed9a76f421e8ff3ad5e",
+  "Lessons/L19/claude_notes.md": "ccaabed716600dd6a0955f7e34c7e057a29e762f",
+  "Lessons/L19/practice/src/lib.rs": "457953510a570948ade6d251d7c35a8c14c4102b",
+  "Lessons/L19/src/lib.rs": "e4c7039a571311373dd365985ca06f5611e3c7d4",
   "Lessons/L2/L2.pdf": "9694a05116d4d10298356a12b60750b68dc805d6",
   "Lessons/L2/L2.tex": "b0b01a92c00e8f102be2a44f1292662369089e40",
   "Lessons/L2/L2_transcript.txt": "ebef406c3051e4b04b66f1e00207103b5e2aa274",
@@ -288,8 +300,20 @@
   "Lessons/L9/src/lib.rs": "6457f21086f998ef979551c21518c789f0391aa8",
   "Lessons/L9/src/prefix_sums.rs": "c1cd80c015eed69d579889eb7f96d91487df1ea2"
  },
- "last_run": "2026-11-28 17:19",
+ "last_run": "2026-12-02 12:07",
  "seen": {
+  "DOWNLOADS/L_15.MP4": {
+   "mtime": 1795954416,
+   "size": 708524191
+  },
+  "DOWNLOADS/L_18.MP4": {
+   "mtime": 1796211254,
+   "size": 338188770
+  },
+  "DOWNLOADS/L_19.MP4": {
+   "mtime": 1796211242,
+   "size": 428265850
+  },
   "Lessons/L10/Cargo.toml": {
    "mtime": 1792416710,
    "size": 89
@@ -753,6 +777,110 @@
   "Lessons/L17/src/trees.rs": {
    "mtime": 1795548992,
    "size": 7254
+  },
+  "Lessons/L18/Cargo.toml": {
+   "mtime": 1796213209,
+   "size": 89
+  },
+  "Lessons/L18/L_18.MP4": {
+   "mtime": 1796211408,
+   "size": 338188770
+  },
+  "Lessons/L18/figs_prof/rmq_colors.pdf": {
+   "mtime": 1796213209,
+   "size": 12137
+  },
+  "Lessons/L18/figs_prof/rmq_colors.png": {
+   "mtime": 1796213209,
+   "size": 16773
+  },
+  "Lessons/L18/figs_prof/rmq_distinct_rec.pdf": {
+   "mtime": 1796213209,
+   "size": 20872
+  },
+  "Lessons/L18/figs_prof/rmq_distinct_rec.png": {
+   "mtime": 1796213209,
+   "size": 34750
+  },
+  "Lessons/L18/figs_prof/rmq_inversion_tree.pdf": {
+   "mtime": 1796213209,
+   "size": 10127
+  },
+  "Lessons/L18/figs_prof/rmq_inversion_tree.png": {
+   "mtime": 1796213209,
+   "size": 50863
+  },
+  "Lessons/L18/figs_prof/rmq_inversions.pdf": {
+   "mtime": 1796213209,
+   "size": 23623
+  },
+  "Lessons/L18/figs_prof/rmq_inversions.png": {
+   "mtime": 1796213209,
+   "size": 53255
+  },
+  "Lessons/L18/figs_prof/rmq_scan.pdf": {
+   "mtime": 1796213209,
+   "size": 29853
+  },
+  "Lessons/L18/figs_prof/rmq_scan.png": {
+   "mtime": 1796213209,
+   "size": 53493
+  },
+  "Lessons/L18/figs_prof/rmq_segtree_sets.pdf": {
+   "mtime": 1796213209,
+   "size": 35217
+  },
+  "Lessons/L18/figs_prof/rmq_segtree_sets.png": {
+   "mtime": 1796213209,
+   "size": 46849
+  },
+  "Lessons/L18/src/colored.rs": {
+   "mtime": 1796213209,
+   "size": 6067
+  },
+  "Lessons/L18/src/jumps.rs": {
+   "mtime": 1796213209,
+   "size": 4530
+  },
+  "Lessons/L18/src/lib.rs": {
+   "mtime": 1796213209,
+   "size": 738
+  },
+  "Lessons/L18/src/prof_blog.rs": {
+   "mtime": 1796213209,
+   "size": 6841
+  },
+  "Lessons/L19/Cargo.toml": {
+   "mtime": 1796213209,
+   "size": 89
+  },
+  "Lessons/L19/L_19.MP4": {
+   "mtime": 1796211411,
+   "size": 428265850
+  },
+  "Lessons/L19/prof/dp_board.py": {
+   "mtime": 1796213209,
+   "size": 1380
+  },
+  "Lessons/L19/src/counting.rs": {
+   "mtime": 1796213209,
+   "size": 2940
+  },
+  "Lessons/L19/src/dag.rs": {
+   "mtime": 1796213209,
+   "size": 3079
+  },
+  "Lessons/L19/src/fib.rs": {
+   "mtime": 1796213209,
+   "size": 4116
+  },
+  "Lessons/L19/src/lib.rs": {
+   "mtime": 1796213209,
+   "size": 908
+  },
+  "Lessons/L19/src/rod.rs": {
+   "mtime": 1796213209,
+   "size": 3398
   },
   "Lessons/L2/Cargo.toml": {
    "mtime": 1789983210,

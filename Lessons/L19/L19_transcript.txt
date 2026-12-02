@@ -1,0 +1,968 @@
+# Trascrizione AUTOMATICA (sherpa-onnx, parakeet-tdt-0.6b) di L_19.MP4, non rivista: contiene errori di riconoscimento. Formato [MMM:SS] testo.
+[000:00] lecture
+[000:02] We uh will uh
+[000:05] Uh
+[000:07] we will uh start talking about uh dynamic programming, which is a very popular topic. Uh
+[000:15] We are going to discuss about it for three, four lectures.
+[000:21] including today. Um okay.
+[000:25] So probably you already know something about dynamic programming.
+[000:29] uh by by the courts of the first year.
+[000:34] Uh but uh
+[000:36] probably you forget about uh most of the details.
+[000:41] uh so it's uh worth uh to discuss uh the technique uh once again. So it it's a technique that i i in principle it's very easy to to apply. So uh
+[000:57] Well, uh it's uh very easy to apply, so it's worth knowing it. And uh yeah, once you know how to apply it uh well uh uh things becomes uh uh much uh much easier.
+[001:14] Okay, so.
+[001:16] Here we are.
+[001:17] So we have uh we have uh the uh Fibonacci numbers to compute. So e I mean, it's always the could you move uh a bit uh just because uh I'm ping ponging with my neck, but uh not needed today.
+[001:40] Okay, so we want to compute Fibonacci numbers and uh uh we want to do it uh efficiently.
+[001:49] And the the the Fibonacci numbers are defined by the four the the first the first recurrence over there and uh uh yeah we would like to compute them uh quickly. Okay, so the the recurrence essentially fixes the best uh the base cases which are f zero to zero, f one equal to one and then define the the generic nth number as the sum of the nth minus one number and uh the one uh
+[002:21] in its position n minus two. That these are the two Fibonacci.
+[002:27] This is uh the sequence.
+[002:31] goes on and grows very quickly.
+[002:35] And this is uh the code, the button code implementing exactly uh the above uh the above uh uh requirements.
+[002:46] So the numbers grow very quickly, okay? So so
+[002:52] will be soon in uh in the sequence where we have uh we have very, very big numbers.
+[003:01] This is the implementation, the Python implementation, which just implements the two base cases and then the Cartesie case using Ricards. So essentially we call the same function for n minus one and the same function for n minus two. We compute both and we combine them by algae.
+[003:22] So what's the complexity of this code?
+[003:26] Well, to evaluate the complexity of
+[003:32] of the code we uh have to uh write uh the recurrence defining the running time. So Tn is the running time uh of Fibonacci when once we ask her to compute the end number. Okay? And this is equal to what?
+[003:51] Well, it's equal to the time
+[003:54] So it's uh
+[003:58] It's uh constant time
+[004:02] If n smaller than or equal to one.
+[004:10] Otherwise
+[004:12] So basically it is cost and time.
+[004:16] If we we are not in the base case, then we have to call the Fibonacci number computation twice, and the running time of Fibonacci number n is equal to this call, the cost of this call, and the cost of this call. Since these ones are the same functions, then the running time of this one is defined by the same cost function.
+[004:42] But we are top primers twice. So this is equal to T n minus one plus T n minus two.
+[004:55] Plus some constant fact term here, which accounts for the cost of calling the function. So once we call Fibonacci, we pay something, something constant, but we pay something.
+[005:14] So if we exclude the
+[005:17] This one, no?
+[005:20] Then this one is equal to the definition of the F.
+[005:27] So the cost of computing the n Fibonacci number with this one is proportional to the Henfibonachi itself.
+[005:35] But those numbers grows very quickly, exponentially.
+[005:40] So this means the cost is exponential. Okay, it's two and roughly.
+[005:49] Okay? So the cost of computing that Fibonacci number is proportional with this function proportional to that uh Fibonacci number.
+[006:00] Okay, so pretty, pretty bad. Why is that bad?
+[006:06] Well, because if you use the the recursion tree to to draw what's going on with the cost,
+[006:16] You immediately see that
+[006:19] uh you have uh the Anfibonacci number to compute.
+[006:24] Then you call the Fimonacci function twice, one for n minus one and one for n minus two.
+[006:35] Each of these calls is a very big binary three.
+[006:44] in which you compute uh a lot of things.
+[006:47] And the cost of this one
+[006:51] So the cost of this one is almost the same of the cost of this one.
+[006:56] which is almost the same as the cost of this one.
+[007:01] So essentially, uh once one code gives us uh two codes
+[007:09] in which both are making very small progress with respect to the paramount.
+[007:19] And both we expect to be very expensive. So one call gives us two very expensive calls whose cost is similar to our call.
+[007:32] to our cost. So essentially very small progress moving the children to very big subterrans, very expensive. Okay? So we are confusing a lot. And that's why the cost is exponential. Now let's observe something more.
+[007:55] If we expand these nodes
+[007:59] once uh one level more. Then we see that here we call n minus two. Here we call for n minus three. Here for n minus three. Here for n minus four.
+[008:12] So observe that
+[008:15] Not only the
+[008:17] The cost of the subtree is big.
+[008:22] But we are also wasting a lot of time.
+[008:26] Why? Well, because uh the same thing s thing sa the same thing is computed uh more than once.
+[008:38] Particular
+[008:40] Uh we ask for the n Fibonacci number and the n minus one Fibonacci number only once.
+[008:49] But we call for the A minus one, minus two, twice.
+[008:56] Then the end manuscript
+[008:58] He's asked that how many times?
+[009:01] One p and one tear.
+[009:04] Okay, indeed. If you expand a bit
+[009:12] M minus three.
+[009:13] Okay.
+[009:16] And then we have uh four times four n minus four and blah blah blah.
+[009:21] So many times.
+[009:23] Can we so so what what these uh calls uh are uh asking for?
+[009:31] Well, this one uh is asking for the connection number n minus 2.
+[009:36] This one uh is asking for the same number.
+[009:41] So assume that uh for this we go only compute the number.
+[009:48] This one
+[009:51] Will not need to recompute the number if we are so kind to store the value somewhere.
+[010:00] Okay.
+[010:02] So the same problem
+[010:04] is computed the solution for the same problem is computed twice.
+[010:11] Indian.
+[010:14] But actually this is just uh wasted time. Because if we are computing the same problem twice, maybe it's better to compute it only once and uh
+[010:29] and store the idea somewhere.
+[010:35] Okay, so let's imagine we are doing this. Okay, so.
+[010:42] We compute the Fibonacci number and
+[010:46] the enfibola number and we store it let's say mem
+[010:51] Fib is an array in which we store the answers. Okay? So here we compute the answer and we store it.
+[011:00] Then we do the same for n minus one.
+[011:05] Compute the answer and store it.
+[011:08] Compute the answer for m minus two and store it.
+[011:13] Okay.
+[011:14] Then once uh you call me and ask me the the Fibonacci number n minus two, I already comp pre-computed it and I already computed it in another call and I'm ready to give you the answer.
+[011:32] Okay, let's forget about this colour. This is the first colour. Okay? Let's forget about uh this.
+[011:40] But this one?
+[011:42] He already computed this correctly, this one no longer needs to compute the Fibonacci the Fibonacci number L minus two.
+[011:53] Why? Because it's already stored here. So get the answer and uh stop the recussion here.
+[012:00] So this actually is increasing the number of base cases by one. So we have
+[012:09] The base case in which we ask for the Fibonacci number zero, already pre-computed. Fibonacci number one, already pre-computed.
+[012:20] Generic Fibonacci number, if it is already computed by someone, then it's ready for you.
+[012:28] Okay, what does it mean s well, it means uh that uh here we have a s big big sub trees here.
+[012:36] But if we store, then
+[012:39] User
+[012:44] Mem.
+[012:45] Fib and we can forget about these satries.
+[012:51] Well, here we have another very big subtree.
+[012:55] And here the same.
+[012:58] Okay.
+[013:02] Well
+[013:03] Forget about how to compute these.
+[013:06] These
+[013:08] And this?
+[013:11] already removed.
+[013:14] These
+[013:16] doesn't need to be computed.
+[013:19] anywhere. Okay? What does it mean so? It means that its big subtree is removed.
+[013:27] Okay, we stopped earlier.
+[013:31] Good. What about n minus four?
+[013:39] Well, n minus four, right?
+[013:41] appears first here.
+[013:44] Okay? So just remove its subtree because it's uh
+[013:52] It's uh here.
+[013:55] Okay.
+[013:57] Forget about this.
+[013:59] Here we have n minus five.
+[014:03] The subtree of n minus five can be removed because n minus five is here. So what's the pattern? Well, the pattern is a very long chain n minus one, n minus two, n minus four, five, six, and so on.
+[014:19] Very long chain here. Each node has a right child uh a right uh child yes, which is uh which occurs all also in the chain
+[014:36] On the right on the left.
+[014:38] What does it mean? It means that the sub tree of this node is empty. So this node is a leaf.
+[014:46] So if we plune away
+[014:48] All these notes?
+[014:51] Then uh we have a long chain on the left with all the numbers, and the right child of each node is a leaf.
+[015:04] Zeriff, because the number we would like to confirm there is already present uh in the log chain.
+[015:12] Indeed, the drug chain contains all the drawboards.
+[015:16] Is this convincing?
+[015:19] Okay, so we go down up to zero.
+[015:24] And one.
+[015:26] and two, and this is the long chain.
+[015:30] In between.
+[015:33] Let's uh make a longer chain.
+[015:37] Okay.
+[015:42] How many nodes do we have in this tree?
+[015:47] How many notes?
+[015:59] Yeah.
+[016:02] Uh yeah, so let's uh say order.
+[016:08] Okay, so the running time of this algorithm is uh
+[016:12] Uh ordinary.
+[016:14] Okay, we started the
+[016:17] say, okay, this is precomputed by some somebody, storage it here. We have this precomputed, storage here, and so on. Okay, so essentially what we are building is uh a
+[016:32] An array.
+[016:34] Okay? But notice that while we
+[016:39] Besides
+[016:43] We are traversing this one now. So the first number we are computing
+[016:48] Really computing is this one, so the last one.
+[016:52] Okay? So we start from the root, go left.
+[016:57] Go left, go left, go left, till we reach these two leaves.
+[017:05] With these two needs, we compute this one.
+[017:09] And this one, go left, it's already computed because it's two.
+[017:15] Four, we compute four, three is already computed, five, and so on. Okay? That's the way actually we compute everything.
+[017:25] Okay.
+[017:30] So this approach is called the top-down approach.
+[017:35] The idea is to observe that we have we are computing the answers of many sub-problems, many of them.
+[017:48] But actually the number of these things are problems is very small.
+[017:53] most of the cases and computing a lot of sub-problems.
+[017:58] But most of them are
+[018:01] Mo only few of them are are distinct. So a good idea is to memorize what are the answers for these few sub problems and then every time you ask me to compute a sub problem, I already have the answer. The easiest way to memorize something is uh in a array.
+[018:22] Store an array.
+[018:25] For example, since uh so what's what's the array is telling me?
+[018:30] Well the array is telling me what's the sub-problem.
+[018:35] Okay, the the identifier of the subcompact.
+[018:39] In this case, the sub-problems are easy to to be identified with a number. N Fibonacci number, n minus one, and so on.
+[018:49] There are problems in which you don't have just one number, you have for example pairs of numbers.
+[018:56] And then uh you need uh a table.
+[019:00] There are cases uh sorry so in in both cases uh you have uh numbers that goes from zero to something like n.
+[019:10] In two D you have uh two indexes that goes from zero to the maximum possible values that those indexes will have. There are instead cases uh in which you don't have such a property. So the identifiers for the subproblems are not bounded
+[019:30] From zero to some va value. In those cases, you can do exactly the same things by storing everything for the identifiers of the sub-problems into an hash map. You give to the hash map the identifier and you get the answer. If there is no answer, it's time to compute the answer for this these sub-problems.
+[019:51] Okay?
+[019:53] So essentially identifier for the sub-problems in most of the cases they identifier just uh
+[019:58] The value from zero to sine.
+[020:01] Value.
+[020:02] Uh like the size of uh pen in this case uh
+[020:07] Or, for example, the capacity and the number of items in the knapsack are two dimensions that are from zero to
+[020:16] Capital T um
+[020:19] zero to number of items and so on. We usually accept the case, but uh we are not actually limited in any way.
+[020:27] This uh
+[020:28] Property is just a limiting.
+[020:32] possible it is and we can store uh everything in a in a table.
+[020:38] indexed by the indexes of the subcomp.
+[020:42] In general you can use whatever you want, store everything into an HMA. The only the only thing that you have to prove yourself
+[020:53] Is that there is a way to take taking two sub-problems to combine them to get the answer for a bigger sub-problem?
+[021:01] And the number of distinct sub-problems you have to solve is more.
+[021:05] So even fitting some.
+[021:09] And usually the number of distinct subproblems is what uh is giving you the complexity.
+[021:16] Your solution.
+[021:18] Okay? So, here is the top-down approach. So, everything you need to do is define the recurrence.
+[021:26] In the case of uh I don't know if you want to have but it's pretty easy because
+[021:31] the definition of what you have to compute is exactly
+[021:35] uh what you have to compute, so it's the current itself.
+[021:41] And then uh you just uh
+[021:45] So you need the
+[021:47] And then you define the recurrence, and once you have the recurrence, you implement
+[021:54] The records.
+[021:56] See your way. Base cases.
+[022:00] Viner.
+[022:02] call uh the function itself recursively.
+[022:06] The only difference is that you use uh a table, in this case just a an array, because you have
+[022:14] The problem is
+[022:15] It's one D.
+[022:20] It's a sentiment that you want to fill up.
+[022:23] Any time you pre you you compute the answer of a subject
+[022:29] Or a new sound.
+[022:32] Because why? Well, if the current sub-problem is still none, means nobody computed it, then compute
+[022:44] problem and story.
+[022:47] for the future.
+[022:50] No matter what, if it is already computed, just don't call it retarget. If it was not computed, save it and in any case retire.
+[023:01] what's stored into the
+[023:07] People.
+[023:09] Okay? So this uh is essentially what uh gives us uh this uh
+[023:15] Turn it.
+[023:17] Those we call a e
+[023:19] N minus one, n minus two, blah, blah, blah, with each year two base cases.
+[023:24] M equal to two is equal to
+[023:27] Uh one plus zero, one
+[023:31] then uh three is equal to what we already just computed plus one.
+[023:37] four is what we just computed plus m two and so on.
+[023:43] So it's called top-down because we traverse literally top.
+[023:48] from the route to go down and
+[023:51] and get the answer. So uh the transforming the recurrence
+[023:59] into code is pretty easy. You just implement the recurrence and add
+[024:07] Nothing though.
+[024:08] So all the the difficulty of writing solving a problem with dynamic programming is to write the records.
+[024:18] Once you have the recurrence, what what does it mean having the recurrence? It means that uh
+[024:23] You want to solve your problem recursively.
+[024:27] By asking
+[024:29] Uh two or more.
+[024:32] are problems.
+[024:33] and combine them in some way.
+[024:36] In case of Fibonacci number, what you have to do is to say, okay, how if I want to compute the n Fibonacci number, what do I I need? I need the answer for this chart problem, n minus one.
+[024:49] The answer for these sub-problems and a way to combine them.
+[024:53] The way to combine them is just adding the two.
+[024:58] Okay.
+[025:00] So once you define
+[025:02] Uh the recurrence done.
+[025:09] the answers into a proper data structure.
+[025:15] could be nash table always, but sometimes it's better to use uh
+[025:20] uh to use uh an array uh or a two D array just because of
+[025:26] Time.
+[025:27] Uh and uh yeah, just uh do the recursion like this.
+[025:32] If the subproblem is not already computed, compute it and store, otherwise just retire.
+[025:39] Nothing more, okay? Transforming the recurrence into a code is pretty easy.
+[025:45] 'Kay.
+[025:46] Yeah?
+[025:50] Okay.
+[025:52] So let's see how does uh this so the the the running time of this uh is clearly uh linear.
+[026:02] Why? Well, because of the three
+[026:05] We just observed, there is a long chain
+[026:08] uh with n nodes and n siblings.
+[026:13] for each note.
+[026:17] Okay. How does it compute? Well
+[026:20] It starts from uh here.
+[026:25] and say I would like to compute the Fibonacci number in position ten.
+[026:31] I don't have the answer. I need to compute the Fibonacci number in position 9 first. Oh, I don't have the answer. I need to compute the Fibonacci number in position 8.
+[026:43] Oh, I don't have the answer and blah blah blah. Okay? A lot of uh times I'm saying I don't have any answer. Till the end uh here we show.
+[026:53] Very easy. It's a base case. I have the answer and the answer is uh
+[026:58] Uh zero.
+[027:01] Actually, now our code is so easy that we didn't even store the answer. But let me write it just for convenience. And then.
+[027:12] One.
+[027:15] Okay. Then I
+[027:18] I I conclude the current recursive call and then I go back. The previous recursive call was asking me for two
+[027:30] Okay. Now I have the answer for this, I have the answer for this, let's compute this.
+[027:37] Okay, which is one.
+[027:39] Then I have the answer of both I have the answer of what I need, I have the answer of what I need, I have the answer of what I need, I have the answer of what I need twenty one uh thirty four
+[027:55] And uh uh f five five
+[028:03] Okay.
+[028:06] is this uh efficient way to compute the Fibonacci numbers.
+[028:11] linear time, but uh if you if I ask you to implement the computation of Fibonacci number, would you do like this? So you start from the last number and keep saying I don't have the answer, go back, yes, I have the answer, come back with recussion.
+[028:31] Of course not, especially because Python would stop you doing this because you you cannot have too many uh repartee calls waiting for the other ones.
+[028:47] So
+[028:49] Actually, would be mad to compute the Fibonacci number for a high number because the Fibonacci number are growing pretty quickly and
+[029:00] Yeah.
+[029:01] would have just a very very big number for nothing. But in any case uh you will never do ideas in precarious because it's very expensive. But actually a better approach would be to start from this one and do
+[029:19] Observe what uh the function is doing and do it more uh more quickly and directly. So first compute this, then this, then add the two, add the two, add the two and so on. This approach is called bottom up, because we start from the bottom of the tree and we come back to the root. Okay? In practice we always use uh this approach.
+[029:47] What actually we are doing here is
+[029:50] Uh define the recursion, the recurrence, then immediately translate the recurrence into changing a table.
+[030:00] So we get the rules for changing for computing the entries of a table.
+[030:06] And then we uh traverse the table, usually from left to right, top down, and we fill the table completely.
+[030:18] The one delays uh will start from the beginning and just go left. Uh right.
+[030:25] I realized this semester that I'm not able to distinguish right and left.
+[030:32] Uh okay, so from left to right.
+[030:38] Left to right, bottom up, so top down if you have a 2D matrix. Okay?
+[030:47] The Fibonacci number uh recurrence, apart from the base case, is Fibonacci number n is equal to Fibonacci
+[031:00] Number M minus one plus Fibonacci number.
+[031:05] M minus two. Okay? This is the recurrence which is for free in this particular problem. This recurrence is for free.
+[031:17] And you can.
+[031:20] once you have the recurrence, compute it top down by using the following the the above approach. But the bottom up approach consists in just saying, Okay, I have a matrix, let me call it uh M
+[031:37] such that the entry in position n is equal to the the entry in position n minus one plus the entry in position n minus two.
+[031:53] So why do we so so I have a ruler to update there there.
+[031:58] Once I have the rule to update the the array, I know that it's bottom-up approach, which means that I starting from the lowest, smallest pro possible uh indexes, smallest possible sub properties. I feel these entries and then for each entry I know I have a rule which tells me how to compute
+[032:23] a particular entry knowing that a smallest sub-problem has been already completed.
+[032:35] Well, this is dynamic programming, end of this story.
+[032:39] Not in it.
+[032:41] Uh if it's a two D matrix, usually the entry in uh certain uh row depends on the values before
+[032:56] and the values are in uh the previous uh rows.
+[033:01] Joke.
+[033:03] Yeah.
+[033:04] It's not always the case, but most of the time you need to consider, for example, this entry, this entry, and this entry.
+[033:12] Okay? Or an entry here and an entry somewhere here.
+[033:19] And usually that's what we need.
+[033:23] And that's also why I can compute the matrix using uh linear space, not quadratic space.
+[033:34] can just remember the previous row and the current row.
+[033:40] Okay, so the bottom-up approach is exactly what I explained. Uh so once you have the recurrence, you transform the recurrence into uh accesses to a table.
+[033:54] And then you write just the program that initialize initializes this table.
+[034:04] And then starts from the leftmost position and uses the formula to update the row.
+[034:16] Usually there are some basic cases that you have to fill on separately.
+[034:24] So this is the general case, as you say. These are the
+[034:27] uh base cases.
+[034:31] The formula here could be more involved, like mean of these, max of depth, and so on.
+[034:40] Just update the entry, considering the entries over the previous already computed entries.
+[034:49] What is this? This is the requirements made a table. Nothing more.
+[034:57] So the most difficult part when you have uh uh identified the recurrence it is is to transform parentheses into brackets. Okay?
+[035:10] So the recurrence is with parenthesis because it's a function.
+[035:15] And uh you have to transform in brackets because these are accesses to a table. Nothing more. Okay? You agree? More or less.
+[035:28] Uh he missed the far end.
+[035:33] So what's the time? Well, linear time, linear space.
+[035:39] Okay.
+[035:40] Linear time.
+[035:42] A linear space. Usually it's a linear
+[035:48] Time in the size of the table you are using.
+[035:53] And sometimes you can do it always in linear.
+[035:58] Space, okay? But for sure you can do it in a space which is proportional to the size of the table.
+[036:07] 'Kay.
+[036:12] So essentially dynamic programming e dynamic programming is uh
+[036:19] It's divide and conquer approach plus memoization. And we can use the the two together once we re realize that the number of sub-problems we have uh to uh to compute uh is actually the the number of distinct sub-problems we have to compute uh is small.
+[036:41] In divide and conquer approach uh you just can't say anything about uh how many distinct problems we have. Usually the number of distinct subproblems we have uh is proportional to the complexity we with each. For example, if I I give you a an array to sort with merge sort, you can't say anything about how many distinct possible subarrays uh I have to sort. Because uh
+[037:07] The number of arrays I have to sort depends on the numbers which are there. So usually all the sub-problems are different from each other. But potentially, if we would have uh some way to to reduce the number of possible uh these things, some array to sort, uh we could do better. Okay?
+[037:32] Okay.
+[037:33] Here we are.
+[037:36] So the question is, is uh dynamic programming uh magic? So you can uh take an exponential uh running time algorithm and transform it into linear, transform it into quadratic and so on. So it's uh if you can apply dynamic programming.
+[037:56] That's the end of the story.
+[037:59] Usually no, it's not the end of the story, it's just a technique that it's uh exploiting the fact that you have few distinct sub-problems to solve.
+[038:10] Okay? And you can exploit this in order to get a complexity which is proportional to the number of distinct sub-problems you need to solve.
+[038:23] Like in this case, we had n distinct sub-problems to solve.
+[038:30] And we were using a super inefficient algorithm that was recomputing every problem many, many times.
+[038:42] And dynamic programming is able to observe that wait a s wait a second, there are just n distinct sub problems to compute, we need just n entries into a table
+[038:55] to store the answers.
+[038:58] Final uh finally you you you will uh obtain uh the number we are we are computing.
+[039:06] and fibonacino.
+[039:08] And uh what does it take to move from exponential to linear, just uh the space of the table?
+[039:21] So if you have uh a problem that takes exponential time, you observe that there are few distinct uh sub problems to solve.
+[039:30] Use dynamic programming, you reduce the running time to something which is proportional to the number of distinct programs. Is this the end of the story? Well, no, it depends on the problem you are solving.
+[039:44] There are cases, many cases, in which actually a faster algorithm exists which is exploiting more properties rather than just observing that there are few distinct subproperties. Which is the only thing dynamic programming is exploiting. Okay?
+[040:05] For example, what's the fastest target to compute the end Fibonacci number?
+[040:28] Yes, but the number, which is the golden uh ratio, is not uh an integer.
+[040:35] So potentially you can compute it uh
+[040:39] Efficiency with the formula.
+[040:41] But actually uh you need a real number.
+[041:02] No.
+[041:04] Yes.
+[041:06] Do you know how to do it?
+[041:11] So you know how how what's the precision you need.
+[041:38] one direction is the volume
+[041:41] Okay.
+[041:50] Space you can compute.
+[041:52] Okay, and then what you need.
+[041:55] And that's certainly.
+[041:58] Ah yes, what's the
+[042:03] How to multiply in the spectral space. And then you have to repeat.
+[042:12] So it's uh something like uh X.
+[042:16] Whatever it is, let's call it to V. Maybe it's better. It's a vector.
+[042:22] To the
+[042:25] to the N, right?
+[042:34] I don't know, I'm trusting you.
+[042:37] Because I know a better uh better approach.
+[042:41] She's easier to understand.
+[042:47] So you d do you know uh what D is?
+[042:52] No, B to the N do we know. Do we know do we know also B to the end?
+[042:57] Efficiently. So efficiently means uh logarithmic time.
+[043:05] So I have a constant A I want to compute A to the N.
+[043:10] A to the N.
+[043:13] Well, A to the N can be computed uh with uh uh divide and conquer approach.
+[043:20] Because you can uh split it into n divided by two.
+[043:25] times n divided by two, if n is uh even or a to the n divided by two times a n divided by two times a otherwise.
+[043:42] What does it mean? It means that you ask a personally these one?
+[043:47] Once you have the number, you do it
+[043:52] And look at this.
+[043:55] They say me uh time set.
+[043:58] Okay.
+[044:00] n divided by two, then you ask n divided by four, n divided by eight, blah blah blah till you reach uh one and then uh
+[044:16] So how many times, how many modifications do you need?
+[044:20] Logic.
+[044:23] Okay.
+[044:33] Okay.
+[044:36] So b to the n, even if it is a vector, can be computed uh in this way.
+[044:42] Okay. I don't know if V is the same thing, probably it is, but actually the faster way to compute uh the enfibranch number is uh to uh remember this matrix here.
+[044:58] This matrix consists in Fibonacci number two. Can you see this? This is the Fibonacci number two.
+[045:07] Well instead this is Fibonacci number one, no, and this is Fibonacci number one.
+[045:14] Of course there is no difference in the ones, but uh you can think about this. Okay. Bonachi number two, one, one. Evibonachi number zero.
+[045:24] Then, if you multiply these by itself, you will obtain uh the Fibonacci number uh three, Fibonacci number two, Fibonacci number two, and Fibonacci number zero. Uh no, Fibonacci number one.
+[045:44] Okay. So every time you multiply by itself, you increase this by one.
+[045:50] And is uh
+[045:52] by one and this by one as well.
+[045:58] A to the one is this one. A to the two is this one plus one plus one plus one and plus one. So the indexes.
+[046:06] And so.
+[046:10] Uh so it's easy to prove uh that this is the case by just uh producing this one.
+[046:19] So in general eight eight benef n is equal to this one, which means that you can compute the n fibrancy number just by looking at this two.
+[046:29] One of them.
+[046:31] Okay.
+[046:33] Are we with men?
+[046:35] You don't fastly, just multiply this one by a and this will become m plus plus two, m plus one, m plus one, m.
+[046:49] Okay.
+[046:52] So the N Fibonacci number can be computed by computing the n power of this matrix, which is essentially a constant because need few multiplications. So you can use the previous approach by based on the number uh uh based on the body and conquer approach. And then uh you get the N Fibonacci number in logarithmic time.
+[047:16] Okay.
+[047:17] Assuming uh that uh the multiplications are uh cheap, something which is not uh actually true in general because the numbers are growing uh pretty quickly.
+[047:30] Okay. So this is uh to say what?
+[047:34] This is to say that uh once you have uh a solution program dynamic programming solution for a problem, doesn't means this is the fastest possible solution. This solution is using just the fact that you have repeating distinct sub-problems.
+[047:53] Then from that point to the best solution, well, we don't know. There may be different uh completely different approaches like this one which are much faster. So from naive to linear we get an exponential improvement. From dynamic programming to this one we have another exponential improvement from linear to logarithmic.
+[048:18] Which comes from a different, completely different approach.
+[048:22] Questions on these?
+[048:30] Okay.
+[048:35] Yeah, already said.
+[048:38] Uh okay. Let me
+[048:41] uh show you this uh problem.
+[048:46] Okay, this problem i consist in uh the following. How many binary strings
+[048:55] Of n bits.
+[048:58] Do exist which have no two consecutive zeros.
+[049:06] So I'm interested in all the binary strings of length n.
+[049:12] which do not have
+[049:16] Uh two consecutive zeros.
+[049:19] For example, the number of strings of lag three without two consecutive uh
+[049:27] without two consecutive bits set to zero are zero one zero zero one one one zero one one
+[049:36] So now let me skip this, otherwise you see the answer.
+[049:41] Okay.
+[049:43] So is the problem clear?
+[049:45] No two consecutive zeros. Okay, let's stop uh like five minutes so you can think about the possible approach.
+[049:53] What you need to do? Well, you need to
+[049:56] Think about the problem.
+[049:58] with few examples.
+[050:00] Define recurrence.
+[050:04] Then say how to solve the recurrence.
+[050:08] Usually when you have the recurrence, you already have the
+[050:13] final solution because
+[050:16] Either top down or bottom up.
+[050:22] No, no, the number of solutions. So the number of sub uh strings of length n
+[050:31] such that uh
+[050:33] Uh such that you can uh so such that there are no packs of consecutive zeros.
+[050:42] So how does it work? You have to define the requirements.
+[050:47] What has the recurrence to bind? The recurrence has to find the solution for
+[050:54] a certain sub problem uh sorry a certain problem
+[050:59] using the solution of smaller sub-problems of any size.
+[051:06] You are free to decide to choose any sub-problem.
+[051:10] The only request is that it has small alert sites.
+[051:14] So it's like dividing and conquer, of course.
+[051:17] Exactly the same.
+[051:20] So you define the recurrence using the same approach.
+[051:24] The only difference is that later you exploit the fact that there are few distinct subproblems.
+[051:33] So now what are the problems?
+[051:36] The the the original problem is number of substrings of sides n that satisfy the property.
+[051:44] What we can use? We can use the number of strings.
+[051:50] of smaller length.
+[051:53] Because we ass we can assume we have the answer for all of them.
+[051:58] So for n is smaller n we have the answer. This is what we can assume. And what we want to do is to obtain for uh the answer for sides.
+[052:12] Okay, this is what you have to do.
+[052:14] Define a recurrence.
+[052:21] Let's uh take uh five minutes.
+[052:34] Oh yes.
+[052:37] We will uh we will uh see once you define the recurrence.
+[052:50] Yes, this is a communal problem.
+[052:52] So you can use the communator approach.
+[052:56] Um
+[053:01] So the number of uh distinct uh strings uh binary strings uh is uh
+[053:08] To the end. Now this is not working anymore. Perfect.
+[053:23] Yes.
+[053:26] Hmm?
+[053:27] That's why no one.
+[053:29] Then I say, okay, let's see the screens and
+[053:38] We shall zero zero.
+[053:42] So it's two to the n minus two, okay. Then with minus, and let's see the number of strings which are one, zero, zero, and the sum. Which is minus two to the n minus three. Let's see. No, because in two min n minus three there are all also strings which are contains the the the second
+[054:07] Okay.
+[054:13] Double in card, double double.
+[054:16] Double counting for sure, I guess.
+[054:31] uh
+[054:40] Something plus two, check it's uh two to the end minus, and you do a summation with
+[054:50] Okay, so so in uh com combinatorics uh combinatoric problems what usually what you want uh you what you can do are following two approaches. One is to count uh exactly what you would like to do.
+[055:06] And the other so you you say okay me in this case holds
+[055:11] th this property ruling, so I can do this, this and that. The other approach is what you are following now. So you start for for the wool and you are removing the cases which are wrong.
+[055:34] Yes, but it's not enough uh to say, Okay, the first two is an error and then everything.
+[055:42] You can put the error in any position and then it may occur many times.
+[055:48] So it's a nightmare, I guess, to exclude all the cases which are wrong.
+[055:56] But if you think in terms of dynamic programming, maybe.
+[057:43] Okay, any idea?
+[058:04] The rest was beat something as one.
+[058:08] So you you cannot either at zero or one.
+[058:13] Okay. Or one node.
+[058:20] Anybody smaller than that?
+[058:21] Okay, what I see.
+[058:29] Let me
+[058:32] Let me see if I understood, but I start from the right.
+[058:40] So we have uh I want to build uh a binary valid binary strings binary string of
+[058:50] Huh.
+[058:52] I have a binary string of length n. Okay?
+[058:57] I want to be a deep.
+[059:00] So there are two ways.
+[059:02] to build it.
+[059:04] Uh the first way is to say okay.
+[059:08] Uh let me add a zero at the end.
+[059:13] And the other way is to
+[059:17] Uh to say
+[059:22] The other way is to say no, I don't want to add a zero at the end. I want to add a one at the end.
+[059:31] If you do like this,
+[059:34] Then uh you have uh
+[059:38] is three dot net n minus one.
+[059:41] And then I was saying before that.
+[059:44] n minus 1 here
+[059:48] So
+[059:53] So if you know how many strings with with the property of length n minus one
+[060:02] Then any of them can be inserted here.
+[060:09] Very nice.
+[060:12] Any valid string that satisfies the property can be inserted here.
+[060:18] with length n minus one of course.
+[060:21] Okay.
+[060:25] So
+[060:27] So M N
+[060:30] The number of strings satisfying the property of length n are equal to m n minus one.
+[060:41] Because why? Because of this.
+[060:48] Plaster?
+[060:50] the number of strings that are coming from this part.
+[060:57] Okay? So depending on the last bit I have
+[061:01] This or that.
+[061:04] How many things can I put here?
+[061:14] M n minus one.
+[061:22] If I take any of these
+[061:26] Did I put that string here?
+[061:31] It may be either valid or not.
+[061:35] Depending on what?
+[061:39] If it ends on zero, it's wrong, so not valid. If it ends with one, it's valid.
+[061:45] So how many of them do we have?
+[061:48] Volume once.
+[061:55] So clearly I don't want to put four of them, right?
+[061:59] I want to put only the one that ends with a one.
+[062:03] Because the one that ends with uh zero are here, but are not valid with at least uh uh the here. Because there isn't zero and another zero, so it's uh never. S does not satisfy the object.
+[062:20] Okay. One hard way to think about this would be to say, Okay, let me count how many valid one
+[062:31] are ending with a one, I subtract them from this number.
+[062:38] This number.
+[062:39] And I uh
+[062:42] Will uh get the number please.
+[062:46] This is the art of approach.
+[062:48] The easy approach is to force what we want. What do we want? To end with one.
+[062:55] Okay, so instead of saying I want the strings to put there only the one with the one, just
+[063:16] Yeah, battery was at zero, that's why I was
+[063:20] Okay.
+[063:22] If I put a one here,
+[063:38] Yes.
+[063:40] Mm.
+[063:42] n minus two.
+[063:48] Is this convincing?
+[063:55] Let me say it again now.
+[063:58] Uh no. First let me uh say what happens if I want to build uh a uh just uh any binary string.
+[064:09] What's a way to say I want uh to be to count the number of binary strings?
+[064:16] Well, the number of binary strings uh
+[064:22] A number of binary strings can be obtained
+[064:27] By saying the following.
+[064:30] Okay.
+[064:36] Not so carry anyway.
+[064:39] Uh yes.
+[064:44] How many binary strings do we have?
+[064:47] Well, let's take any binary string of length n.
+[064:52] Well let's build one of them.
+[064:55] There are two possible ways to build uh this three-convex area. The first one, first way, is to end with zero, the other one is to end with one.
+[065:06] How many various things do we have? Well, we have M here.
+[065:14] minus one and M minus one here.
+[065:21] Let's call it B, which is uh different from M. So B is i B n is equal to B n minus one
+[065:32] Two times.
+[065:35] Okay? And the base case uh is B one is equal to two.
+[065:44] If you if you solve this one, no?
+[065:49] Well, you get that B.
+[065:52] n is equal to two n.
+[066:00] we rediscovered something which is actually
+[066:06] Very well known.
+[066:08] Okay?
+[066:11] So all this is saying, well, it's saying that if you end with one, you have two n minus one.
+[066:19] with zero you have another two n minus one which together gives to the n.
+[066:26] Okay.
+[066:28] What's the difference here?
+[066:31] Well, the only difference here is that take all of them with one.
+[066:37] But you can t not take all of them if it ends with zero, because you may introduce an error. If there isn't zero here, it must be preceded by a one.
+[066:51] Always.
+[066:53] Which means that you cannot select any of them. You can select any of them but of shorter length, n minus one.
+[067:05] Okay.
+[067:06] Is this convincing? Okay, so n minus one equals n minus two.
+[067:14] Okay. We can use the learning programming to solve this.
+[067:19] Or we can observe that actually this is the same as
+[067:31] Uh n
+[067:39] It's the same regardless.
+[067:49] No, Stefan Burashina.
+[067:52] Yes.
+[067:56] Yeah, indeed I was pretty sure about what uh
+[068:01] Okay?
+[068:04] Yeah.
+[068:05] So if you want you numbers once again.
+[068:11] Uh what about this?
+[068:15] I have a two times n board and a dominance data.
+[068:21] of size one times two.
+[068:24] Okay? How many ways can I so many tiles there exist of this board with that domino?
+[068:36] In which way can you put a dominoes? Well, you can put a dominus
+[068:42] Vertically.
+[068:43] Oh no.
+[068:45] Two horizontally.
+[068:49] How many of them are there?
+[069:04] Yeah, essentially you do the same as before, because the end uh you consider the end, so the end can be two dominoes like this.
+[069:15] How many left?
+[069:17] and minus two.
+[069:19] Or you can put one like this, how many left n minus one.
+[069:25] So if you know the number of ways.
+[069:30] Uh of
+[069:32] N minus one.
+[069:35] Plus
+[069:37] n minus two.
+[069:40] Okay.
+[069:43] Exactly the same answer.
+[069:44] What does it change from before?
+[069:48] Which gives so th th this doesn't mean that the number of ways you uh can tile this uh board is the L Fibonacci number.
+[070:00] Because the difference uh is in the base cases.
+[070:04] So indeed uh if you have uh w one
+[070:09] Then it's one.
+[070:14] If you have W two, then it's what?
+[070:19] two ways. So
+[070:21] So it's the same.
+[070:23] Maybe the the previous one is not the same.
+[070:26] So what uh I was trying to say is that if you see this recurrence doesn't mean that it's the nth Fibonacci number, it could be n minus one, n plus one, depends on the starting on the starting uh
+[070:40] Um
+[070:42] Based on this.
+[070:49] Do you have any questions?
+[070:53] Okay.
+[070:55] Road cutting.
+[070:57] This is uh a problem coming from the Cormann uh Cormann book.
+[071:04] The problem is uh uh
+[071:07] Is as follows You have a still
+[071:14] Barra di Fedro.
+[071:16] uh and of length n, and you have uh pieces of any possible length n. So you can cut this steel rod into many pieces of many different possible lengths.
+[071:35] Any length from one to n is a valid length.
+[071:39] For each length one, two, three, four, five, six, seven, eight you have the corresponding price. So if you cut the r the rope and you get the piece of length one, this piece can be sold at one dollar.
+[072:00] If you have a piece of length two, then uh you gain more because it's five.
+[072:07] Okay.
+[072:09] So you can decide who's who's
+[072:11] Cut diesel into pieces as you wish.
+[072:17] different lengths
+[072:19] Benny.
+[072:21] Uh deep.
+[072:24] What you have to do is to maximize the revenue.
+[072:29] So for example, if you cut like this three,
+[072:34] Uh no, it's length n, so
+[072:38] Um,
+[072:47] Main till where
+[072:51] It's still our language model.
+[072:53] Uh
+[072:55] Okay. Uh the length is not divisible by the number of squares is not divisible by n.
+[073:02] So I don't know how what's the
+[073:05] The lag one.
+[073:08] Uh anyway.
+[073:12] So let's say it's length uh two, okay? Each piece uh is length two squares. So then you split at this, this is uh L equal to one, then you split at this, this is L equal to two, then you split at this once again, uh it's L uh equal to one. So far they gain uh so the revenue is uh
+[073:34] One
+[073:37] One plus
+[073:41] five plus one and so on. Okay?
+[073:46] So you cut in pieces like this and then you get uh
+[073:50] There are a new idea.
+[073:54] Okay.
+[073:58] How can we compute uh the maximal revenue?
+[074:08] Well, we have to define a recurrence
+[074:11] For
+[074:14] Ellen?
+[074:17] Which is the maximum possible revenue of a still road of sides N
+[074:24] And you have to express this in terms of combination of optimal solutions for smaller steel rod.
+[074:37] Shorter steppe.
+[074:40] Any idea?
+[074:47] How do we reason? Well, we reason like before.
+[074:55] So
+[074:56] computing uh the number of binary strings satisfying the property or uh tilings of the uh of the
+[075:10] Of the board. What's the reasoning? The reasoning was: start from the end.
+[075:19] Fixed the end
+[075:22] And then take the shorter part and assume this is for this you already have the answer.
+[075:32] Isn't it?
+[075:34] Okay, so if we take uh a
+[075:37] Steel rod of length n.
+[075:43] How can I
+[075:45] Say, okay, I'm okay with the l with the end.
+[075:53] Well, in the binary string was corresponding to adding one bit or two bits.
+[075:59] Here
+[076:05] What what are the possibilities you have though?
+[076:07] Well
+[076:10] Okay, what what yeah, what uh what uh so you guys put
+[076:15] Do what?
+[076:16] In the binary strings you were fixing the last piece.
+[076:21] What's the last piece? Either one wee
+[076:29] We don't know.
+[076:31] But the first word is some uh is some uh piece of some kind.
+[076:38] Which one?
+[076:41] What's our maximize the value? Okay, so what are the possible pieces? One.
+[076:48] Two, three, four, five, six, seven, eight.
+[076:56] Yeah, these are the possibilities.
+[077:01] Which one do we choose?
+[077:03] Do we want to put the length one at the end? Two, three, four? Well, this depends on the numbers we have there, and we don't know.
+[077:14] Okay, so we have to try all of them. What about if uh the last one is a piece of length one?
+[077:21] Okay. If the piece the last piece uh
+[077:26] Uh so we fixed the last piece, right?
+[077:32] What if last
+[077:36] Peace.
+[077:38] is L equal to one.
+[077:42] What's the overall revenue?
+[077:52] Okay, so it's uh price
+[077:55] Of one
+[077:58] Plus
+[078:03] Are you awful?
+[078:07] N minus one.
+[078:11] If L is equal to two, well, price of two plus R of N minus two.
+[078:23] Which one uh is the best one for you?
+[078:28] Yeah.
+[078:29] Marks of what? This one, this one?
+[078:35] This one not, and so on.
+[078:38] Okay, so being general, so let's generalize a bit. It's price of n
+[078:46] Plus, I would say
+[078:49] n minus n.
+[078:53] Okay.
+[078:57] So let's say, okay, r zero is equal to zero.
+[079:06] Okay, because if you have a still size zero
+[079:11] Unless uh you are uh
+[079:17] Well, the let's say it this way. The revenue you can get is zero.
+[079:28] If the length is n, then you take the max
+[079:34] Of what?
+[079:36] Ah.
+[079:38] Uh
+[079:40] n minus l
+[079:44] plus P of L
+[079:48] For what? For any L
+[079:54] Uh in between uh
+[079:58] What?
+[080:00] Uh zero.
+[080:04] And maybe.
+[080:09] Okay.
+[080:13] Yeah.
+[080:19] Okay.
+[080:22] Okay, once we have this, are you with me?
+[080:25] Okay, once we are at this point, then uh there are many time.
+[080:31] Yeah, I agree, man.
+[080:33] is uh easy to be established.
+[080:36] Because we have uh that for every point we need uh to go backwards and test all the possible lengths. This means Squadron. Okay? If you translate this into
+[080:52] So these parentheses into brackets, uh it's essentially a for loop in which there is an inner loop to compute the maximum in between what I have to consider.
+[081:04] Two inner loops is quite a bit tough.
+[081:10] move one position backward and we have to scan everything that we just processed.
+[081:22] Okay.
+[081:24] So this is the solution. So one inner loop inside another inner loop.
+[081:30] Um
+[081:36] Okay. Questions?
+[081:47] Do we want to try to fill the table?
+[081:51] And the table is means one.
+[081:54] And they call the Estates one.
+[081:57] So essentially we start from this, set everything to zero.
+[082:04] including this one. And the other one are set to zero as well, but I'm not going to uh to so the complexity we already said is quadratic.
+[082:16] Uh all of them will be set with zero, but actually I don't need them.
+[082:21] going to rewrite all of them.
+[082:24] So we start with i equal to one, this position.
+[082:30] And I will attest a later.
+[082:35] Okay, the only possible length uh is uh uh
+[082:39] Zero or one.
+[082:43] So I can either take zero or one. What does it mean? It means that I uh
+[082:50] Yours.
+[082:53] This one plus the price of one, which is this one.
+[083:01] And now that's the only possibility.
+[083:05] So max of one or one is one.
+[083:10] Then next one.
+[083:12] Well, next one is either. Uh take this one plus one, it's two.
+[083:21] Or this one plus five is five. Max of the two is five.
+[083:30] Okay, wh while you are doing this, uh you can also remember what was uh the previous solution that was giving you the answer.
+[083:41] This is useful to reconstruct backwards the answer.
+[083:46] What does this uh arrow means? Well, this arrow means uh that uh
+[083:53] To compute this value, I need this value.
+[083:58] Okay.
+[084:00] No. Three.
+[084:03] Well, for three you have two options. Take five plus one six or take one plus five six.
+[084:13] Or take zero plus eight eight.
+[084:18] Okay.
+[084:20] So this one and this one. This one and this one.
+[084:24] This one in this one.
+[084:28] eight is the best one and you arrive from this position.
+[084:35] Now fourth position.
+[084:38] Not a deal.
+[084:40] Nine.
+[084:43] Then
+[084:44] Nine.
+[084:46] Ten is the best one, huh?
+[084:50] So if your steel is of length five,
+[084:55] Then what's the best solution? Well, the best solution uh is uh
+[085:02] This one.
+[085:04] And this one.
+[085:06] What does it mean, sir? It means uh uh
+[085:10] To steal.
+[085:12] Two pieces or length two to cut uh your um
+[085:18] Rote.
+[085:20] Five. Five is ten plus zero.
+[085:25] Nine plus one tenth.
+[085:28] Uh tafting.
+[085:31] Thirteen, huh?
+[085:33] Yeah, yeah.
+[085:35] Okay, to get uh
+[085:37] Oh. To get
+[085:41] Thirteen. We actually have two possibilities.
+[085:45] One is to have two, three, and the other is to have three, two.
+[085:52] Okay.
+[085:56] Let's use two and three.
+[085:58] Okay? Nothing changed.
+[086:01] Seven uh six uh six is seventeen or
+[086:07] Uh eleven or fourteen or sixteen, so seventy is the best result and uh is using uh this one.
+[086:22] Okay, please correct me if I'm wrong now.
+[086:25] could happen.
+[086:27] Is this okay so far?
+[086:29] Nice. Seven. Seven could be seventeen. All seventeen plus one. Eighty.
+[086:38] Easy, okay?
+[086:41] Hmm.
+[086:44] Eight, four,
+[086:47] Fifteen or sixteen or eighteen.
+[086:54] That's what eighteen.
+[086:57] is the best. You can uh direct from here or from
+[087:03] If you get from here, uh it's because uh you take uh uh
+[087:11] This one, so two, two, two makes ten plus uh this one uh which is uh three uh four eight okay so two two four
+[087:28] Okay.
+[087:29] Indeed the other one is four.
+[087:32] Uh four, two, two.
+[087:37] In the same way. Okay. Eighteen.
+[087:42] From this one.
+[087:45] Finally, eight. Eight is twenty.
+[087:52] Uh four.
+[087:55] Twenty order.
+[088:00] zero twenty or eighteen or twenty two
+[088:06] Twenty-two is from this one, right?
+[088:09] Twenty-two is the best so far. Eighteen, nine, twenty-one. So twenty-two.
+[088:18] is this one. So
+[088:22] This one.
+[088:25] Yeah.
+[088:29] Yeah. So twenty two is the final answer.
+[088:36] Mm-hmm.
+[088:39] Okay.
+[088:41] Um
+[088:44] Okay.
+[088:47] Once you have uh all uh your edges, then you compute the solution going backward, as we have seen before.
+[088:58] Okay.
+[088:59] Before uh we conclude, let me
+[089:04] Uh tell you a problem which is actually uh not only a problem, but it's a way to uh speed up your reasoning about dynamic programming. So, the traditional way to think about dynamic programming is to say what we said so far. Okay? You have a problem, you define uh the recurrence, once you have the recurrence, then you uh
+[089:32] You uh
+[089:36] Once you have the recurrence, then you have essentially everything because you have to fill a table. Once you have the table, you can reconstruct the optimal solution.
+[089:46] Nice. The problem is that uh uh finding uh the uh the correct recurrence uh is most of the time hard, okay? There are no receipts. Just observe
+[090:03] How to split the problem and to get the to combine together the answers. Okay?
+[090:12] possible to do, but uh it's not uh I mean uh automatic. Okay, but actually there is uh a way to automatize the task in some cases. Okay.
+[090:28] Many cases. Most of the cases. Okay, the idea is to use uh a problem which is shortest path computation on a direct acid graph or longest path computation on a direct.
+[090:46] Those problems can be solved with dynamic programming. So we have these two problems and we can use dynamic programming to solve them.
+[090:57] Then many other problems that can be solved with dynamic programming can be reduced to dug computation.
+[091:07] Actually, all of them.
+[091:09] But not for all of them it's better for our mind to pass and use than a dug approach. But in many cases it solves our problem. So we no longer need to think about uh recurrence anymore. Just translate your problem into some computation in a direct signal.
+[091:37] Okay, so we have a direct signal graph, the nodes are already sorted in topological order. What does it mean? It means that these are in order and the edges are forward always. Okay so we have this diagram and we want to find the the shortest part.
+[091:56] Okay. If we have uh to compute the shortest part, then uh we can use uh Dijstra algorithm.
+[092:05] You remember how das dice drive grid works? Well, it works uh as follows. We start from a sword.
+[092:14] The diagonal source is just given.
+[092:17] Okay, we we have a swords and then we uh
+[092:23] Estro, the neighborhood of the Swords.
+[092:28] And uh for each edge outgoing the source, then we have uh we reach a node and given uh the cost we have we had so far to reach the root, we uh compute uh the source uh sorry the the part that you can uh reach
+[092:55] So the cost of the path to reach the the the the neighbor of the shorts using the shorts as the last option.
+[093:07] Then you are already storing some score for the node, some cost, and used the cost you get using the previous node may be either small or larger than what you already have. If it is smaller,
+[093:34] And your goal is to compute the shortest part then you replace. I use the new sorts uh to reach that goal.
+[093:42] Okay.
+[093:44] A computation of the Die-Stra algorithm comes from the fact that it works for a general graph. If you have a general graph, then you need to remember the cost you have computed so far into a priority queue. Because what you want to extract next is the the node in the priority queue which contains the
+[094:10] smallest possible cost so far.
+[094:15] Okay.
+[094:16] In a dagger you don't have this problem, because the notes are visited from left to right.
+[094:23] Okay.
+[094:27] Um okay.
+[094:32] So you start from the shoots and you relax the edges.
+[094:38] Outgoing the sort. What does it mean? So relaxing. Well, relaxing edge means consider the destination.
+[094:48] Take the cost to each result, add the cost to each the new non-do, consider this cost and check if it is better what you have so far.
+[094:59] If it is better, change it, otherwise keep it.
+[095:04] Okay. For example, in this case you have uh the cost which the the ru the source is zero because it's the first one.
+[095:17] Then you have two energies to relax.
+[095:21] From zero to one
+[095:24] Five. So the cost to each one is five. The cost to each two is three. So what we have so far is
+[095:35] Five three.
+[095:38] Since we are looking for the shortest path, all the existing uh nodes uh apart from the root have a super large cost. So everything is better than that cost. So like something like plus infinity.
+[095:54] Okay, so five is better than plus infinity, replace it, three is better than plus infinity, replace it.
+[096:01] Okay, then we move to the next note in the diagram. One. One has two outgoing edges to two and the cost of each two using one is five plus two seven, which is worse than three.
+[096:21] We do nothing.
+[096:24] Okay, then uh from one we reach also three. Uh three is plus infinity. Here we have uh eleven uh eleven is better than plus infinity. We store uh eleven and then uh going
+[096:40] For for the longest part we have uh the same
+[096:46] We are the same in the sense that we do exactly the same, but we start on minus infinity.
+[096:56] And we take the max rather than the mean.
+[097:00] The longest, shortest part in a graph is difficult, in a dug is uh easy.
+[097:09] Okay, because it is a shortest part.
+[097:13] With this uh variant of Dijstra we don't even need the hip.
+[097:18] 'Kay.
+[097:20] Because we are processing the node interconnectroshot.
+[097:24] What's the running time? Well, the running time processes all the nodes and relaxes all the edges.
+[097:31] So the running time is proportional to the number of nodes and the number of edges.
+[097:35] Okay? So running time for both is number of vertices plus number of edges.
+[097:44] This is usually not a problem because it's a linear in the size of the input. This is what makes our algorithm efficient or not.
+[097:53] If we have a quadratic number of edges, then they cost
+[097:58] of the algorithmic command is large.
+[098:02] Okay?
+[098:03] Shortest path, longest path.
+[098:06] costs which depends on something.
+[098:09] Typical your product.
+[098:12] Our goal is to reduce other problems to this problem.
+[098:17] We have a super fast implementation for this.
+[098:20] whose running time is proportional to the number of edges.
+[098:28] That's what Dawah goes.
+[098:29] This simplifies
+[098:32] the solution with dynamic programming because it allows us to reduce to to a problem which is
+[098:39] uh easy to reason about.
+[098:44] Particular if you want to make the dynamic programming more efficient, you know exactly what you have to do.
+[098:52] Reduce to the number of edges.
+[098:55] If from quadratic you reduce to linear, then the algorithm improves.
+[099:01] What are the edges you have to program?
+[099:04] You have to prune the edges without touching them.
+[099:07] Otherwise it's quite lucky.
+[099:09] The the the idea to reduce the number of edges is to observe if they have any impact in the shortest.
+[099:18] or not.
+[099:20] If you can say
+[099:23] uh without looking at them, that do some part of the graph is not needed
+[099:30] You can even
+[099:33] Keep well.
+[099:34] They get a foot.
+[099:36] part of the graph and reduce the running.
+[099:41] Okay. What uh I want to invite you to do is to
+[099:45] Solve the previous problem.
+[099:49] Road cutting.
+[099:51] into uh by reducing it uh into
+[099:55] Uh path computation.
+[099:58] actually longest path computation because it's a maximizing problem.
+[100:03] Uh what are the edges you have to put?
+[100:07] Think about this and uh you immediately realize that actually it's much easier than before.
+[100:15] Uh okay, so the challenge is
+[100:19] Decide what are the edges you have to add and also another
+[100:24] Water.
+[100:25] Even more
+[100:30] These rods provide a record to fit the edges.
+[100:35] in the graph, which is seems to be possible. Probably like a
+[100:39] Copy is here.
+[100:43] So Claude doesn't realise that I needed more space.
+[100:48] Uh to draw the
+[100:52] And uh another problem that I invite you to think about is this one.
+[100:58] This was uh a
+[101:03] a problem given by Facebook at code interview.
+[101:08] The problem is as follow.
+[101:12] You have n houses in a room.
+[101:17] Okay? So one after the other in a particular strip.
+[101:21] You are running wrong, babe.
+[101:25] And you want to steal as much as Euros as you can.
+[101:30] For each house you know the revenue that you can get if you seal in that house.
+[101:39] But those houses are provided by alarms. So if you steal in a particular house, even the alarm starts, and the next house uh can no longer be rubber red.
+[101:55] Dunno.
+[101:56] Uh because uh okay the people uh inside that are alarmed so they can uh they are uh I mean radio wake and uh
+[102:07] Checking the house. So, essentially, you cannot steal two consecutive houses. Okay? So, you can steal this house and this house, but not this one. Or this one, but not this one and this one.
+[102:22] So you can steal as many houses as you can, get as many uh money as you can. The only rule uh is that no two consecutive houses.
+[102:35] How can we solve this? I invite you to do the following. First, try to define the requirements.
+[102:45] Given the recurrence, try to think about the recurrence, how to improve it to get a faster algorithm.
+[102:52] Second, use the longest fat computation over the dog on this problem.
+[103:00] Get a solution.
+[103:02] And then reason about the dug to improve it to get a better solution.
+[103:09] Then
+[103:10] Uh what I think actually.

@@ -98,8 +98,8 @@ $\frac14\log n$ & $\frac12\log n$ & \hlg{$\sqrt n$}: si tabula\\\bottomrule
 \hlp{$\Theta(n)$ parole sono $\Theta(n\log n)$ bit}: l'ottimo noto è $2n+o(n)$ bit (Fischer e Heun, 2011), fuori programma.
 
 \section{Accenno: colored range queries}
-$\textsf{Distinct}(i,j)$ = tutti i colori distinti di $A[i..j]$, in tempo proporzionale al loro numero $k$. Il prof l'ha solo enunciato a fine L17 (``una soluzione super elegante che usa l'RMQ, la prossima volta'');
-la soluzione è nelle sue note (sezione ``RMQ as a building block''). Con un segment tree di insiemi è l'esercizio E72.
+$\textsf{Distinct}(i,j)$ = tutti i colori distinti di $A[i..j]$, in tempo proporzionale al loro numero $k$: enunciato a fine L17, risolto in L18 con una RMQ ricorsiva sull'array delle occorrenze precedenti.
+È il capitolo~\ref{cap:colori}.
 
 \section{Domande d'orale}
 \begin{domanda}Qual è l'idea della soluzione \#4? Perché bastano blocchi di $\frac14\log n$?\end{domanda}

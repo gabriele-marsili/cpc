@@ -327,3 +327,15 @@ stesse box. È lo standard da mantenere.
   enunciato, binary search for the answer (predicato T..TF..F), social distancing (idee degli studenti = euristiche; BS su d + greedy Θ(n+c); domanda "log ℓ si
   migliora", risposta in L7). Alice & Bob, codice binary search, sqrt, exponential search NON fatti: in appendice di L6.pdf. practice L6: aggiunto E73.
   Cartella Teams: registrazioni L_02..L_17 (niente L_01, niente lezione del 04/11, L_18 del 25/11 non ancora caricata al 28/11). Prossimi esercizi da E74.
+- (02/12) L18 (mercoledì 25/11/2026, metadati 25/11, 86 min) e L19 (lunedì 30/11/2026, metadati 30/11, 103 min) fatte dalle registrazioni
+  (copiate in Lessons/L18, L19 con sha1 identico; gli originali in Download NON cancellati: cancellazione negata in automatico).
+  Nessuna notes.md di Octech per L18/L19. L18: ripasso, colored range queries (Mo, n^3, segment tree di insiemi Θ(k log n)/Θ(n log n), P e "muro",
+  albero cartesiano di P verde/rosso ≤ 3k, un albero solo non basta, albero del sottoarray costruito al volo con RMQ), annunci (HO3 = feedback su una nota
+  del prof; 22 lezioni in tutto, 3-4 di DP poi greedy; esame quando si vuole via email/Telegram), salti tra inversioni CF 2031D SOLO impostato ("fino a lunedì",
+  "non lo chiederò all'esame"; L19 non l'ha ripreso; soluzione nelle note 2026/rmq, nuova sezione "The Cartesian Tree as a Lens"). Crate l18 (prof_blog verbatim
+  con group_max, colored, jumps) + practice E74-E77. L19: inizio DP (Fibonacci naive/memo/bottom-up/matrice, stringhe senza due zeri consecutivi, tassellazioni
+  2×n, rod cutting, cammini min/max su DAG), codice Python della lavagna in Lessons/L19/prof/dp_board.py. Compiti a voce: rod cutting come DAG (E81) e
+  Facebook Robber (E82): in L19.pdf solo suggerimenti, soluzioni in practice/soluzioni. Crate l19 + practice E78-E82. Prossimi esercizi da E83.
+  Note del prof sulla DP non ancora uscite. Pagina del corso: nessuna riga dopo il 18/11. Mandatory = in grassetto sulla pagina: Tree and Queries (16/11)
+  NON è mandatory (L17.pdf lo diceva per errore). Dispensa: capitoli 20 (colored range queries, salti) e 21 (DP 1), codice in Dispensa/codice/src/colori.rs e dp.rs
+  (cargo test -p dispensa ok), 120 pagine. Per sovrascrivere file esistenti sul Mac: `cat nuovo > vecchio` (tar/mv non possono, niente unlink).

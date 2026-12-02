@@ -1,0 +1,113 @@
+\chapter[RMQ come mattoncino: colored range queries, salti tra inversioni]{RMQ come mattoncino: colored range queries e salti tra inversioni}
+\label{cap:colori}
+\textit{Lezione L18 (25/11). Note del prof: blog \texttt{2026/rmq}, sezioni ``RMQ as a Building Block'' e ``The Cartesian Tree as a Lens''. Codice: \texttt{codice/src/colori.rs}. Esercizi: \texttt{practice} L18 E74--E77.}
+
+\section{Colored range queries}
+\begin{definizione}[Il problema]
+$A[0,n-1]$ statico di \textbf{colori} (interi $\le n$). $\textsf{Distinct}(i,j)$ = \hlb{tutti i colori distinti di $A[i..j]$, in tempo proporzionale al loro numero $k$} (output-sensitive).
+\end{definizione}
+Esempio (lavagna e note): $A=[2,1,1,2,2,2,1,3]$, $\textsf{Distinct}(3,6)=\{1,2\}$, $k=2$. ``Era un problema di ricerca fino a una ventina d'anni fa.''
+
+\parte{Le soluzioni ovvie e perché non bastano}
+\begin{itemize}[nosep]
+\item \textbf{Scansione}: \hlp{$\Theta(j-i+1)$ anche se $k$ è piccolissimo}.
+\item \textbf{Tutte le risposte precalcolate}: $n^2$ intervalli, ognuno con fino a $n$ colori: \hlp{$n^3$ spazio}.
+\item \textbf{Mo} (è nella checklist): \hlp{solo offline}, e $\Theta((n+q)\sqrt n)$, cioè $\Theta(\sqrt n)$ a query se $q\ge n$ (più $k$).
+\item \textbf{Segment tree con gli insiemi} (``la regola d'oro: salva la risposta nel nodo''): ogni nodo ha l'insieme ordinato dei suoi colori; una query fonde i $O(\log n)$ insiemi canonici.
+      \hlp{Tempo $\Theta(k\log n)$} (un colore può stare in tutti i nodi canonici), \hlp{spazio $\Theta(n\log n)$} (ogni posizione sta nei $\log n+1$ nodi del suo cammino fino alla radice: \emph{non} lineare, come aveva detto uno studente).
+      Inciso del prof: \hly{bitmap o lista ordinata? La bitmap conviene solo se l'insieme è abbastanza denso.}
+\end{itemize}
+
+\begin{idea}[La soluzione in $\Theta(k)$]
+\hlb{Riporta ogni colore una volta sola, alla sua prima occorrenza in $[i,j]$}. Con $P[p]$ = posizione dell'occorrenza precedente dello stesso colore ($-1$ se non c'è),
+$p\in[i,j]$ è una prima occorrenza \hlb{sse $P[p]<i$} (il puntatore all'indietro ``sfonda il muro'' in $i$). Per trovarle senza scandire: \hlb{RMQ ricorsiva su $P$}.
+\end{idea}
+
+\parte{L'algoritmo passo per passo}
+$P=[-1,-1,1,0,3,4,2,-1]$ (con una hash map colore $\to$ ultima posizione, $\Theta(n)$ atteso). Query $\textsf{Distinct}(3,6)$, $i=3$:
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+chiamata $[l,r]$ & $m=\textsf{RMQ}_P(l,r)$ & $P[m]$ & azione\\\midrule
+$[3,6]$ & 3 & $0<3$ & riporta $A[3]=2$, scendi su $[3,2]$ e $[4,6]$\\
+$[3,2]$ & --- & --- & vuoto: stop\\
+$[4,6]$ & 6 & $2<3$ & riporta $A[6]=1$, scendi su $[4,5]$ e $[7,6]$\\
+$[4,5]$ & 4 & $3\ge3$ & stop: tutto $[4,5]$ ha $P\ge3$\\
+$[7,6]$ & --- & --- & vuoto: stop\\\bottomrule
+\end{tabular}
+\end{center}
+2 nodi interni (i 2 colori) e 3 foglie.
+
+\parte{Perché funziona}
+\begin{enumerate}[nosep]
+\item $p\in[i,j]$ con $P[p]<i$ $\Leftrightarrow$ l'occorrenza precedente del colore, se c'è, sta prima di $i$ $\Leftrightarrow$ $p$ è la prima occorrenza del suo colore in $[i,j]$. Ogni colore di $A[i..j]$ ne ha esattamente una.
+\item Se il minimo di $P[l..r]$ è $\ge i$, nessuna posizione di $[l,r]$ va riportata: fermarsi è corretto. Altrimenti il minimo va riportato e il resto è nei due lati.
+\item \hlb{Le chiamate sono la visita dell'albero cartesiano (del minimo) di $P[i..j]$}: la radice di $P[l..r]$ è proprio $\textsf{RMQ}(l,r)$. A lezione il prof ci arriva così: un solo albero cartesiano di tutto $P$ \hlp{non basta},
+      perché gli elementi dell'intervallo possono essere sparsi in due sottoalberi enormi sotto l'LCA di $i$ e $j$; serve l'albero di ogni sottoarray, e \hlb{la RMQ lo costruisce ``al volo''}
+      (``sorprendente'': l'RMQ usa l'albero cartesiano di tutto l'array, e basta per ottenere quello di qualsiasi sottoarray).
+\end{enumerate}
+\begin{costo}
+Nell'albero visitato \hlb{solo le foglie possono essere rosse} (ci si ferma) e i nodi interni sono i $k$ verdi; \hlb{ogni verde ha al più 2 figli rossi}: \hlb{al più $3k$ nodi} (esattamente $2k+1$ chiamate contando quelle vuote).
+Ogni nodo costa una RMQ in $O(1)$: \hlg{$\Theta(k)$ per query}. Spazio: $P$ più la RMQ, \hlg{$\Theta(n)$} con la soluzione \#4 (capitolo~\ref{cap:rmqo1}); con la sparse table, come nel codice del prof, $\Theta(n\log n)$.
+\end{costo}
+
+\section{Codice Rust}
+\codice{colori}{prev}
+\codicelungo{colori}{distinct}
+\begin{rustbox}
+\texttt{HashMap::insert} restituisce \texttt{Option} con il valore \emph{vecchio}: è l'occorrenza precedente; \texttt{unwrap\_or(-1)} per la prima.
+Gli estremi in \texttt{i64}: con \texttt{usize}, \texttt{m - 1} con \texttt{m = 0} va in underflow (panic in debug).
+\end{rustbox}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item La condizione di stop è $P[m]\ge i$ con $i$ \hlp{l'inizio della query}, non $l$ (l'inizio della chiamata corrente).
+\item Per $\Theta(n)$ spazio serve una RMQ lineare: con la sparse table lo spazio è $\Theta(n\log n)$.
+\item $P$ va calcolato \emph{prima} e la RMQ costruita su $P$, non su $A$.
+\end{itemize}
+\end{trappola}
+
+\section{Salti tra inversioni (Codeforces 2031D)}
+\begin{definizione}[Il problema]
+Da $i$ si può saltare a $j<i$ se $A[j]>A[i]$ (più grande a sinistra) o a $j>i$ se $A[j]<A[i]$ (più piccolo a destra). \hlb{Per ogni $i$, il valore massimo raggiungibile con quanti salti si vuole.}
+\end{definizione}
+Esempio: $A=[3,5,1,8,2,10,9,12,11]$. Da 3: $3\to1\to5\to2\to8$: risposta 8. Risposte: $[8,8,8,8,8,10,10,12,12]$.
+A lezione è stato solo impostato (``avete tempo fino a lunedì''; \hly{``non lo chiederò all'esame''}); la soluzione è nelle note del prof.
+
+\parte{La soluzione ovvia e le idee incomplete}
+BFS sul grafo dei salti da ogni posizione: $\Theta(n^2)$ archi, \hlp{$\Theta(n^3)$} in tutto. L'idea emersa a lezione, ``prendi l'elemento più a destra più piccolo di te e il massimo del prefisso fino a lì'',
+\hlp{applicata una volta non basta}: per l'1 in posizione 2 non c'è niente di più piccolo a destra e il prefisso dà 5, ma $1\to5\to2\to8$.
+
+\begin{idea}[Gruppi e tagli]
+\hlb{I salti sono le inversioni, e ogni salto si può rifare all'indietro}: le posizioni raggiungibili da $i$ sono la sua componente connessa (``gruppo''), la risposta è il massimo del gruppo.
+\hlb{I gruppi sono intervalli}, separati dai \hlb{tagli}: tra $i$ e $i+1$ c'è un taglio sse $\max(A[0..i])\le\min(A[i+1..n-1])$.
+\end{idea}
+\parte{Perché funziona}
+\begin{enumerate}[nosep]
+\item Se il test vale, ogni valore a sinistra è $\le$ ogni valore a destra: nessuna inversione attraversa il confine.
+\item Se non vale: prendi $p\le i$ col massimo a sinistra e $q\ge i+1$ col minimo a destra; $A[p]>A[q]$ è un'inversione. $i$ è $p$ o è collegato a $p$ (più piccolo e alla sua destra); $i+1$ è $q$ o è collegato a $q$ (più grande e alla sua sinistra). Stesso gruppo.
+\item \hlp{Il minimo è su tutto il suffisso, non solo sul valore successivo}: dopo la posizione 2 il valore dopo è 8, ma il minimo del suffisso è il 2 e $5>2$: niente taglio. Tagli dell'esempio: dopo la 4 ($8\le9$) e dopo la 6 ($10\le11$).
+\item Sull'albero cartesiano del massimo si vede la stessa cosa scendendo lungo il ramo sinistro ($12,10,8,5,3$): ogni nodo si chiede ``posso scappare a destra?''. \hly{``L'albero trova l'osservazione, l'array dà il codice più corto.''}
+\end{enumerate}
+\begin{costo}
+Massimi di prefisso e una scansione da destra con il minimo del suffisso: \hlg{$\Theta(n)$}. Al taglio dopo $i$ la risposta è $\max(A[0..i])$: il massimo del prefisso sta nell'ultimo gruppo (i gruppi precedenti sono $\le$ i valori dopo i loro tagli).
+\end{costo}
+\codice{colori}{salti}
+
+\section{Domande d'orale}
+\begin{domanda}Definisci le colored range queries. Perché il segment tree di insiemi costa $\Theta(k\log n)$ tempo e $\Theta(n\log n)$ spazio?\end{domanda}
+\begin{domanda}Che cos'è l'array $P$ e perché $\textsf{Distinct}(i,j)$ diventa ``le posizioni di $[i,j]$ con $P[p]<i$''?\end{domanda}
+\begin{domanda}Descrivi la RMQ ricorsiva su $P$ ed eseguila su $\textsf{Distinct}(3,6)$ con $A=[2,1,1,2,2,2,1,3]$.\end{domanda}
+\begin{domanda}Perché la query costa $\Theta(k)$? Che cosa c'entra l'albero cartesiano, e perché non basta quello di tutto l'array?\end{domanda}
+\begin{domanda}Salti tra inversioni: perché la risposta è il massimo della componente, e perché le componenti sono intervalli?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D20.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Riportare i colori distinti di $A[i..j]$ in tempo proporzionale al loro numero $k$. Un colore può comparire in tutti gli $O(\log n)$ nodi canonici; ogni posizione sta in $\log n+1$ nodi.
+\item $P[p]$ = posizione precedente con lo stesso colore. $P[p]<i$ sse non c'è un'occorrenza dello stesso colore in $[i,p-1]$, cioè $p$ è la prima occorrenza in $[i,j]$: una per colore.
+\item $m=\textsf{RMQ}_P(l,r)$; se $P[m]\ge i$ stop, altrimenti riporta $A[m]$ e ricorri a sinistra e a destra di $m$. Su $(3,6)$: riporta 2 (pos.\ 3), poi 1 (pos.\ 6), si ferma su $[4,5]$; 5 chiamate.
+\item Le chiamate visitano l'albero cartesiano di $P[i..j]$: $k$ nodi interni verdi, al più $2k$ foglie rosse, ognuno $O(1)$. L'albero di tutto l'array no: gli elementi dell'intervallo possono stare sparsi in due sottoalberi enormi; la RMQ dà la radice del sottoarray direttamente.
+\item I salti sono inversioni e sono reversibili: si raggiunge esattamente la componente. Tra $i$ e $i+1$ non passa nessuna inversione sse $\max(A[0..i])\le\min(A[i+1..])$; se il test fallisce, il massimo a sinistra e il minimo a destra formano un'inversione che collega $i$ e $i+1$.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L18 E74} --- l'array $P$. \textbf{E75} --- $\textsf{Distinct}$ in $\Theta(k)$, contando le chiamate. \textbf{E76} --- salti tra inversioni in $\Theta(n)$ (prima trova perché l'idea ``a un passo'' fallisce).
+\textbf{E77} --- \textsc{[extra]} \emph{contare} i colori distinti di molte query offline con un Fenwick tree (collega il capitolo~\ref{cap:colori} alle applicazioni del Fenwick).

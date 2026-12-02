@@ -5,6 +5,8 @@
 
 #![allow(unused_variables)] // le tracce con todo!() non usano i parametri
 
+use std::collections::HashMap;
+
 #[cfg(test)]
 mod util;
 
@@ -12,7 +14,24 @@ mod util;
 /// qualsiasi), None se non esiste. Obiettivo: Θ(n) tempo, O(1) spazio (niente hash set).
 /// Perché è corretto scartare a[i] quando a[i] + a[j] < target?
 pub fn pair_with_sum(a: &[i64], target: i64) -> Option<(usize, usize)> {
-    todo!()
+    use std::cmp::Ordering;    
+    if a.len() < 2 {
+        return None;
+    }
+
+    let mut l = 0;    
+    let mut h = a.len() - 1;
+    
+    while l < h {
+        let s = a[l] + a[h];
+        match target.cmp(&s) {
+            Ordering::Equal => return Some((l, h)),
+            Ordering::Greater => l += 1,
+            Ordering::Less => h -= 1,
+        }
+    }
+
+    None
 }
 
 /// E29 — Longest k-good segment (Codeforces 616D, OBBLIGATORIO all'esame): il sottoarray più
@@ -21,7 +40,30 @@ pub fn pair_with_sum(a: &[i64], target: i64) -> Option<(usize, usize)> {
 /// Obiettivo: Θ(n) operazioni su una mappa valore -> occorrenze nella finestra.
 /// Rust: `HashMap::entry`, `get_mut`, `remove` quando il contatore va a 0 (così `len()` = distinti).
 pub fn longest_k_good(a: &[u32], k: usize) -> (usize, usize) {
-    todo!()
+    let mut set = HashMap::new();
+    let mut l = 0;
+    let mut res = (0,0);
+    for (r,el) in a.iter().enumerate(){
+        match set.get_mut(el) {
+            Some(v) => *v+=1,
+            None => {set.insert(el, 1);}
+        };
+
+        while set.keys().len() > k {
+            let k = a[l].clone();
+            let v = set.get_mut(&k).unwrap();
+            *v-=1;
+            if *v == 0 {set.remove(&k);}
+            l+= 1;
+        }
+
+        if r-l > res.1 - res.0 {
+            res.0 = l;
+            res.1 = r;
+        }
+    }
+    
+    res
 }
 
 /// E31 — Longest k-good con BINARY SEARCH FOR THE ANSWER (l'alternativa proposta in aula):

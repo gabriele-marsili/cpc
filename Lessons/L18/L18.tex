@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,xcolor,listings,booktabs,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{warn}{HTML}{C53030}
+\newtcolorbox{keybox}[1][]{colback=accent!5,colframe=accent,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{warnbox}{colback=warn!5,colframe=warn,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+
+\lstdefinelanguage{Rust}{
+  keywords={fn,let,mut,if,else,for,in,while,return,use,pub,struct,impl,loop,break,Some,None,as,match,const,Self,self},
+  morekeywords=[2]{usize,i32,i64,u64,f64,bool,Vec,VecDeque,BTreeSet,BTreeMap,BinaryHeap,HashMap,Option,str},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=Rust,basicstyle=\ttfamily,keywordstyle=\color{accent}\bfseries,
+  keywordstyle=[2]\color{teal},commentstyle=\color{gray}\itshape,stringstyle=\color{warn},
+  frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{gray!4},
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em,breaklines=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false}
+\lstdefinestyle{py}{language=Python,keywordstyle=\color{accent}\bfseries,morekeywords={True,False,None}}
+
+\theoremstyle{definition}\newtheorem*{definition}{Definition}
+
+\usepackage{soul}
+\definecolor{hlY}{HTML}{FFF3A0}\definecolor{hlG}{HTML}{C8F2C2}\definecolor{hlP}{HTML}{E6D2F7}\definecolor{hlB}{HTML}{CFE3FF}
+\newcommand{\hly}[1]{{\sethlcolor{hlY}\hl{#1}}}
+\newcommand{\hlg}[1]{{\sethlcolor{hlG}\hl{#1}}}
+\newcommand{\hlp}[1]{{\sethlcolor{hlP}\hl{#1}}}
+\newcommand{\hlb}[1]{{\sethlcolor{hlB}\hl{#1}}}
+\newcommand{\img}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\fcolorbox{gray!50}{white}{\includegraphics[width=#1]{#2}}\\[-2pt]{\footnotesize\textcolor{gray}{#3}}\end{minipage}\end{center}}
+\newcommand{\extra}{\textsuperscript{\textcolor{warn}{[extra]}}}
+\newcommand{\board}[3]{\img{#1}{board/#2}{Board, #3 (recording \texttt{L\_18.MP4})}}
+\newcommand{\proffig}[3]{\img{#1}{figs_prof/#2.pdf}{Figure from the prof's 2026 notes (blog \texttt{2026/rmq}): #3}}
+
+\title{\textbf{CPC --- Lecture 18}\\[2pt]\large RMQ as a building block: \textbf{colored range queries in $\Theta(k)$} (previous occurrences $+$ recursive RMQ $=$ the Cartesian tree of a subarray, built on the fly) $\cdot$ course plan, Hands-On 3 $=$ feedback on the notes $\cdot$ jumps between inversions (set up)}
+\author{Competitive Programming and Contests --- Wednesday 25/11/2026 (recording \texttt{L\_18.MP4}, 86 min)}
+\date{}
+
+\begin{document}\sloppy
+\maketitle
+\vspace{-1.5em}
+\begin{keybox}
+\textbf{Sources.} Recording \texttt{L\_18.MP4} (file metadata: recorded \textbf{25/11/2026}; 86 min, complete) and its automatic transcript \texttt{L18\_transcript.txt} (not revised; garbled in places, I say so where it matters);
+the prof's board (\texttt{board/l18\_*.jpg}); \textbf{the prof's 2026 notes} {\small\url{https://pages.di.unipi.it/rossano/blog/2026/rmq/}}, sections ``RMQ as a Building Block: Colored Range Queries'' and
+``The Cartesian Tree as a Lens: Jumps between Inversions'' (the second one was added for this lecture, he says so at 56:30); their figures are in \texttt{figs\_prof/}.
+\textbf{No notes of yours} for this lecture (\texttt{notes.md} is missing). Everything marked \extra{} is mine.
+
+\smallskip
+\noindent Code: \texttt{Lessons/L18/src} (\texttt{cargo test -p l18}): \texttt{prof\_blog} = the prof's Rust code \textbf{verbatim} from the notes (sparse table, \texttt{distinct}, \texttt{group\_max}), tested on every number of the page;
+\texttt{colored} (brute force, the segment tree of sets, the recursive RMQ with a call counter); \texttt{jumps} (brute force on the inversion graph, the idea left open in class and why it is not enough yet).
+Exercises: \texttt{Lessons/L18/practice}, E74--E77.
+
+\smallskip
+\noindent\textbf{Highlights:} \hly{general / to remember} \quad \hlg{good: works, efficient, correct} \quad \hlp{bad: pitfalls, wrong ideas, costs} \quad \hlb{definitions and key results}
+\end{keybox}
+
+\begin{keybox}[colback=gray!4,colframe=gray!60]
+\textbf{Where we are.} L17 (23/11) closed static RMQ ($O(1)$ time, $\Theta(n)$ space with the Cartesian tree) and stated the colored range query problem, ``solved next time with RMQ''.
+This lecture: recap (0--9 min), \textbf{colored range queries} (9--55: Mo, segment tree, then the $\Theta(k)$ solution), \textbf{course plan and announcements} (55--63), and the \textbf{jumps between inversions} problem (63--86), \hlp{left open}:
+``you have time until next Monday''. \hlp{L19 (30/11) did not come back to it}: it started dynamic programming. Its solution is in the notes (\S\ref{sec:jumpsol}).
+\end{keybox}
+
+\tableofcontents
+
+%==========================================================
+\section{Recap: Cartesian tree, RMQ $=$ LCA, Solution \#4 (0:00--9:10)}
+%==========================================================
+\begin{itemize}[nosep]
+\item \hlb{Cartesian tree}: the root is the minimum of the whole array (\hlb{the first occurrence on ties}), then recursively on the left part and on the right part. With the maximum you answer range \emph{maximum} queries.
+\item \hlb{\mbox{$\textsf{RMQ}(i,j)=\textsf{LCA}(i,j)$}.} Proof (as in L17): while the selected minimum is outside $[i,j]$, $i$ and $j$ stay in the same subarray; the first selected element inside $[i,j]$ separates them, so it is their LCA,
+      and it is the minimum of a subarray containing $[i,j]$, hence of $[i,j]$. The other ancestors were selected while $i,j$ were together, but outside the range.
+\item Solution \#4: blocks of $\frac14\log n$, 2 bits per node $\Rightarrow$ strings of $\frac12\log n$ bits $\Rightarrow$ $\sqrt n$ possible strings, one table row each: \hlg{sublinear extra space, one table access per block}.
+\item \hly{``It is not crucial how we encode the tree''}: any encoding works, as long as \hlb{distinct shapes get distinct strings} and from the string and two positions we can store the answer.
+\item $2n+o(n)$ bits are possible, ``a bit more involved, it requires more knowledge about succinct data structures''.
+\end{itemize}
+
+%==========================================================
+\section{Colored range queries (9:15--55:30)}\label{sec:colored}
+%==========================================================
+\begin{definition}[Colored range query]
+$A[0,n-1]$ is a static array of \hlb{colors}: integers $\le n$. \hlb{\mbox{$\textsf{Distinct}(i,j)$} reports all the distinct colors in \mbox{$A[i..j]$}}, in time proportional to their number $k$ (\hlb{output-sensitive}).
+\end{definition}
+\noindent Example (board and notes): $A=[2,1,1,2,2,2,1,3]$, $\textsf{Distinct}(3,6)=\{1,2\}$, $k=2$. \hly{``It was a research problem until twenty years ago or something''}; ``a geometric problem with a lot of applications'' (in the notes: listing the documents that contain a pattern, Muthukrishnan 2002).
+\proffig{0.55\textwidth}{rmq_colors}{the running example and \textsf{distinct}$(3,6)$}
+
+\noindent Scanning $A[i..j]$ is the trivial solution, \hlp{\mbox{$\Theta(j-i+1)$} even if \mbox{$k$} is tiny}. The target written on the board: \hlb{\mbox{$\tilde O(k)$}}, i.e.\ $k$ times polylog factors ($k\log n$, $k\log^2 n$, \ldots), and then exactly $\Theta(k)$.
+
+\subsection{First attempts (12:40--17:50)}
+\begin{itemize}[nosep]
+\item \textbf{Mo's algorithm} (``it is in your checklist, so good try''): \hlp{the queries must be offline}, ``not always the case: some applications are online''. $\Theta((n+q)\sqrt n)$ time, i.e.\ with $q\ge n$ \hlp{\mbox{$\Theta(\sqrt n)$} per query} (+$k$ to report): too much, ``probably not in practice''.
+\item \textbf{Precompute all the answers}: $n^2$ ranges, each answer up to $n$ colors: \hlp{\mbox{$n^3$} space}. Can we exploit that close ranges have similar answers? ``I don't know if it is possible.''
+\end{itemize}
+
+\subsection{Segment tree: ``store the answer'' (17:50--22:40)}
+\hly{The golden rule of segment trees}: each node stores the answer for its range, here \hlb{the set of its colors, sorted}. A query takes the $O(\log n)$ canonical nodes and \hlb{merges \mbox{$\log n$} sorted sequences}.
+\board{0.55\textwidth}{l18_segtree_sets.jpg}{22:20: the sets stored in the nodes (root $\{1,2,3\}$, right child $\{1,2,3\}$, then $\{2\}$, $\{1,3\}$), $\Theta(k\log n)$ time, $\Theta(n\log n)$ space}
+\begin{itemize}[nosep]
+\item \textbf{Time} \hlp{\mbox{$\Theta(k\log n)$}}: a color can appear in all the $O(\log n)$ canonical nodes (``quite reasonable that we can do in $\log n$ time per reported element, not more'').
+\item \textbf{Space} \hlp{\mbox{$\Theta(n\log n)$}}: a student said ``linear''; no: \hlb{each element can appear in every node from its leaf to the root}, $\log n$ of them.
+\item \hly{Bitmap or sorted list?} (a student's question, 20:30) In general, not only here: \hlb{a bitmap pays off when the set is dense enough}; otherwise the explicit sorted sequence is better both in space and time (a bitmap must be scanned whole).
+\end{itemize}
+\proffig{0.62\textwidth}{rmq_segtree_sets}{the same idea in the notes: \textsf{distinct}$(3,6)$ uses the nodes $[3,3]$, $[4,5]$, $[6,6]$ with sets $\{2\},\{2\},\{1\}$: the color 2 is seen twice}
+\noindent\extra{} \texttt{l18::colored::SetSegTree} (sorted \texttt{Vec}s merged with deduplication) and its tests: with all colors distinct and $n=2^{10}$ it stores exactly $n(\log n+1)$ colors.
+
+\subsection{The array $P$ of previous occurrences: pointers and a wall (22:40--30:00)}
+\begin{definition}[Previous occurrences]
+\hlb{\mbox{$P[p]=$} the position of the previous occurrence of the color \mbox{$A[p]$}, or \mbox{$-1$} if it is the first one.} For the example: \hlb{\mbox{$P=[-1,-1,1,0,3,4,2,-1]$}}.
+\end{definition}
+\noindent ``Pretend these numbers are pointers'' --- \hly{indeed P is the name: pointers backwards}. Now take the range and think of its left end $l$ as \hlb{a wall}:
+\hlb{the interesting positions are only those whose pointer crashes into / traverses the wall}, i.e.\ \hlb{\mbox{$P[p]<l$}}. They are exactly \hlb{the first occurrences of each color inside the range}, so each color is found once.
+\board{0.62\textwidth}{l18_pointers_P.jpg}{30:40: the pointers backwards (position $-1$ means ``none''), the wall at $l=3$, and $P$: in $[3,6]$ only $P[3]=0$ and $P[6]=2$ are $<l$}
+\noindent So $\textsf{Distinct}(i,j)$ becomes \hlb{report the positions \mbox{$p\in[i,j]$} with \mbox{$P[p]<i$}}, without scanning: ``if you do it in time proportional to the range, you can do the same on the original array, so we are not doing anything''.
+\hly{It is no longer a query about the original array, it is a query about the pointers.} If the values in the range were sorted, the answer would be a prefix: \hlb{we want to find the smallest values first, and stop when we know there is nothing interesting below}.
+
+\subsection{The Cartesian tree of $P$: green and red nodes (34:30--47:40)}
+Take the whole array ($l=0$) and \hlb{the (min) Cartesian tree of \mbox{$P$}}. Visit it from the root: \hlb{if the node is \mbox{$<l$} (green) report it and go down to both children; if it is \mbox{$\ge l$} (red) stop}.
+\board{0.48\textwidth}{l18_green_red.jpg}{37:20: the Cartesian tree of $P=[-1,-1,1,0,3,4,2,-1]$ with $l=0$: the three $-1$ are green (reported), the $0$ is red (stop); the subtree below it is never visited}
+\textbf{Why $\Theta(k)$} (38:00--40:30). Here we were lucky (each green node had one child), but in general: \hlb{only leaves of the visited tree can be red} (we stop at a red node), the internal nodes are green and there are $k$ of them;
+\hlb{each green node has at most two red children}: \hlg{in total at most \mbox{$3k$} nodes} ($k$ green + $\le 2k$ red). The notes say the same: $k$ internal nodes, at most $2k$ leaves.
+
+\smallskip
+\noindent\textbf{But one Cartesian tree for the whole array is not enough} (40:40--47:40). For a subrange you would start from the LCA of $i$ and $j$, but \hlp{the elements of the range can be spread} below it:
+``$i$ and $j$ are close to the end of a very big subarray, or at the beginning of another very big subarray'', represented by two huge subtrees, and \hlp{you touch many nodes that are not in your range}.
+\hly{What we need is the Cartesian tree of each subarray} --- of course too much space to store them all. \hlb{Can we build it on the fly?}
+\board{0.40\textwidth}{l18_worst_case_tree.jpg}{40:20: a generic visit: green internal nodes, red leaves (at most two per green node)}
+
+\subsection{Building the Cartesian tree of $A[i..j]$ on the fly with RMQ (47:40--55:30)}
+\hly{``What is the root of the Cartesian tree of the range? The minimum. Where? \mbox{$\textsf{RMQ}(i,j)$}.''} With a constant-time RMQ built once on the whole $P$:
+\begin{keybox}
+\begin{enumerate}[nosep]
+\item $m=\textsf{RMQ}_P(l,r)$, starting with $[l,r]=[i,j]$: \hlb{the root of the Cartesian tree of \mbox{$P[l..r]$}};
+\item \hlb{if \mbox{$P[m]\ge i$}: stop} (red: nothing smaller below, every position in $[l,r]$ has $P\ge i$);
+\item otherwise \hlb{report \mbox{$A[m]$}} (green: a first occurrence) and \hlb{recurse on \mbox{$[l,m-1]$} and \mbox{$[m+1,r]$}} --- the two children.
+\end{enumerate}
+\hlg{\mbox{$\Theta(k)$} time} (one $O(1)$ RMQ per visited node, $\le 3k$ nodes; $+1$ when $k=0$) and \hlg{\mbox{$\Theta(n)$} space} (P and the RMQ of Solution \#4).
+\end{keybox}
+\board{0.62\textwidth}{l18_rmq_on_the_fly.jpg}{56:00: the tree of the range built with RMQs. On the board the range is $[2,6]$: root \textsf{rmq}$(2,6)$ (the $0$ at position 3), left child \textsf{rmq}$(2,2)$; \hlp{the right child is labelled \textsf{rmq}$(3,6)$ and then \textsf{rmq}$(4,5)$: a slip, they are \mbox{\textsf{rmq}$(4,6)$} (the $2$ at position 6) and \mbox{\textsf{rmq}$(4,5)$}}}
+\begin{itemize}[nosep]
+\item \hly{The surprising part} (51:20--53:50): ``range minimum queries use the Cartesian tree of the whole array; and that is enough to obtain the Cartesian tree of any subarray.''
+      Instead of looking for properties of the big tree, \hlb{use LCA queries and forget about the structure}: get the LCA, split, get the LCA, \ldots{} \hlg{The LCA is guaranteed to be in the range}, so you skip all the nodes that are not interesting;
+      in the big tree there are many nodes outside your range. ``This is a side effect, since we were using RMQ as a black box.''
+\item A student: ``something like the smaller ones are somehow hidden inside'' --- yes: you skip all the nodes which are not interesting for us.
+\end{itemize}
+\proffig{0.60\textwidth}{rmq_distinct_rec}{the calls of \textsf{distinct}$(3,6)$ in the notes: 2 internal nodes (the two colors), 3 leaves (two empty ranges and one stop)}
+
+\subsection{The prof's code (from the notes)}
+\begin{lstlisting}
+// prev[x] = previous position with the same color as a[x], or -1.
+pub fn previous_occurrences(a: &[i64]) -> Vec<i64> {
+    let mut last = HashMap::new();
+    a.iter()
+        .enumerate()
+        .map(|(x, &c)| last.insert(c, x as i64).unwrap_or(-1))
+        .collect()
+}
+fn report(a: &[i64], prev: &[i64], st: &SparseTable, i: i64, l: i64, r: i64, out: &mut Vec<i64>) {
+    if l > r {
+        return;
+    }
+    let m = st.rmq(l as usize, r as usize);
+    if prev[m] >= i {
+        return; // no first occurrence in [l, r]
+    }
+    out.push(a[m]); // m is the first occurrence of its color in [i, j]
+    report(a, prev, st, i, l, m as i64 - 1, out);
+    report(a, prev, st, i, m as i64 + 1, r, out);
+}
+\end{lstlisting}
+\begin{itemize}[nosep]
+\item \hly{\texttt{last.insert(c, x)} returns the old value}: that is exactly the previous occurrence (\texttt{None} $\to -1$). $P$ in $\Theta(n)$ expected time. (Colors are $\le n$: an array instead of the hash map gives worst-case $\Theta(n)$.\extra)
+\item \hlp{The code uses the sparse table}, simpler but $\Theta(n\log n)$ space; \hlb{\mbox{$\Theta(n)$} needs Solution \#4}.
+\item \extra{} \texttt{l18::colored::distinct\_counting} counts the calls: on random arrays it is \hlb{always exactly \mbox{$2k+1$}} (the recursion tree is a full binary tree: every internal node has two children, so leaves $=$ internal $+1$).
+\end{itemize}
+
+%==========================================================
+\section{Course plan and announcements (55:30--63:00)}
+%==========================================================
+\begin{itemize}[nosep]
+\item \hlb{Hands-On 3 = feedback on the notes.} Instead of a third hands-on, \hlb{each student takes care of one of the notes} and gives feedback directly to the prof: \hly{``I don't understand this part, I would prefer an example here, this is a right example to add, why not these exercises''}.
+      \hlb{Send him an email with the topic you selected}; if a topic is too crowded he will say ``choose another one''. Any topic of the notes (``we covered almost everything'').
+      \hlp{It must show that you spent time on it}: ``not just half an hour'', ``the same time you would have spent on a hands-on''. He will send a message on Telegram. (You already did this: Applications of Binary Search.)
+\item \hlb{Plan}: next week two lectures (one is 02/12), the following week two more (the first on Monday 07/12, ``between Sunday and a holiday: are you coming?''); \hly{\mbox{$18+4=22$} lectures, ``which is enough''}.
+      \hlb{Three, maybe four lectures of dynamic programming}, then \hlb{greedy algorithms in the last one}. He prefers to stop earlier because the last week is full of midterms.
+\item \hlb{DP notes will be published soon}: then everything is covered except greedy algorithms.
+\item \hlb{Exam}: ``possible by the end of December, if you wish, or any time you want'': \hly{send him an email or (better) a Telegram message} and he clusters the students in one or two days. ``This is not an excuse to procrastinate: the sooner the better.''
+\item The jumps problem: a student asked him to describe two problems; he does one. \hly{``I woke up at three in the morning, and while I was prompting Claude here and Claude there I found time to take a look at this''}; it is already in the notes.
+      \hlb{``I'm not going to ask this question at the exam.''} (said jokingly, but said).
+\end{itemize}
+
+%==========================================================
+\section{Jumps between inversions (63:00--85:50, left open)}\label{sec:jumps}
+%==========================================================
+\begin{definition}[Maxima reachable through inversions --- Codeforces 2031D]
+$A[0,n-1]$ of integers. \hlb{From \mbox{$i$} you may jump to \mbox{$j<i$} if \mbox{$A[j]>A[i]$}} (a larger value on the left) \hlb{or to \mbox{$j>i$} if \mbox{$A[j]<A[i]$}} (a smaller value on the right).
+\hlb{For every \mbox{$i$}, find the largest value reachable from \mbox{$i$}} with any number of jumps.
+\end{definition}
+\begin{itemize}[nosep]
+\item \hlb{Each inversion is a jump in both directions}: from the larger-on-the-left to the smaller-on-the-right and back. Not between $8$ and $10$: they are in order.
+\item Example (board): $A=[3,5,1,8,2,10,9,12,11]$. Inversions: $3$--$1$, $3$--$2$, $5$--$1$, $5$--$2$, $8$--$2$, $10$--$9$, $12$--$11$.
+      \hly{It is the largest value, not the largest distance}: from 3 you reach 1, from 1 the 5, from 5 the 2, \hlb{from 2 the 8}: \hlb{the answer for 3 is 8}.
+\end{itemize}
+\board{0.60\textwidth}{l18_jumps.jpg}{85:40: the statement and the inversions of the example as arcs (a group $3,5,1,8,2$, then $10,9$ and $12,11$)}
+
+\subsection{The discussion in class (71:00--85:50)}
+\begin{itemize}[nosep]
+\item \hlb{The largest value on my left is reachable in one jump} (if larger than me): a prefix maximum (``range maximum query from the beginning to my position''). From 2 you reach 8. \hlp{But is 8 the best for 2?} ``We don't know: from 8 there may be another path.''
+\item A student: \hly{you can improve only through a smaller value on your right} (e.g.\ put a 1 after the 12: then 2 jumps to 1, and from 1 to 12). ``Every number inherits the answer of a smaller value on its right.''
+\item \hly{The idea reached at the end} (81:30): \hlb{for every number take the rightmost element smaller than it; with a range maximum query (``constant time'') the answer is the max up to there}. For 5: the rightmost smaller is 2, the max up to 2 is 8.
+      ``Now the point is how to find the rightmost'', and do we really need it for every element? \hly{``Look at it from 5's point of view and from 2's point of view, and decide which one gives us a better\ldots''}
+\item \hlp{He stopped there: ``you have time until next Monday to fix it''.} L19 did not come back to it.
+\end{itemize}
+\noindent\extra{} \hlp{The idea as stated is not complete}: applied once, it fails already on the board example. For the 1 at position 2 nothing is smaller on its right, the prefix gives 5, but \hlb{1 \mbox{$\to$} 5 \mbox{$\to$} 2 \mbox{$\to$} 8}.
+And $[3,6,1,9,4]$: for 3 the rightmost smaller is the 1, the max up to it is 6, but $6\to4\to9$. The inheritance has to be followed (``answer of 2 = answer of 5''), i.e.\ you must reason on \emph{groups}: next section.
+(\texttt{l18::jumps::lecture\_idea\_one\_step}, tests \texttt{board\_example} and \texttt{one\_step\_is\_not\_enough}.)
+
+\subsection{The solution in the prof's notes (not done in class)}\label{sec:jumpsol}
+\begin{enumerate}[nosep]
+\item \hlb{Jumps are inversions, and every jump can be undone}: the graph with the inversions as edges is undirected; \hlb{the positions reachable from \mbox{$i$} are the connected component (group) of \mbox{$i$}}, the answer is the max of the group.
+\item \hlb{Groups are intervals}, separated by the \hlb{cuts}: no inversion crosses the boundary between $i$ and $i+1$ iff \hlb{\mbox{$\max(A[0..i])\le\min(A[i+1..n-1])$}}.
+      If the test fails, take $p\le i$ with the max on the left and $q\ge i+1$ with the min on the right: $A[p]>A[q]$ is an inversion; $i$ is $p$ or joined to it (smaller and on its right), $i+1$ is $q$ or joined to it: same group.
+\item \hlp{The min is over the whole suffix, not only the next value}: after position 2 the next value is 8, but the suffix min is the 2 after the 8 and $5>2$: no cut (that inversion lets the group ``pass behind the 8'').
+      Cuts in the example: after position 4 ($8\le9$) and after 6 ($10\le11$): groups $[0..4]$ max 8, $[5..6]$ max 10, $[7..8]$ max 12.
+\item \hlb{The same on the max Cartesian tree}: walk down the left spine ($12,10,8,5,3$); each node asks one question, ``can it escape to the right?'' (is some value after its range smaller?): yes $\Rightarrow$ it joins the group on its right; no $\Rightarrow$ it starts a new group.
+      \hly{``The tree finds the observation; the array gives the shortest code.''}
+\item \hlb{Linear scan} from the right with prefix maxima and the suffix min: \hlg{\mbox{$\Theta(n)$}}.
+\end{enumerate}
+\proffig{0.62\textwidth}{rmq_inversions}{the seven inversions and the three groups (thick border: the maximum of each group)}
+\proffig{0.55\textwidth}{rmq_inversion_tree}{the max Cartesian tree and its left spine}
+\begin{lstlisting}
+pub fn group_max(a: &[u64]) -> Vec<u64> {
+    let n = a.len();
+    let mut pmax = a.to_vec(); // pmax[i] = max of a[0..=i]
+    for i in 1..n {
+        pmax[i] = pmax[i].max(pmax[i - 1]);
+    }
+    let mut ans = vec![0; n];
+    ans[n - 1] = pmax[n - 1];
+    let mut smin = a[n - 1]; // min of a[i+1..]
+    for i in (0..n - 1).rev() {
+        ans[i] = if pmax[i] > smin { ans[i + 1] } else { pmax[i] };
+        smin = smin.min(a[i]);
+    }
+    ans
+}
+\end{lstlisting}
+\proffig{0.62\textwidth}{rmq_scan}{the scan from right to left on the example}
+\noindent\extra{} Why the answer at a cut is \texttt{pmax[i]}: the group ending at the cut contains the position of $\max(A[0..i])$ (every earlier group is $\le$ the values after its own cut). Tested against a BFS on the inversion graph (\texttt{group\_max\_vs\_brute}).
+\hlp{Note: \texttt{group\_max} panics on an empty array} (\texttt{a[n - 1]} with $n=0$); fine for the problem ($n\ge1$).
+
+%==========================================================
+\section{The prof's 2026 notes vs the lecture \extra}
+%==========================================================
+\begin{itemize}[nosep]
+\item Same example and same path for colored range queries (segment tree of sets $\to$ $P$ $\to$ recursive RMQ). The notes \hlp{skip Mo and the $n^3$ precomputation}; they add the references (Muthukrishnan 2002, Sadakane: compressed space).
+\item The lecture explains the recursion as \hlb{visiting the Cartesian tree of $P[i..j]$}, the notes as a recursion tree of calls: it is the same tree.
+\item The jumps problem: in class only the statement and the first ideas; \hlb{the complete solution is only in the notes} (credited to Francesco Vesigna, the student who suggested it).
+\end{itemize}
+\noindent I checked the code and the numbers of these two sections ($P$, \textsf{distinct}$(3,6)$ with 2 internal nodes and 3 leaves, the 7 inversions, the cuts after 4 and 6, the left spine, the answers): \hlg{no error found}.
+
+%==========================================================
+\section{Exercises}
+%==========================================================
+\begin{keybox}
+\textbf{Course page (checked 02/12/2026): no row for 25/11/2026} (nor for 23/11 and 30/11): nothing new. Mandatory exercises are the ones in \textbf{bold} on the page.
+
+\smallskip
+\textbf{Spoken today}: fix the jumps problem ``by next Monday'' (E76); colored range queries with a segment tree (E75).
+
+\smallskip
+\textbf{Still open, from earlier rows of this year's table} (as the page shows them on 02/12/2026): \textbf{Powerful Array} (CF 86D), \textbf{mandatory} in the row of \textbf{16/11/2026} (Tree and Queries, same row, is \emph{not} in bold);
+\emph{Circular RMQ} (CF 52C), optional, row of 02/11/2026; \textbf{Nested Segments with segment trees}, mandatory, row of \textbf{26/10/2026}; \textbf{Nested Segments} (CF 652D), mandatory, row of \textbf{21/10/2026};
+\textbf{Update the Array} (SPOJ UPDATEIT), mandatory, row of \textbf{19/10/2026}. \textbf{Hands-On 3}: row with date 10/01/2026 (the deadline).
+
+\smallskip
+\textbf{Practice L18}: E74 previous occurrences $P$, E75 \textsf{distinct} in $\Theta(k)$ with a recursive RMQ, E76 jumps between inversions in $\Theta(n)$, E77 count (not list) the distinct colors of many ranges offline with a Fenwick tree.
+\end{keybox}
+
+%==========================================================
+\section{Next time}
+%==========================================================
+\hlb{Dynamic programming} (L19, Monday 30/11), 3--4 lectures; then greedy algorithms.
+
+\end{document}

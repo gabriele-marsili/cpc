@@ -1,0 +1,135 @@
+\chapter{Programmazione dinamica (1): ricorrenze, top-down, bottom-up, DAG}
+\label{cap:dp}
+\textit{Lezione L19 (30/11), la prima di 3--4 lezioni sulla DP. Note del prof sulla DP: non ancora pubblicate (``soon''). Codice: \texttt{codice/src/dp.rs}. Esercizi: \texttt{practice} L19 E78--E82.}
+
+\section{L'idea: pochi sottoproblemi distinti}
+\begin{definizione}[Programmazione dinamica]
+\hlb{Divide et impera + memoizzazione}, utilizzabile quando \hlb{il numero di sottoproblemi \emph{distinti} è piccolo}: ognuno si risolve una volta e la risposta si salva in una tabella.
+Il costo è (di solito) \hlb{il numero di sottoproblemi distinti per il costo di combinarli}.
+\end{definizione}
+Cosa devi dimostrare: \hlb{(1) come si combinano le risposte di sottoproblemi più piccoli} (la ricorrenza); \hlb{(2) che i sottoproblemi distinti sono pochi}.
+\hly{``Tutta la difficoltà della DP è scrivere la ricorrenza''}: una volta scritta, il codice è meccanico. In merge sort, invece, i sottoarray da ordinare sono quasi sempre tutti diversi: niente DP.
+
+\section{Fibonacci: il problema guida}
+$F_0=0$, $F_1=1$, $F_n=F_{n-1}+F_{n-2}$: $0,1,1,2,3,5,8,13,21,34,55$.
+
+\parte{La soluzione ovvia: la ricorsione}
+$T(n)=T(n-1)+T(n-2)+O(1)$: \hlp{il costo è proporzionale a $F_n$ stesso, esponenziale} ($\Theta(\varphi^n)$, $\varphi\approx1.618$; esattamente $2F_{n+1}-1$ chiamate).
+Due motivi: ogni chiamata ne genera due quasi altrettanto costose (``progresso piccolissimo''), e \hlp{gli stessi sottoproblemi si ricalcolano} ($F_{n-2}$ due volte, $F_{n-3}$ tre, \ldots).
+
+\begin{idea}
+\hlb{Salva ogni risposta la prima volta che la calcoli.} L'albero delle chiamate diventa una catena $n,n-1,\dots,0$ in cui ogni figlio destro è una foglia (già in tabella): $\Theta(n)$ nodi.
+\end{idea}
+
+\parte{Top-down (memoizzazione)}
+La ricorsione di sempre più una tabella indicizzata dagli \hlb{identificatori dei sottoproblemi} (un numero; una coppia $\to$ tabella 2D; identificatori non limitati $\to$ hash map).
+``Se è ancora vuoto, nessuno l'ha calcolato: calcolalo e salvalo; in ogni caso restituisci il valore salvato.''
+\codice{dp}{fibmemo}
+
+\parte{Bottom-up}
+\hlp{In Python la ricorsione profonda si ferma} (limite di ricorsione); e comunque \hly{``in pratica si usa sempre il bottom-up''}: parti dai casi base e riempi la tabella in ordine crescente.
+\begin{idea}[La ricetta]
+Ricorrenza $\to$ \hlb{``le tonde diventano quadre''}: $\textsf{Fib}(n)=\textsf{Fib}(n-1)+\textsf{Fib}(n-2)$ diventa $M[n]=M[n-1]+M[n-2]$. Casi base a parte, poi un ciclo dai sottoproblemi piccoli ai grandi
+(tabelle 2D: riga per riga, da sinistra a destra). Tempo \hlb{lineare nella dimensione della tabella}; \hlg{spazio spesso minore}: se una casella dipende solo dalla riga precedente, tieni due righe.
+\end{idea}
+\codice{dp}{fibbu}
+
+\parte{La DP non è magia: Fibonacci in $O(\log n)$}
+La DP sfrutta solo che i sottoproblemi distinti sono pochi; \hly{spesso esiste un algoritmo più veloce che sfrutta altre proprietà}.
+\begin{itemize}[nosep]
+\item \hlb{$a^n$ in $O(\log n)$ moltiplicazioni}: $a^n=a^{n/2}a^{n/2}$ ($n$ pari) o $a^{n/2}a^{n/2}a$ ($n$ dispari), calcolando $a^{n/2}$ una volta sola.
+\item \hlb{$A=\begin{pmatrix}1&1\\1&0\end{pmatrix}$, $A^n=\begin{pmatrix}F_{n+1}&F_n\\F_n&F_{n-1}\end{pmatrix}$} (induzione su $A^n=A^{n-1}A$): $F_n$ con $O(\log n)$ prodotti $2\times2$.
+\item \hlp{Solo se le moltiplicazioni costano $O(1)$}: $F_n$ ha $\Theta(n)$ bit, quindi in pratica si lavora modulo $m$. La formula col rapporto aureo \hlp{richiede numeri reali} e una precisione da controllare.
+\item Ingenuo $\to$ DP: miglioramento esponenziale; DP $\to$ matrice: \emph{un altro} miglioramento esponenziale, da un approccio completamente diverso.
+\end{itemize}
+\codice{dp}{fibmat}
+\begin{rustbox}
+\texttt{(a, b) = (b, a + b)}: assegnazione a tupla, niente variabile temporanea. Prodotti in \texttt{u128} prima del modulo, per non traboccare.
+\end{rustbox}
+
+\section{Due conteggi: fissa la fine}
+\parte{Stringhe di $n$ bit senza due zeri consecutivi}
+$n=3$: \texttt{010, 011, 101, 110, 111}, cioè 5. \hlp{Contare tutto e togliere le stringhe sbagliate} ($2^n$ meno quelle con \texttt{00}\ldots) porta a \hlp{doppi conteggi}: ``un incubo''.
+\begin{idea}[Fissa l'ultimo pezzo]
+Finisce con \texttt{1}: prima c'è \hlb{una qualsiasi stringa valida lunga $n-1$}. Finisce con \texttt{0}: \hlb{il bit prima deve essere \texttt{1}} (``forza quello che vuoi''), e prima ancora una valida lunga $n-2$.
+\hlb{$M(n)=M(n-1)+M(n-2)$}, $M(1)=2$, $M(2)=3$, quindi $M(n)=F_{n+2}$.
+\end{idea}
+Controllo: per \emph{tutte} le stringhe $B(n)=2B(n-1)$, $B(1)=2$, cioè $2^n$. La differenza: dopo uno \texttt{0} finale non va bene una stringa valida qualsiasi.
+
+\parte{Tassellazioni di una scacchiera $2\times n$ con domino $1\times2$}
+L'ultima colonna è coperta da \hlb{un domino verticale} (resta $2\times(n-1)$) o da \hlb{due orizzontali} impilati (resta $2\times(n-2)$; un orizzontale da solo lascerebbe una casella scoperta).
+\hlb{$W(n)=W(n-1)+W(n-2)$, $W(1)=1$, $W(2)=2$}, quindi $W(n)=F_{n+1}$.
+\begin{trappola}
+\hlp{Stessa ricorrenza non vuol dire stessi numeri}: ``potrebbe essere l'$(n-1)$-esimo, l'$(n+1)$-esimo\ldots{} dipende dai casi base''. Controlla sempre i primi valori a mano.
+\end{trappola}
+\codice{dp}{conteggi}
+
+\section{Rod cutting (dal Cormen)}
+\begin{definizione}[Il problema]
+Una sbarra di lunghezza $n$; un pezzo di lunghezza $\ell\in[1,n]$ si vende a $p_\ell$. \hlb{Tagli che massimizzano il ricavo.} Esempio: $p=(1,5,8,9,10,17,17,20)$, $n=8$.
+\end{definizione}
+\begin{idea}[Fissa l'ultimo pezzo e prova tutte le lunghezze]
+\hlb{$R(0)=0$, $R(n)=\max_{1\le\ell\le n}\bigl(R(n-\ell)+p_\ell\bigr)$}. Non sappiamo quanto è lungo l'ultimo pezzo, ``dipende dai numeri'': li proviamo tutti.
+\end{idea}
+\begin{center}\small
+\begin{tabular}{l*{9}{c}}\toprule
+$i$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+$p_i$ & -- & 1 & 5 & 8 & 9 & 10 & 17 & 17 & 20\\\midrule
+$R[i]$ & 0 & 1 & 5 & 8 & 10 & 13 & 17 & 18 & \textbf{22}\\\bottomrule
+\end{tabular}
+\end{center}
+$R[2]=\max(R[1]+p_1,R[0]+p_2)=\max(2,5)=5$; $R[5]=13$ in due modi ($2+3$ o $3+2$); $R[8]=22=p_2+p_6$.
+\hlb{Per ricostruire i tagli salva, per ogni $i$, la lunghezza che ha dato il massimo} (la ``freccia'') e alla fine seguile all'indietro da $n$.
+\begin{costo}
+Per ogni $i$ un ciclo su tutte le lunghezze: \hlb{$\Theta(n^2)$} tempo, $\Theta(n)$ spazio. (Forza bruta: $2^{n-1}$ modi di tagliare.)
+\end{costo}
+\codice{dp}{rod}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Nel codice della lavagna \texttt{R[i - l]} è una \emph{elle}, non un uno: nel font della slide sono uguali. E $p$ è indicizzato da 1.
+\item La lavagna scrive $\ell\in[0,\dots,n]$: con $\ell=0$ il termine sarebbe $R(n)+p_0$, circolare. Il ciclo parte da 1.
+\item Ricostruzione: se aggiorni la freccia solo quando il valore migliora \emph{strettamente} e i prezzi sono tutti 0, la freccia resta 0 e il ciclo all'indietro non termina.
+\end{itemize}
+\end{trappola}
+
+\section{Il punto di vista dei DAG}
+\hlp{Trovare la ricorrenza giusta è spesso difficile: ``non ci sono ricette''.} Ma in molti casi (``in realtà tutti'') \hlb{il problema si riduce a un cammino minimo o massimo su un grafo diretto aciclico},
+e allora ``non serve più pensare alla ricorrenza''.
+\begin{definizione}[Cammino minimo/massimo su un DAG]
+DAG con costi $c_{u,v}$ sugli archi, \hlb{nodi già in ordine topologico} (gli archi vanno tutti in avanti). Cammino minimo (o massimo) da una sorgente a ogni nodo.
+\end{definizione}
+\begin{idea}[Dijkstra senza heap]
+Come Dijkstra si \hlb{rilassano} gli archi (costo per arrivare in $u$ più $c_{u,v}$: se è meglio di quello che ha $v$, sostituiscilo), ma \hlb{i nodi si visitano da sinistra a destra}:
+quando arrivi a $u$ tutti i suoi archi entranti sono già stati rilassati, quindi non serve la coda di priorità. \hlb{Cammino massimo: parti da $-\infty$ e usa il max} (difficile su un grafo qualsiasi, facile su un DAG; costi negativi ammessi).
+\end{idea}
+Esempio della lavagna (sorgente 0; archi $0\!\to\!1$:5, $0\!\to\!2$:3, $1\!\to\!2$:2, $1\!\to\!3$:6, $2\!\to\!3$:7, $2\!\to\!4$:4, $2\!\to\!5$:2, $3\!\to\!4$:$-1$, $3\!\to\!5$:1, $4\!\to\!5$:$-2$):
+minimi $[0,5,3,10,7,5]$, massimi $[0,5,7,14,13,15]$. (A lezione il prof si è fermato a $[0,5,3,11,\dots]$: l'11 di $d_3$ diventa 10 quando si rilassa l'arco $2\to3$.)
+\begin{costo}
+\hlg{$\Theta(|V|+|E|)$}: ogni nodo una volta, ogni arco rilassato una volta. \hly{Rendere più veloce una DP = togliere archi}, dimostrando \emph{senza guardarli} che non stanno mai su un cammino ottimo.
+\end{costo}
+\codice{dp}{dag}
+
+\section{Domande d'orale}
+\begin{domanda}Che cos'è la programmazione dinamica? Che cosa devi dimostrare per usarla, e che cosa ne determina il costo?\end{domanda}
+\begin{domanda}Perché la ricorsione per Fibonacci è esponenziale e la versione con memoizzazione lineare? Disegna l'albero delle chiamate.\end{domanda}
+\begin{domanda}Top-down e bottom-up: differenze, e come si passa dalla ricorrenza alla tabella.\end{domanda}
+\begin{domanda}La DP è il meglio che si possa fare per Fibonacci? Come si calcola $F_n$ in $O(\log n)$ e con quale ipotesi?\end{domanda}
+\begin{domanda}Conta le stringhe di $n$ bit senza due zeri consecutivi. Perché ``contare tutto e togliere le sbagliate'' è difficile?\end{domanda}
+\begin{domanda}Rod cutting: ricorrenza, costo, come si ricostruiscono i tagli. Riempi la tabella per $n=5$.\end{domanda}
+\begin{domanda}Cammino minimo e massimo su un DAG: algoritmo, costo, perché non serve l'heap. Che c'entra con la DP?\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D21.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Divide et impera con le risposte dei sottoproblemi salvate in tabella. Serve una ricorrenza (come combinare sottoproblemi più piccoli) e che i sottoproblemi distinti siano pochi; il costo è il loro numero per il costo di una combinazione.
+\item $T(n)=T(n-1)+T(n-2)+O(1)$ cresce come $F_n$; gli stessi $F_k$ si ricalcolano molte volte. Con la tabella l'albero è una catena di $n$ nodi più una foglia per nodo: $\Theta(n)$.
+\item Top-down: ricorsione + controllo ``già calcolato?''. Bottom-up: tabella riempita dai casi base in ordine crescente, sostituendo le chiamate con accessi (tonde $\to$ quadre); niente ricorsione profonda, spesso meno spazio.
+\item No: $A^n$ con $A=[[1,1],[1,0]]$ contiene $F_n$; con le potenze per quadrati $O(\log n)$ prodotti $2\times2$, se un prodotto costa $O(1)$ (in pratica: modulo $m$).
+\item Fine \texttt{1}: $M(n-1)$; fine \texttt{10}: $M(n-2)$; $M(n)=M(n-1)+M(n-2)$, $M(1)=2$, $M(2)=3$. Togliere le sbagliate conta più volte le stringhe con più coppie \texttt{00}.
+\item $R(n)=\max_\ell R(n-\ell)+p_\ell$, $\Theta(n^2)$, si salva l'$\ell$ migliore e si torna indietro. $R=0,1,5,8,10,13$.
+\item Nodi in ordine topologico, rilassamento degli archi uscenti da sinistra a destra (max e $-\infty$ per il massimo); $\Theta(|V|+|E|)$; ogni arco entrante è già rilassato quando si arriva al nodo. Molte DP sono cammini su un DAG di sottoproblemi.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L19 E78} --- $F_n \bmod m$ con la potenza della matrice. \textbf{E79} --- stringhe e tassellazioni. \textbf{E80} --- rod cutting con i tagli.
+\textbf{E81} --- \textbf{compito del prof}: rod cutting come cammino \emph{massimo} su un DAG (quali nodi? quali archi e pesi?).
+\textbf{E82} --- \textbf{compito del prof}: \emph{Facebook Robber} (case in fila, mai due adiacenti): ricorrenza, miglioramento, poi DAG e quali archi si possono togliere.

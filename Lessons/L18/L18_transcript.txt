@@ -1,0 +1,816 @@
+# Trascrizione AUTOMATICA (sherpa-onnx, parakeet-tdt-0.6b) di L_18.MP4, non rivista: contiene errori di riconoscimento. Formato [MMM:SS] testo.
+[000:01] Okay, so last lecture, what we did. We uh presented uh the last uh solution for range medium query.
+[000:12] And we have shown uh that uh uh
+[000:17] possible to do it uh in linear time constant space? No.
+[000:21] Constant space linear time.
+[000:23] And
+[000:25] Uh
+[000:28] Time linear space. This is correct. Okay.
+[000:31] Um
+[000:33] Uh and it's also possible to improve it uh to two M bits plus something, but this is a little bit more involved and requires uh more knowledge about sex data structure.
+[000:45] The crucial idea that we we used to prove that uh linear uh space is enough to get constant time is the uh Cartesian trick.
+[000:58] So essentially what we did what we did was to const build uh a tree on top of uh our numbers.
+[001:06] uh we start uh building uh the root of this tree.
+[001:11] And uh uh and then uh the tree is built records.
+[001:15] How do we select a node?
+[001:18] The next node is selected by considering the
+[001:22] car rate a subarray, which initially is the wool array.
+[001:26] and then select the minimum element.
+[001:30] The minimum element is the one that corresponds to the root.
+[001:34] There are many
+[001:36] Uh so three occurrences of the minimum element. In case of tides we select uh the first one.
+[001:46] one. Then this splits uh the array into parts.
+[001:52] This one?
+[001:54] And then
+[001:56] Then what we build the left subtree of the root.
+[002:00] By by doing exactly the same recording on the first sub-array,
+[002:05] This case consists just in one element, so just one node.
+[002:09] and recursively on the right.
+[002:12] Here there are many elements we do recursively the same thing. So select the mean which becomes the root. The root uh is the root of the subtree, so it's the le uh right child of the root. Then splits in two parts, one is empty, the other contains all the other elements, the mean once again split and so on.
+[002:32] Of course you can do it for the mass as well, okay, so in that case you're answering uh range maximum queries.
+[002:40] Then uh the idea was to uh observe now that uh a super interesting property is the fact that if you want to compute the mean in a uh subrange like th this one,
+[002:54] Then a mean in a range translates into an operation of the uh three, the partition.
+[003:03] The operation is take the leaf corresponding leaf, the node corresponding to the first element in your subarray.
+[003:14] and the node corresponding to the last element in
+[003:19] in the range.
+[003:23] In this case both are leaves, but in general it could be a eternal node.
+[003:28] Doesn't matter the operation is Lewis common ancestor.
+[003:33] And the element you you find is the element uh which is the mean.
+[003:38] Why it works? Well, because it's enough to observe.
+[003:43] Two positions.
+[003:44] while we are visiting the Cartesian tree.
+[003:48] Mm-hmm.
+[003:50] Focus on the two positions for the range you are interested.
+[003:55] These two positions during the construction of the Cartesian.
+[004:00] Uh and we are interested so initially they belong to the same suburb.
+[004:06] Which is the the whole array.
+[004:08] Then the array is split and it could happen that we select an element in the middle, so they
+[004:16] far apart industry.
+[004:19] or they're staying there.
+[004:23] Until they stay together, no problem.
+[004:27] We forget about the other nodes and we concentrate on the tree that we are building, on the sub-ared contains books.
+[004:36] But when they are going to be split into parts,
+[004:41] Then they were belonging to the subarray
+[004:45] which of course contains this.
+[004:48] somebody.
+[004:49] Is it subsid?
+[005:03] And since we are selecting an element in the middle,
+[005:09] Those positions go into different parts of the array of the three and one element becomes the root. Which element? Well, the element we selected is the mean in the subarray.
+[005:25] And since it is the mean in the subarray, it all it is also the mean in any sub-subarray that contains it. This means that the element, let's say the sub-array was this one,
+[005:42] The the mean.
+[005:44] Selected mean is this one. We are splitting this, this becomes a root and then a root of a sub-tree built on the first part containing I a subtree
+[005:58] The second part, which contains A.
+[006:01] I and J will be hampton.
+[006:04] If you consider the lowest common ancestor, the lowest common ancestor is there, it was selected while we were splitting this.
+[006:13] Okay.
+[006:16] Mode.
+[006:18] In the other ancestor what are? Other ancestors are the other elements that were selected while I and J were in the same subarray, but those elements were outside the particular range we had.
+[006:37] Elements instead outside the path from
+[006:43] These known the roots are elements corresponding to other subarrays
+[006:50] which were not containing uh ion charges. So this is the proof of of cor of the correctness of the the approaching.
+[006:57] And uh so the idea was to use this, use a succinct encoding of this, we get uh a super small
+[007:06] Uh sequence of beats.
+[007:08] And we can use uh so if the block is small
+[007:12] Then we have a short string which encodes the trick.
+[007:17] Then we can use tabulation to add tables.
+[007:22] For which for every possible string of the given length, we have the corresponding answers for every possible position.
+[007:30] Federal position.
+[007:32] 'Kay.
+[007:34] How large must be the block? Well, if we are using two bits per node,
+[007:40] If the block is one fourth log n, then we have strings of sides one one half log n.
+[007:49] Every node requires two bits.
+[007:51] One half to n means that there are square root of n possible strings of that length, which means that we have that many rows in our
+[008:01] square root of n tables and for each of these rows we have uh column columns corresponding to
+[008:10] uh possible positions and corresponding.
+[008:17] This convincing?
+[008:20] So sublinear extra space and uh
+[008:23] Consulta within
+[008:25] Within
+[008:27] Mole block because we can use uh uh just one access to a table.
+[008:33] uh storing all the possible answers.
+[008:38] Notice that for this uh it's not enough it's it's not uh I mean uh crucial how we encode the tree. Okay? We can encode the tree in any way we want.
+[008:49] The only important thing is that we are able, given two positions,
+[008:56] Every distinct tree must have a different three.
+[009:00] And give given the string in two positions, we must be able to store the corresponding
+[009:05] the corresponding answers.
+[009:07] Okay?
+[009:11] Questions about this?
+[009:15] Okay.
+[009:16] Now let's uh use uh a problem to uh show that actually
+[009:23] Uh range medium query is uh uh useful.
+[009:29] There are many, many other problems. Okay, but uh this one uh is particular cool uh because it's very very
+[009:36] Very elegant uh
+[009:38] Very very elegant so.
+[009:41] solution. Okay, it's a geometric problem which has uh a lot of uh applications.
+[009:49] The problem is as follows.
+[009:53] So it was a research problem until uh twenty years ago or something.
+[009:58] Okay. So uh and then solve the by by using this this approach. Okay. So what what's the problem? Well, we are given an an array with n elements.
+[010:11] Each of these elements is a color. What does it mean? Being a color means that those are integers smaller than or equal to the length of the array.
+[010:24] So small smaller infusions.
+[010:28] And the answer uh we care about uh the the query we care about are distinct I and J. A query distinct I and J must report all the distinct colours within the sample array that comes from R to J.
+[010:43] For example, EI.
+[010:46] How many distinct colours do we have?
+[010:50] two. And the distinction colors are
+[010:54] Uh
+[010:56] one and two. What we have to do is to report one and two.
+[011:01] So we want to report uh the listing colours and their number. Okay? So one and two.
+[011:09] Okay.
+[011:13] Community.
+[011:15] Okay.
+[011:17] So, of course the solution that requires time proportional to the size of the range is of course a trial one, but uh it's usually expensive. What we would like to do is to achieve a complexity whose running time is proportional to
+[011:37] The output we are producing. So proportional to K
+[011:43] Okay.
+[011:45] We want to report the distant colours in time proportional to the number of these distant colours.
+[011:52] Okay.
+[011:55] So what's the answer here? The answer here is w one
+[012:04] And two.
+[012:07] Okay.
+[012:10] Any possible solution? So running time is something like k
+[012:23] Okay, this symbol here means uh uh something which is proportional to k log n, k log square n, k log cube n, and so on, okay.
+[012:47] Okay. If you if the algorith okay, most algorithm is something that is in your uh checklist, so it's good try. Uh what's the running time?
+[012:59] Well, first we need the query to be offline.
+[013:03] is not always the case. Indeed some applications of these are not offline, they are online.
+[013:17] We yeah. So but uh with most algorithma if we are given to
+[013:24] We are given two
+[013:27] So we are allowed to have uh cool queries to solve to be solved uh offline, then the running time uh is this one.
+[013:36] Okay, which makes uh assuming uh q is greater than or equal to n, this becomes uh square root of n
+[013:47] Uh per
+[013:49] Uh query.
+[013:52] Which is more than what
+[013:55] Uh what we want, because we want uh something okay, actually it's uh
+[014:02] This one plus K, because we have to report the elements. Also, this one plus K.
+[014:10] Uh QKQK or something like this that I forget about uh
+[014:16] Yeah.
+[014:18] Okay.
+[014:22] Too much.
+[014:24] Probably not in practice.
+[014:28] Uh what about uh segmenting?
+[014:32] Let's try.
+[014:34] Okay, let's uh uh pretend uh two four f
+[014:41] Okay, this is uh eight.
+[014:43] Can I copy this?
+[014:52] Take in.
+[015:00] Saying we have
+[015:07] Uh mm okay, the space bound uh good question. The space bound uh is uh anything. Let's let's say let's say
+[015:19] Well, not too much, because uh what what's uh the
+[015:23] Trivial is possible.
+[015:26] solution achieving uh K time.
+[015:32] So so what one possibility is when uh when uh
+[015:37] You know how many queries you have, then you can recompute the answers. So if you know uh if you have no limit about the the space
+[015:49] Then you can recompute all the possible answers.
+[015:53] What's the space used by this solution?
+[015:58] And square
+[016:02] Well, n square is the number of entries.
+[016:07] Then for each entry you need to store.
+[016:17] Well, the possible answers which are up to n. So this is n cube, right?
+[016:24] and cube space.
+[016:28] Uh can we do better?
+[016:32] I don't know. Maybe maybe it's possible to do that.
+[016:38] I don't know.
+[016:41] Yeah.
+[016:42] Doing better means that we are not rewriting everything, but we exploit the fact that uh one solution with respect to the other doesn't change too much.
+[016:55] I don't know if it is possible.
+[017:00] Because you have uh n square possible ans possible questions. So you have to to to report all of them and for each of them uh you store uh the answers. And the answer are
+[017:20] Well, the uh the number of answers uh depe it's k and k is the number of distinct uh elements uh within uh the range.
+[017:29] So if all the elements are uh distinct then
+[017:34] Uh you have the potentially
+[017:39] N
+[017:44] Good point, but this is too much.
+[017:52] What about segment trees?
+[018:12] Scanning because uh
+[018:16] Subrange as two distinct elements. And another subrange is two distinct elements. You don't know how they relate to each other, you can just
+[018:28] Yeah, but uh okay, let's take your uh solution so far.
+[018:34] So now what we have? We have uh this, then the node, then this, another node, then this, another node, then this, another node, then this
+[018:50] These
+[018:52] These
+[018:53] And this is our segment tree. And we use the golden rule of segment trees.
+[019:00] Uh store the answer how?
+[019:28] So here I store one, two, three.
+[019:33] Oh sorry. Sorry.
+[019:36] Uh what can we do? Uh
+[019:41] What?
+[019:44] Yes, yes, but I there is no way for me to show you unless I use the feature of
+[019:52] not presenting my my version to become transparent.
+[019:58] Yeah, so one, two, three.
+[020:00] then one, three, then two, and so on. So I store the answer sorted.
+[020:08] And then what we have to do? Well we have to merge
+[020:13] Uh how many? Log n sorted sequences.
+[020:20] Merging logands of the sequences is possible.
+[020:31] If you use the bitmap you do the end, then uh you have to scan the wood me bitmap, which may cost uh
+[020:39] Hello, I'm sorry.
+[020:41] So it's better to store unless the node so when when uh using a bitmap is uh an advantage. Usually so not not just in this case, always. So you you you have two options. Store a sorted sequence or a bitmap.
+[021:01] Uh well, it's better to use the beat pup when the set is dense enough.
+[021:08] Then use the bitmap. If the set is do not dense enough, both in space and time is better to store it uh specifically.
+[021:19] Yeah, okay, so we have uh log n of these sequences and we have to merge them uh
+[021:24] Quite reasonable that we can do in login time per relevant, not more.
+[021:30] Yeah.
+[021:31] So running time is uh K
+[021:36] Log n time. What about the space?
+[021:48] Linear.
+[021:53] Well uh if so, consider each element. In how many nodes must be it could be appear it could appear in any node from the leaf to the root. Okay, so in log n of them.
+[022:10] So every n element may belong to
+[022:14] Log and notes. So this is uh
+[022:18] Yeah.
+[022:21] Okay.
+[022:30] Okay.
+[022:32] Uh questions for this?
+[022:37] Okay, so this is using uh
+[022:39] Is using the segment. Can we do better? So this is the time and space. Can we do better?
+[022:51] Yes, otherwise uh we were not here discussing this.
+[022:56] So what's uh the idea? Well the idea is uh to use
+[023:03] Uh a an extra array uh P
+[023:12] In which
+[023:14] For every position, we store
+[023:18] The position.
+[023:20] of the corresponding
+[023:23] Uh put uh elements.
+[023:26] That precedes that that uh element. Said in a terrible way. But actually it's it's really. For every position for every position, I store the position of the previous occurrence of this element. So here
+[023:44] I could uh premise it current zero.
+[023:49] is one is zero.
+[023:53] If it's the first occurrence of that element, then it's minus one.
+[024:01] Faith.
+[024:03] Minus one, position minus one, which is uh representing any possible occurrence. Okay? So first one, minus one.
+[024:16] Second one, minus one.
+[024:19] Third one, one. Why one? Because the previous occurrence of one is in position one.
+[024:26] Go.
+[024:27] Is
+[024:28] Zero.
+[024:30] Four. Position four is three.
+[024:35] Position
+[024:37] Uh position uh five is four, position six is two, position uh seven is minus one.
+[024:50] Okay.
+[024:53] So this is the initial array.
+[024:57] Okay.
+[024:58] Is there any
+[025:00] Observation you can uh
+[025:03] derive from these uh
+[025:08] from this representation.
+[025:23] Let me come.
+[025:26] Okay. So you can obs you can pretend these numbers are actually pointers. Indeed P is the name. Pointers backwards.
+[025:39] Okay, so this one points to this one. This one points to this one. This one points to this one. This one points to this one. These two points here. This one points here.
+[025:54] These one points here, these three points at the beginning.
+[026:01] Okay, these are the polymers.
+[026:04] Okay, imagine this is our range. Okay? This one.
+[026:12] Okay, what happened to our pointers?
+[026:16] Well, imagine uh the range, leftmost extreme of the range. It's like a wall.
+[026:28] You can?
+[026:30] Yeah?
+[026:32] What are the interesting uh positions?
+[026:42] Yeah.
+[026:43] Only the one that crashes the wall or traverses the wall.
+[026:48] Okay.
+[026:49] What?
+[026:51] Now how can we use P?
+[026:55] To obtain the pointers that crashes or traverses the wall.
+[027:07] Quartz this corresponds to
+[027:09] Arrange here, right?
+[027:22] Okay so this is L
+[027:25] All the elements which are smaller than L.
+[027:32] are okay for us. So L is equal to three. This is not okay. This is not okay.
+[027:40] This is smaller than L and it's okay.
+[027:45] Okay, how can we find these numbers?
+[027:52] Yeah, we know what we are looking for.
+[027:54] Values which are smaller than
+[027:57] Uh the bound, the boundary L. How can we find them?
+[028:12] Say again what you are using what you want to use.
+[028:16] Okay.
+[028:24] Yes, but uh you can do
+[028:28] These so you start from this one or it's some processing, preprocessing.
+[028:36] Maybe we'll tell you.
+[028:39] Okay, the question is, I I have that range.
+[028:43] I want to return the distinct elements in the range, so two, m m one, in any order I want.
+[028:51] Well this uh translates to storing the these pointers backwards
+[028:58] And uh I interested two the positions, this one and this one, which correspond to two elements which are tra traversing the wall.
+[029:16] Yes, but how can you okay. So this one corresponds to this one and this one corresponds to this one. Good. How can I find these positions?
+[029:28] Because of course, if you can do
+[029:32] If you can do this uh in uh
+[029:36] Time proportional to the size of the range well.
+[029:41] You can do the same on the original array, so we are not doing anything. But what we want to do is to identify these positions without scanning.
+[030:09] Something's just uh
+[030:18] And if we build a tree uh transmission on this. Okay. Let's uh we want to use a tree. Which three? What's the last uh three apart from segment three we discussed uh so far?
+[030:33] Cartesian three. So maybe there is something to do with Cartesian three.
+[030:41] First question, let's say we want to use we pretend to use the Cartesian tree.
+[030:47] And let's say we
+[030:50] Yeah.
+[030:52] We want to use the Cartesian tree of the ring. Well
+[030:58] Too nice.
+[031:01] Uh
+[031:13] Okay.
+[031:15] So
+[031:16] Ah.
+[031:19] So I want to uh to use the Cartesian tree of these only.
+[031:31] Of course I cannot build the D three.
+[031:35] because it would require a time proportional to the uh the range.
+[031:42] Okay.
+[031:44] But let's say I have uh the three.
+[031:49] somehow. Okay, you are giving me uh not only the array but the Cartesian tree for every for every of these uh uh positions, for every possible range. So how can I use uh the segment tree to
+[032:17] Okay, look at
+[032:19] Okay.
+[032:21] How can I use uh the uh the three
+[032:26] Of the range to answer my queries.
+[032:34] So it's no longer a query about the original array.
+[032:38] It's a query about the pointers. Pointers are
+[032:43] representing the information I want to store.
+[032:48] Why?
+[032:49] Because if you give me a range, the range has a position, I want to retra return all the elements here whose value is smaller than the beginning of the range.
+[033:05] Right? So I want to design this position and this position only. Forget about this one and this one.
+[033:16] What's the character nice characteristic of this?
+[033:27] Yeah, mounted.
+[033:33] Okay, so the values um in this in the ranger are not so.
+[033:38] If they were sorted, what are the answers?
+[033:42] Well, a prefix of the song to the red. So we want to
+[033:48] Find the smallest values first.
+[033:54] And then somehow we want to stop when we know there is nothing more interesting below.
+[034:01] Okay. So you were seeing functional or
+[034:09] Yeah.
+[034:12] Okay, let's
+[034:24] Yeah.
+[034:28] Mm.
+[034:31] Okay.
+[034:33] Let's uh
+[034:37] So the original question is clear to everybody. I want to find here the values which are smaller than a fixed
+[034:46] uh starting position.
+[034:49] Okay, do we all agree on this?
+[034:51] So let's uh uh let's uh assume the w this is the wool range, so the the problem makes more uh more sense.
+[035:03] Okay.
+[035:05] This is the Woolridge.
+[035:08] Okay, we want to find in this case all the elements uh which are smaller than zero.
+[035:18] Okay, so L is equal to zero. Smaller than zero.
+[035:23] without looking at the whole uh array uh array, so without scanning.
+[035:30] Okay.
+[035:31] Let's use the Cartesian tree.
+[035:36] For the mean.
+[035:37] So let's be the Cartesian tree.
+[035:43] Miles one.
+[035:51] Minus one.
+[035:57] Minus one now.
+[036:02] Right?
+[036:04] Then zero
+[036:10] Then one
+[036:13] Then uh what?
+[036:15] Two
+[036:21] Then three.
+[036:25] And therefore
+[036:28] Maybe. One, two, three, four, five, six, seven, eight.
+[036:34] One sanity check.
+[036:36] He's okay.
+[036:40] Okay.
+[036:42] I want to find the position corresponding to
+[036:46] This one, this one, this one.
+[036:49] without touching the wool array.
+[036:52] We take artisan tree. Is it possible?
+[036:57] From the root, minus one. Is the position smaller than zero? Yes, let's take it. If we take the node, we go down.
+[037:08] Okay, both left and right.
+[037:11] Okay, minus one. Do we take it? Yes, or move left and right. Minus one. Do we do we take it? Yes, move left and right.
+[037:22] Zero.
+[037:24] Do we need to take it? No.
+[037:32] this case was particularly lucky, or is it possible to do it in time proportional to the element we have to report?
+[037:44] Well, in the so here we were
+[037:48] Lucky enough.
+[037:50] Yet the first node has no left child, the second node has no left child, the third node has no right child, so essentially we we always move to one or the two child.
+[038:02] Only.
+[038:04] Does it change something?
+[038:08] Well, in general the three would be something so in the worst case so, apparently, we have both children. Okay. So, if we if we have both children,
+[038:21] then the three would be like this.
+[038:25] Okay? So here
+[038:28] This is taken. Okay. Move left and right.
+[038:33] Do we want to take them or not?
+[038:36] Maybe yes, so take both. Then assume we are we have two other children each.
+[038:45] Okay.
+[038:47] Do we want to take them or not?
+[038:50] Well, depends. Maybe somebody is taken, this one is taken and these two are not.
+[038:58] 'Kay.
+[039:01] Let's move down here and here to other children and let's say now we stop for everybody.
+[039:10] And so
+[039:14] Doesn't matter, you can continue, okay?
+[039:17] We don't know how much uh we have to s how much of these three we have to to traverse.
+[039:24] Okay. The only important thing is that only the leaves are red.
+[039:32] Huh? Because when it's red, we stop. If it is green, go down.
+[039:38] So a leaf may be green, but an internal mode cannot be at it.
+[039:44] You agree?
+[039:46] So it's a binary tree.
+[039:49] in which internal nodes are at most only.
+[039:56] Hey, at least intelligence we have.
+[039:58] Okay, so for every ten I node we have at most uh two red nodes.
+[040:06] which are the two little chairs and at which we start.
+[040:10] So no matter how much of the three use averts, of course this depends on the input, but it cannot be more than K.
+[040:23] So in total we have three K uh
+[040:29] Three came over there to Dutch.
+[040:31] Okay.
+[040:35] The point is
+[040:37] Okay, but uh we have uh
+[040:41] Here we have uh the range which is the water line.
+[040:44] On top of the Muller rate, potentially can be at the Cartesian tree.
+[040:50] Done.
+[040:51] But if you give me a subrange.
+[041:01] We start from the lowest common sense.
+[041:10] You can let's say arrange is this one. From this
+[041:17] Who these
+[041:20] You can take the lowest common ancestor.
+[041:23] of the two, but it may be uh it may happen that uh you have many nodes.
+[041:37] So
+[041:44] What do you mean?
+[041:46] Okay, so this win uh is terrible. We have to to get use of
+[041:56] The lowest common ancestor is the node that was being selected while the two were separated.
+[042:10] Okay. So
+[042:13] We don't know how many
+[042:16] nodes are in the two sub trees rooted at that lowest common system.
+[042:27] So the worst possible case is this. Okay? So you have
+[042:35] uh more space, that's more, yeah.
+[042:38] Okay, let's say we have many numbers here.
+[042:42] So many numbers here.
+[042:45] Then your position.
+[042:48] Aye.
+[042:50] with some value, let's say i.
+[042:52] Then the smallest possible element separates J.
+[043:01] or something here that you don't know. Okay, this is the root. Then you have a a big subtree
+[043:14] And I is here, let's say. And then another big subtree, and J is here.
+[043:38] You need the
+[043:40] Well I love then.
+[043:44] So the problem is that so we assume we have just one big Cartesian tree for the whole area.
+[043:54] Is it possible to answer the beer you care about
+[043:59] Using the whole Cartesian tree? And the answer, I guess, is no.
+[044:05] And the reason why the answer is no is because it may happen that you are in a situation like this one, in which essentially I and J are close to the end of a very big sup subarray or at at the beginning of a very big subarray, which are now the represented with a super large three here and another super large three here.
+[044:32] So compute so the the elements of the range we hear about are spread here somewhere. So you cannot use the the three.
+[044:45] compute what you need because you have to touch many other nodes which are not the ones you have on.
+[044:52] Let's say
+[044:53] One Cartesian tree only is not uh it's not possible because of this. What we need uh is a Cartesian tree for each subara.
+[045:09] Let me come back to
+[045:12] Um yeah.
+[045:15] Okay, let's forget about these.
+[045:20] This is clear now.
+[045:30] Okay.
+[045:32] So if I have the Cartesian tree built for my subarray,
+[045:41] Then the answer takes time proportional to the number of a distant elements, so optimal time.
+[045:50] So, but I cannot use just one big Cartesian tree for every subarray because of the problem I told you before. Elements of my subarray are spread everywhere in my Cartesian tree.
+[046:05] What I need precisely is to have the Cartesian tree of each segment.
+[046:13] possible range.
+[046:15] Of course this is too much time, uh too much space.
+[046:20] Is it possible to build the Cartesian tree on the fly?
+[046:36] With the segment tree you can, but
+[046:41] Okay, let's uh okay, I think the problem is clear to everybody, no, so let's forget about this.
+[046:48] Don't know why it's not cancelling this one.
+[046:59] So is the problem clear to everybody? We need the Cartesian tree of our of our array, of our subarray, and uh we start on the root of this Cartesian tree
+[047:12] check that element if we have to to
+[047:18] If this is green, then we move both to both children. If both are green, we move to their their children and we stop when uh one node is no longer uh
+[047:29] Okay.
+[047:34] Only one Cartesian 3 for everybody is not enough.
+[047:37] Uh we need a Cartesian tree for every for every sample day.
+[047:43] Can we build the Cartesian tree on the fly?
+[047:47] How?
+[047:50] Yeah.
+[047:52] Too too big, too complicated.
+[047:58] Hey Loga.
+[047:59] You are building it
+[048:03] On the fly.
+[048:05] Oh, oh.
+[048:09] Okay, I'm J.
+[048:33] visiting all the
+[048:38] KLS in the PRA.
+[048:40] No, if you have a data structure that helps you to identify what's the root.
+[048:48] So what's the root of the Cartesian term?
+[048:52] Yeah. So let's say this is our range. From this one to this one. Question, what's the the root of the Cartesian tray?
+[049:02] zero.
+[049:04] The minimal?
+[049:06] Where where?
+[049:08] The minimum where
+[049:11] Okay. Mean in the range so range. Minimum query from I to J.
+[049:21] Yeah.
+[049:27] This is uh the answer. Are we able to do to answer range minimum querying constant time with a data structure built on the Wool Array?
+[049:39] The one we just discussed a section. So in
+[049:44] So I built a range of query for the whole array.
+[049:48] Then for a given range, what's the root of the Cartesian tree? Range mean in the area. This one.
+[049:55] Then this one splits the array in two parts. This one and this one. What's the root here? Well, the mean. So the mean is two.
+[050:05] Okay, so the mean is two.
+[050:08] Uh so I
+[050:10] So let's let's do it with uh real numbers. So this is uh position uh zero, one, two, three, four, five, six and seven.
+[050:22] So the first is range minimum query three six.
+[050:28] Okay, which splits uh the range into parts.
+[050:32] From two to two and from four to six.
+[050:36] So this one is range minimum query.
+[050:40] From three to six.
+[050:43] And that's true.
+[050:45] This one is range minimum query uh two two and it's one
+[050:54] Okay, then uh uh this one uh and uh this one, which are range, uh, minimum, query, three, four, no, four, five, who hearts, you get it right.
+[051:10] And so on. Okay, so with the range union query built on top of, we get the Cartesian tree.
+[051:19] Okay.
+[051:21] How do it mean?
+[051:23] Okay. Now let me observe something. Okay.
+[051:30] We want the cartesian tree of every cycle.
+[051:34] We use uh arrangement.
+[051:38] For the range volume queries, we use the Cartesian tree. So we need the Cartesian tree to be the range of medium query to be the Cartesian tree.
+[051:49] quite interesting, because this is Randolph Kinney gets the use the Cartesian free.
+[051:57] of the wood
+[052:00] Alright.
+[052:03] And that's enough to obtain the contingent tree of the law for example.
+[052:09] So to answer your question at the beginning, given the Cartesian tree of the whole stream, is it possible to compute uh the Cartesian tree of the circuit? The answer yes, but in a surprising way. Instead of trying to understand what are the properties of these three which may be spread here and there, what we have to do is to compute the levels of common ancestor of the two nodes you care about.
+[052:39] Get the position. Okay? Split the array into parts. Get the lowest common asset, get the lowest common assester, etc. If you are along with me, this part is quite uh surprising, because uh you may uh just discover this now, so I'm very surprised. But uh or maybe rediscover, because I've done so many times that I know it.
+[053:05] Yeah, well
+[053:07] So you are tempted so if you if your starting point is I give you the partition tree of the wood and that's the only thing you can store, you are tempted to try and find properties of the partition tree in order to use it to solve the query as you were having the partition tree of the oil.
+[053:33] Range. But the solution instead is to use queries, lowest common accessible queries, and forget about the structure. Just use this and build the activity of this template.
+[053:52] Very interesting.
+[053:54] Yeah, the first time.
+[054:04] Some name are somewhat related to the fact that any of the smaller name is somewhat hidden inside. Because when we said that in the beginning, we tried to do this with the older name, but in the
+[054:21] But if they
+[054:36] Yes. Yeah, you skip all the notes which are not uh interesting for us.
+[054:45] Yeah?
+[054:47] Because the lowest commonal tensor is guaranteed to be in the the range.
+[054:52] While in the big uh in the big uh trick is not guaranteed. Indeed, there are many nodes which are not part of your range.
+[055:04] Okay, but uh yeah, discovering this uh actually is a side effect because we were using uh range menu query as a block black box.
+[055:14] Then, once you know how the range minimum query is built, you can reconstruct what you are doing in the Cartesian tree.
+[055:23] Okay.
+[055:27] Interesting, I guess.
+[055:31] Okay, now we have uh
+[055:35] We would have finished uh with uh with uh the topic, but uh you asked me to
+[055:43] Yes. So you have to say thank him if I'm going to ask this question at the exam. No, I'm joking. I'm not going to ask this question at the exam. So.
+[055:56] That's uh so he asked me to
+[055:59] To to describe two problems, I'm going to do one.
+[056:06] The first one. Why the first one? Because uh I wake up at three o'clock in the morning.
+[056:14] And uh while I was prompting Claude here, and while I pro was prompting Claude there, I found uh I found time to
+[056:25] Take a look to this. Okay?
+[056:29] So
+[056:31] Uh by the way, it's already added uh to the notes.
+[056:35] Yeah.
+[056:38] I'm
+[056:39] Okay, let's uh say we we let's use ten minutes to do a recap of our courts uh so far no, so far, from now on.
+[056:50] Okay, next week uh there will be two lectures.
+[056:54] So two of December.
+[056:56] The following week there will be other two lectures. The first one uh is on Monday and Monday seven. It's uh
+[057:07] in between Sunday and holiday. Are you coming?
+[057:12] Okay, so forward replica.
+[057:15] Then uh
+[057:17] That's all now.
+[057:19] Okay, and so far uh
+[057:22] We did uh
+[057:25] 18 plus 4, 22, which is enough.
+[057:34] Okay, and full lecture I think I'm going to use three for dynamic programming, maybe four.
+[057:41] If not, I'm going to present greedy algorithms.
+[057:44] in the last one.
+[057:46] This is what uh this is the plan.
+[057:50] Uh prefer to stop uh earlier because uh I I'm I think that uh I mean the last week will be full of uh final terms uh uh other exam that want to to do more lectures than uh the day of the week and so on. So I w I'm I think it's better to stop, okay? To not uh
+[058:13] have too much
+[058:15] uh to do for you.
+[058:18] Okay. Uh so this is the plan, uh dynamic programming in greedy algorithms.
+[058:26] So we today we conclude a part about the range minimum query, Cartesian tree and so on.
+[058:32] And uh
+[058:36] I would like to
+[058:39] to have your feedback about this.
+[058:42] Okay, so I'm publishing notes.
+[058:45] But I would I would like to have uh feed feedbacks by you.
+[058:50] So what about if instead of doing the last and so on
+[058:56] The third and so on is you that take care about one of the notes and you give me feedback directly to me.
+[059:07] on these notes, like I don't understand this part, I would prefer to have an example of this, this is a right example to add here, why not do these exercises and so on.
+[059:20] What do you think?
+[059:24] Yes or no. You don't like it? Okay. No?
+[059:29] Do you prefer dance one?
+[059:32] Okay. But uh but it's not just uh okay, read it, uh this is uh okay, thank you very much uh and so on is done, but something that pro show me that you spend time on that, okay?
+[059:48] Like uh here an example will be better.
+[059:52] It's uh hard to understand this part and so on. I I mean, I spend a lot of time doing the notes apart from the fact that now cloud exists, you have to revisit it, blah, blah, blah. But uh I mean, my my own feedback uh is limited because I know very well uh the topic, so
+[060:12] So I would uh love to have the feedback by my students. Is it okay for you?
+[060:19] Okay, sure. Uh
+[060:23] So you you sent me an email with um
+[060:27] with uh uh
+[060:30] The topic you selected
+[060:33] And uh if uh it's too crowded a topic, uh I will uh say no, choose another one.
+[060:40] Okay.
+[060:42] What what do you think?
+[060:46] First team
+[060:49] Yeah, one yeah. Segment three is uh segment three. Uh
+[060:56] All the topics we have in the notes. So all the topics we have in the lect in the lectures because uh we covered almost uh everything. Not almost uh. Part from the first uh first uh couple of uh exercises uh everything is covered.
+[061:13] Yeah, okay. So uh uh spread the voice. I will uh send a message on telegram, but uh it will be
+[061:20] Battery fuels.
+[061:22] talk to the others.
+[061:25] And uh I mean, I'm expecting uh you spend uh time on this, not just uh half an hour, okay?
+[061:33] The same time you would have spent a
+[061:35] But uh
+[061:42] Okay, I will uh publish uh notes about dynamic programming soon.
+[061:47] So everything will be covered apart from
+[061:51] From uh uh
+[061:57] apart from the greedy library.
+[061:59] Okay. So I agree it.
+[062:02] we have a plan.
+[062:05] Uh and uh there are exam of course uh is it possible to do it uh
+[062:11] by the end of uh mid of end of December.
+[062:16] if you wish. Or
+[062:18] Uh any time you want, okay?
+[062:22] When you want, send me the message and we and I'm going to cluster you together in uh one or two days.
+[062:30] This is
+[062:32] This is for the ruler here, okay? So any time uh you want you just send me an email and with an or a message on telegram.
+[062:39] even better and I
+[062:42] can give you a
+[062:46] Pretty short.
+[062:48] This is not a s an excuse to procrastinate, okay? S the sooner the better.
+[062:54] But you can do any time you want, including uh in the middle of the semester if you wish.
+[063:02] Okay, so let me start with the problem now.
+[063:06] Please help me because I not sure I'm in remembering everything. Okay, so guess what? We are given an array.
+[063:16] N minus one.
+[063:19] And
+[063:22] Uh for from
+[063:26] Uh from
+[063:30] A position.
+[063:35] J smaller than I.
+[063:40] Uh
+[063:45] And i j greater than A I.
+[063:53] So essentially any version.
+[063:56] From an inversion
+[063:58] You can jump from
+[064:00] I to J.
+[064:04] and vice versa.
+[064:06] Okay? So from position J you can jump to position I from position uh I you can jump to position uh J. Okay? So essentially you can jump from
+[064:22] Um
+[064:25] One position, so a larger value. Let's say you have a value here.
+[064:30] From a value larger on the left, you can jump on a value smaller on the right.
+[064:38] Okay.
+[064:40] Yeah?
+[064:42] And from a value smaller on the right, you can jump on a value small uh larger on the left.
+[064:54] Is this okay? Yes. Okay.
+[064:58] Uh so
+[065:03] For a given position,
+[065:06] For every position
+[065:08] Four every
+[065:11] I
+[065:13] Find
+[065:15] There
+[065:17] Largest value.
+[065:22] Uh reachable
+[065:30] From
+[065:34] from I. What does it mean? It means that for every e f for every element there there is a possibility of jumping to many other values, okay? With just one hope.
+[065:47] Okay, but then you can go on.
+[065:51] From the value you you reached and move to somebody else, to to some other value. And then come back and then and so on. And in this uh path of jumps, you have to identify the largest value you can reach.
+[066:09] That's the result for position I.
+[066:13] Okay.
+[066:15] Let's uh draw a
+[066:18] Uh let's use an array
+[066:21] Which is uh
+[066:24] going to help us. Do you know how to set up squares in the
+[066:36] Okay.
+[066:42] Divider.
+[066:45] Create a template, no.
+[066:55] Okay.
+[066:58] I know a solution.
+[067:11] How stupid Maybe there are oh maybe there are many other ways
+[067:19] Comment?
+[067:23] Oh.
+[067:27] Oh okay well.
+[067:33] Okay, who hurts?
+[067:35] Now we have squares.
+[067:38] Okay, so let's uh uh consider the array uh the array three.
+[067:45] Five.
+[067:48] One.
+[067:49] A huh?
+[067:52] Two.
+[067:54] Ten
+[067:56] Nine.
+[067:58] Twelve.
+[068:01] Eleven.
+[068:02] Okay this is our array.
+[068:29] Okay.
+[068:32] Okay, here we are.
+[068:36] What does it mean s jumping? Well, it means that for every value here you can jump
+[068:45] The
+[068:46] Mm-hmm.
+[068:48] So from three you can jump to one and you can also jump back from one to three. So essentially every inversion
+[068:58] For every inversion you have the possibility to move one of the two elements.
+[069:04] in the imbalance.
+[069:06] Okay, from f from three you can also move uh to two.
+[069:18] And uh stop. From one you can move to five.
+[069:26] Right?
+[069:29] Uh then what? From uh eight uh you can move uh to from ten to eight, right?
+[069:40] Please follow me.
+[069:43] Yes or no?
+[069:45] No okay. From uh this one.
+[069:50] Okay.
+[069:52] Not from eight to t to ten, because it's in order, okay? It must be an inversion.
+[069:57] Okay, from two to five
+[070:02] Yes.
+[070:04] From two to five
+[070:06] Then what? Five makes an investion with no other value. One makes an investion with no other value. Eight make an investion with no other value.
+[070:19] Yes. Uh ten makes an inversion with nine.
+[070:26] And twelve makes an inversion with eleven.
+[070:31] Okay? Now, for every position, we have to find what's the largest value you can find by jumping from one hedge to another hedge and so on.
+[070:47] 'Kay.
+[070:49] What can we do?
+[071:13] It's it's not a distance, uh it's uh matter of uh the largest value you can reach. Not a th the largest distance. Just to to to give you an example, from three you can jump to one, from one to five. So five so far is the largest value you can reach from three. But from five you can move to two
+[071:38] And from two you can move to eight.
+[071:41] So from three you can reach eight.
+[071:47] Just to
+[071:57] Okay.
+[072:03] So you should find
+[072:13] Okay.
+[072:15] And so we can sort of reach out to you.
+[072:22] I too.
+[072:25] Let me look at the largest value on my left.
+[072:32] Since uh it's larger than me I can move there. Okay. So from uh two I can move to eight. But eight is the largest.
+[072:43] You are ready? Yes.
+[072:45] But it's the largest for two.
+[072:49] We don't know, because uh from uh eight there may be another part that reaches a largest value.
+[073:01] How can we conclude that the largest for two is uh eight and there is no other possibility?
+[073:13] So finding the largest value I can reach on my left is uh easy. It just uh uh range maximum uh query from the beginning to my position.
+[073:33] But what uh about uh uh
+[073:46] At least we had one intuition, but before it was not clear.
+[073:51] We know some information just by looking at the previous elements. If
+[074:00] I admire.
+[074:03] If on my l left there is uh a larger area than me, this is uh a doable solution. So
+[074:12] the marks that could be better.
+[074:15] And
+[074:22] So like
+[074:25] the way you can go there.
+[074:29] And so we can if the larger on the left then check if we can go
+[074:34] Say you and something?
+[074:36] So if we the only way to go find to
+[074:40] If we have a smaller value.
+[074:43] But in that case also it can go on the right
+[074:47] Designer.
+[074:48] Eight can go on the round. If for example we have um as the last item one, from two we can go to one. Okay, what's the condition for two to have a bigger value than uh eight?
+[075:07] Who's needed?
+[075:10] Well then there's some
+[075:13] Diki two and the maximum.
+[075:20] Saying
+[075:23] So like there should be a maximum that is on the right to two.
+[075:29] Under this table.
+[075:33] It's more on the right.
+[075:39] Uh
+[075:42] So this could be improved if let's say you can place the one somewhere.
+[075:50] Why did you
+[075:53] I think it's a
+[075:56] Where would you place? After after twelve, for example. If you place one after twelve, then there is a s a chance for two to improve.
+[076:10] If you place one here, what's the answer for two?
+[076:21] Good cheese there.
+[076:27] The answer is for one.
+[076:30] Yeah, and also for anything. Okay, so every number can he inheritance? Inheritance. I don't know. Erlita.
+[076:40] Uh the answer of any individual which is smaller than
+[076:47] That is on the right.
+[076:52] So
+[076:53] Small largest value here.
+[076:58] Or
+[077:01] The answer of a smaller value than two on its right.
+[077:16] Okay. You were uh
+[077:21] Boom.
+[077:23] Uh maybe with this intuition.
+[077:29] That's a suffering.
+[077:31] with arrays of uh maximums.
+[077:34] From the start and from the end. So, like, if we were to start from a position, like once more, we answer for number five, we could go for
+[077:47] smaller than five on the right and see what the increasing maximum is at that position.
+[078:00] So where uh two is smaller than five and it's on the right. And if we have the uh increasing maximums where where the end change, the maximum at the position is eight. So we know that uh a solution for five is eight.
+[078:19] Uh okay. The solution for five is eight because of uh
+[078:29] We have uh mentioned we have uh in uh so we reach uh from five, we reach eight because of two. Yes.
+[078:38] Okay.
+[078:41] So what must uh happen to get uh so so to the okay, I'm considering five. Okay.
+[078:52] W what's the condition looking from uh the suffix of the album to conclude that uh five can be potential input?
+[079:07] Okay. So you say five gets the answer of two.
+[079:15] The answer of course is the max ear.
+[079:21] gets the answer of two because of uh uh because of uh
+[079:28] the fact that uh two is after five. So five is a point two two and and and so the answer for five uh is the maximum here.
+[079:43] So looking backwards.
+[079:46] What allows you to conclude that five can be improved with respect to the maximum from one prefix?
+[079:56] Uh the so looking just uh in solution, we we say okay the answer for five for sure is three.
+[080:06] And the the express rules can be improved this yes, it can be improved if there is a smaller value on the on the right. Okay. If there is a smaller value on the right, the answer for five is not the maximum here, but it's the maximum where.
+[080:30] Aya, until.
+[080:32] If there was one idea,
+[080:35] Four or three here.
+[080:38] Eastern is three here.
+[080:40] What's the answer for five?
+[080:44] twelve. So they ma the the marks are in between five and uh the rightmost number which is uh
+[081:01] Yeah, the right as number, which is more than that.
+[081:12] What?
+[081:15] He said this prostitution we had played the wrong in and
+[081:30] But don't I think it's
+[081:33] Okay, let's try to build uh so. Is the intuition clear to everybody? Okay. Uh for every number, give me the rightmost number which is smaller than it, then with range maximum queer yeah yeah, let's say constant time.
+[081:54] So now the point is how to find the the right most.
+[082:00] Huh?
+[082:01] But is needed uh to know the rightness for every element or uh is something that we can do.
+[082:10] in a easier way. Do we need range maximum queer it can be done uh
+[082:15] Mm-hmm.
+[082:17] That's the the final uh thing that we have to express.
+[082:21] Uh I w okay, let's uh
+[082:25] You you have time home uh till uh next Monday to visit.
+[082:31] to fix a little these. Okay? The intuition is what uh we just described.
+[082:38] For every value, I'm looking for the rightmost element which is small. Once I know it, just consider the mouse.
+[082:53] Yeah.
+[082:56] 'Kay.
+[082:58] But uh if we look at uh that element.
+[083:02] Two.
+[083:04] For for which element two?
+[083:09] Especially.
+[083:17] For two we know the answer is the maximum one after eight.
+[083:22] Okay. So for every number we know what's your solution.
+[083:29] And uh it's easy to to to do because it's uh the prefix uh max uh query.
+[083:38] Okay, so you compute the max after that position, this is the answer for every element, including two. And now the question is, for ma how many elements two?
+[083:53] is providing the answer.
+[084:00] Oh they want to
+[084:04] The car? Okay, let's say in the other way and then we stop otherwise I'm telling everything. Okay. So five five answers is either the marks in the graphics
+[084:23] Oh
+[084:26] And that's also your solution. Or
+[084:30] Yeah.
+[084:32] Rightmost element
+[084:36] Which is smaller than five.
+[084:40] Okay. This is from the five point of view.
+[084:43] Now I do, so I do the other numbers. For I know my answer, your answer, the max up to the beginning.
+[084:55] For which value?
+[084:57] I am providing providing the answer, which is eight, my answer.
+[085:13] All the numbers have come.
+[085:20] all the numbers which are on the right and are smaller and greater than two.
+[085:29] Yeah, I'm gonna act so.
+[085:32] Okay, let's stop here. So we have to look at it from five point of view, from two point of view, and decide which one gives us uh a better
+[085:47] Okay?
+[085:49] Uh thanks a lot.

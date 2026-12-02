@@ -14,6 +14,8 @@ pub mod fenwick;
 pub mod segment_tree;
 pub mod mo;
 pub mod rmq;
+pub mod colori;
+pub mod dp;
 
 #[cfg(test)]
 pub(crate) struct Rng(pub u64);
