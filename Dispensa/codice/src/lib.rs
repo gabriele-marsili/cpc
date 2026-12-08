@@ -16,6 +16,8 @@ pub mod mo;
 pub mod rmq;
 pub mod colori;
 pub mod dp;
+pub mod dp_dag;
+pub mod zaino;
 
 #[cfg(test)]
 pub(crate) struct Rng(pub u64);

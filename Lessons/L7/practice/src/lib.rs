@@ -14,14 +14,14 @@ mod util;
 /// qualsiasi), None se non esiste. Obiettivo: Θ(n) tempo, O(1) spazio (niente hash set).
 /// Perché è corretto scartare a[i] quando a[i] + a[j] < target?
 pub fn pair_with_sum(a: &[i64], target: i64) -> Option<(usize, usize)> {
-    use std::cmp::Ordering;    
+    use std::cmp::Ordering;
     if a.len() < 2 {
         return None;
     }
 
-    let mut l = 0;    
+    let mut l = 0;
     let mut h = a.len() - 1;
-    
+
     while l < h {
         let s = a[l] + a[h];
         match target.cmp(&s) {
@@ -42,27 +42,31 @@ pub fn pair_with_sum(a: &[i64], target: i64) -> Option<(usize, usize)> {
 pub fn longest_k_good(a: &[u32], k: usize) -> (usize, usize) {
     let mut set = HashMap::new();
     let mut l = 0;
-    let mut res = (0,0);
-    for (r,el) in a.iter().enumerate(){
+    let mut res = (0, 0);
+    for (r, el) in a.iter().enumerate() {
         match set.get_mut(el) {
-            Some(v) => *v+=1,
-            None => {set.insert(el, 1);}
+            Some(v) => *v += 1,
+            None => {
+                set.insert(el, 1);
+            }
         };
 
         while set.keys().len() > k {
             let k = a[l].clone();
             let v = set.get_mut(&k).unwrap();
-            *v-=1;
-            if *v == 0 {set.remove(&k);}
-            l+= 1;
+            *v -= 1;
+            if *v == 0 {
+                set.remove(&k);
+            }
+            l += 1;
         }
 
-        if r-l > res.1 - res.0 {
+        if r - l > res.1 - res.0 {
             res.0 = l;
             res.1 = r;
         }
     }
-    
+
     res
 }
 
@@ -72,7 +76,39 @@ pub fn longest_k_good(a: &[u32], k: usize) -> (usize, usize) {
 /// Esempio della lezione (k = 3): [1, 1, 2, 3, 3, 4, 4, 7, 3, 2, 3] -> 6 (in aula è uscito 5: perché?)
 /// Obiettivo: Θ(n log n). Rust: `HashMap`, `usize::div_ceil` per il punto medio "alto".
 pub fn longest_k_good_len_bs(a: &[u32], k: usize) -> usize {
-    todo!()
+    // true se esiste una finestra di lunghezza `len` (>= 1) con al più k distinti
+    let ok = |len: usize| {
+        let mut cnt = HashMap::new();
+        for (r, &x) in a.iter().enumerate() {
+            *cnt.entry(x).or_insert(0) += 1;
+            if r >= len {
+                let out = a[r - len];
+                let c = cnt.get_mut(&out).unwrap();
+                *c -= 1;
+                if *c == 0 {
+                    cnt.remove(&out);
+                }
+            }
+            if r + 1 >= len && cnt.len() <= k {
+                return true;
+            }
+        }
+        false
+    };
+
+    // invariante: low è fattibile, tutto ciò che supera high non lo è
+    let mut low = 0;
+    let mut high = a.len();
+    while low < high {
+        let middle = (low + high).div_ceil(2);
+        if ok(middle) {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+
+    low
 }
 
 /// E32 — Sweep line: massimo numero di intervalli CHIUSI [s, e] sovrapposti in un punto.
@@ -80,7 +116,27 @@ pub fn longest_k_good_len_bs(a: &[u32], k: usize) -> usize {
 /// Obiettivo: Θ(n log n) con eventi (coordinata, inizio/fine) ordinati e un contatore.
 /// Attenzione all'ordine degli eventi a parità di coordinata.
 pub fn max_overlaps(iv: &[(i64, i64)]) -> usize {
-    todo!()
+    let mut active = 0;
+    let mut m = 0;
+    let mut iv_improved = Vec::new();
+    for el in iv {
+        iv_improved.push((el.0, false));
+        iv_improved.push((el.1, true));
+    }
+    iv_improved.sort_unstable();
+    for el in iv_improved {
+        if !el.1 {
+            active += 1
+        } else {
+            active -= 1
+        }
+
+        if active > m {
+            m = active
+        }
+    }
+
+    m
 }
 
 /// E33 — Profondità massima di una sequenza di parentesi bilanciate (l'altra faccia di E32:
@@ -187,7 +243,10 @@ mod tests {
 
     #[test]
     fn e31_k_good_binary_search() {
-        assert_eq!(longest_k_good_len_bs(&[1, 1, 2, 3, 3, 4, 4, 7, 3, 2, 3], 3), 6);
+        assert_eq!(
+            longest_k_good_len_bs(&[1, 1, 2, 3, 3, 4, 4, 7, 3, 2, 3], 3),
+            6
+        );
         assert_eq!(longest_k_good_len_bs(&[1, 2, 3, 4, 5], 5), 5);
         assert_eq!(longest_k_good_len_bs(&[1, 2, 3], 1), 1);
         let mut rng = Rng(23);
@@ -195,7 +254,11 @@ mod tests {
             let n = 1 + rng.below(25) as usize;
             let a: Vec<u32> = (0..n).map(|_| rng.below(5) as u32).collect();
             let k = 1 + rng.below(6) as usize;
-            assert_eq!(longest_k_good_len_bs(&a, k), k_good_brute_len(&a, k), "{a:?} k={k}");
+            assert_eq!(
+                longest_k_good_len_bs(&a, k),
+                k_good_brute_len(&a, k),
+                "{a:?} k={k}"
+            );
         }
     }
 
@@ -214,7 +277,10 @@ mod tests {
                     (s, s + rng.below(10) as i64)
                 })
                 .collect();
-            let brute = (0..40).map(|x| iv.iter().filter(|&&(s, e)| s <= x && x <= e).count()).max().unwrap();
+            let brute = (0..40)
+                .map(|x| iv.iter().filter(|&&(s, e)| s <= x && x <= e).count())
+                .max()
+                .unwrap();
             assert_eq!(max_overlaps(&iv), brute, "{iv:?}");
         }
     }

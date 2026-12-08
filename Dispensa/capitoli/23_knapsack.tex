@@ -1,0 +1,75 @@
+\chapter{Programmazione dinamica (3): knapsack e varianti}
+\label{cap:knapsack}
+\textit{Lezione L21 (07/12), \textcolor{cattivo}{\textbf{provvisoria}}: registrazione non ancora disponibile, scritto dalle tue note e dagli esempi delle slide del prof. Codice: \texttt{codice/src/zaino.rs}.}
+
+\section{0/1 knapsack}
+\begin{definizione}[Il problema]
+$n$ oggetti con valore $v_i$ e peso $w_i$, capacità $C$: \hlb{sottoinsieme di valore massimo con peso totale $\le C$}; ogni oggetto preso o no (0/1: niente frazioni, niente ripetizioni).
+Slide: $C=7$, $(w,v)=(1,1),(3,4),(4,5),(5,7)$: \textbf{9} (oggetti 2 e 3).
+\end{definizione}
+\hlp{NP-hard}. La DP è \hlb{pseudo-polinomiale}: $\Theta(nC)$, polinomiale nel \emph{valore} di $C$, non nella sua lunghezza in bit ($\log C$).
+
+\parte{Trovare i sottoproblemi (come a lezione)}
+\begin{enumerate}[nosep]
+\item \hlp{Solo una capacità più piccola} (come il rod cutting, $C-w_i$ per ogni $i$): \hlp{non impedisce di prendere due volte lo stesso oggetto}.
+\item Ricordarsi quali oggetti si sono presi: \hlp{un vettore di bit per soluzione, $C\cdot2^n$}.
+\item \hlb{Limitare anche gli oggetti a un prefisso} (i primi $i$): allora per l'oggetto $i$ ci sono solo due scelte.
+\end{enumerate}
+\begin{idea}[Prendo l'oggetto $i$ o no?]
+\hlb{$K(i,j)$ = miglior valore con i primi $i$ oggetti e capacità $j$}:
+\[
+K(i,j)=\max\bigl(\underbrace{K(i-1,j)}_{\text{non lo prendo}},\ \underbrace{K(i-1,j-w_i)+v_i}_{\text{lo prendo, se } w_i\le j}\bigr),\qquad K(0,j)=K(i,0)=0.
+\]
+\end{idea}
+\begin{center}\small
+\begin{tabular}{c|cccccccc}
+$K$ & 0&1&2&3&4&5&6&7\\\hline
+0 & 0&0&0&0&0&0&0&0\\ 1 $(1,1)$ & 0&1&1&1&1&1&1&1\\ 2 $(3,4)$ & 0&1&1&4&5&5&5&5\\ 3 $(4,5)$ & 0&1&1&4&5&6&6&9\\ 4 $(5,7)$ & 0&1&1&4&5&7&8&\textbf{9}\\
+\end{tabular}
+\end{center}
+\begin{costo}
+\hlb{$\Theta(nC)$} tempo e spazio (oggetti sulle righe, capacità sulle colonne; si guarda la casella sopra e quella sopra spostata a sinistra di $w_i$).
+Con una sola riga, scorrendo le capacità \hlb{da destra a sinistra}: $O(C)$ spazio.
+\end{costo}
+\codice{zaino}{knapsack}
+\begin{trappola}
+\begin{itemize}[nosep]
+\item Il ``prendo'' guarda la \hlb{riga sopra} ($i-1$): è ciò che impedisce di prendere $i$ due volte. Nella versione a una riga, scorrere da sinistra a destra \hlp{riusa l'oggetto} (diventa il knapsack illimitato).
+\item Lo spostamento è di $w_i$ colonne (il peso), non $v_i$.
+\item Il greedy sul rapporto $v/w$ \hlp{sbaglia} per lo 0/1: qui prende l'oggetto 4 e poi l'1 (valore 8 $<9$).
+\end{itemize}
+\end{trappola}
+
+\section{Subset sum: stessa tabella, booleani}
+$S$ di interi positivi, obiettivo $V$: \hlb{c'è un sottoinsieme con somma $V$?} \hlb{$M(i,v')=M(i-1,v')\ \textbf{or}\ M(i-1,v'-s_i)$}, $M(0,0)=$ vero. $\Theta(nV)$.
+Slide: $S=\{3,2,5,1\}$, $V=6$: sì ($3+2+1$, $5+1$). \textsc{[extra]} Quanti sottoinsiemi: stessa tabella con $+$ al posto di \textbf{or}; tutti i sottoinsiemi: si torna indietro ramificando dove entrambe le scelte sono vere.
+\codice{zaino}{subsetsum}
+
+\section{Coin change: contare, monete ripetibili}
+Valori $c_1,\dots,c_n$: \hlb{in quanti modi si fanno $k$ euro}, ogni moneta usabile più volte. Per poter riusare la moneta $i$ \hlb{si guarda nella stessa riga}:
+\hlb{$M(i,k)=M(i-1,k)+M(i,k-c_i)$}, $M(i,0)=1$. Slide: monete $1,2,5,10$, $k=10$: \textbf{11} modi.
+\begin{trappola}
+\hlp{Nelle tue note la formula ha $M(i-1,k-c_i)$} (riga sopra): conterebbe i sottoinsiemi con ogni moneta al più una volta (con $1,2,5,10$ e $k=10$ dà 1). La spiegazione delle note (``stessa riga'') è quella giusta.
+\end{trappola}
+\codice{zaino}{coins}
+
+\section{Knapsack frazionario: greedy}
+Si può prendere una frazione $0\le f\le1$ di un oggetto (peso $f w_i$, valore $f v_i$). \hlb{Greedy sul rapporto $v_i/w_i$}: oggetti in ordine di rapporto decrescente, tutti interi \hlb{tranne l'ultimo, di cui si prende la frazione che entra}.
+Slide: rapporti $1,\ 1.33,\ 1.25,\ 1.4$: oggetto 4 intero, poi $2/3$ dell'oggetto 2: $7+8/3\approx9.67$. Approssima (dall'alto) lo 0/1. $\Theta(n\log n)$.
+\codice{zaino}{fractional}
+
+\section{Pairs of coins (solo l'enunciato)}
+$n$ coppie $(c_{1,i},c_{2,i})$: \hlb{$k$ monete di valore massimo, ma $c_{2,i}$ solo se è presa anche $c_{1,i}$}. Slide: $c_1=(10,1,3)$, $c_2=(1,20,3)$; $k=1$: 10; $k=2$: 21 ($1+20$); $k=3$: 31.
+Le tue note si fermano all'enunciato; le soluzioni (tre, nelle slide) arriveranno con la prossima lezione.
+
+\section{Domande d'orale}
+\begin{domanda}0/1 knapsack: perché la sola capacità non basta come sottoproblema? Ricorrenza e costo. Perché si dice pseudo-polinomiale?\end{domanda}
+\begin{domanda}Che cosa cambia tra knapsack, subset sum e coin change nella tabella?\end{domanda}
+\begin{domanda}Knapsack frazionario: algoritmo e perché il greedy non funziona per lo 0/1.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D23.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Con la sola capacità si può riprendere lo stesso oggetto; servono capacità e prefisso di oggetti, $K(i,j)=\max(K(i-1,j),K(i-1,j-w_i)+v_i)$, $\Theta(nC)$: polinomiale nel valore di $C$, esponenziale nei suoi $\log C$ bit.
+\item Knapsack: max di valori, ``prendo'' dalla riga sopra. Subset sum: booleani con \textbf{or}, riga sopra. Coin change: somma di conteggi, ``prendo'' dalla \emph{stessa} riga (moneta riusabile).
+\item Rapporto $v/w$ decrescente, interi finché entrano e una frazione dell'ultimo. Per lo 0/1 non si possono prendere frazioni: sull'esempio il greedy dà 8, l'ottimo è 9.
+\end{enumerate}

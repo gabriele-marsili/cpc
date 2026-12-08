@@ -238,6 +238,16 @@
   "Lessons/L2/L2_transcript.txt": "ebef406c3051e4b04b66f1e00207103b5e2aa274",
   "Lessons/L2/claude_notes.md": "c656ed13da5f91cde62a979f811da57ff55b52f1",
   "Lessons/L2/src/claude.rs": "a1b25f56eeabea97dfc692463c1303ed8f230af8",
+  "Lessons/L20/L20.pdf": "bc3ba0f24805c36b86ce676d97b580dba7590ff3",
+  "Lessons/L20/L20.tex": "31a24588d75e84dcf263039e3d2ffca7aaea4a2e",
+  "Lessons/L20/L20_transcript.txt": "cb3d0fd092c7d6fc4a970a79ffb9360b00a8efdb",
+  "Lessons/L20/claude_notes.md": "3b8a1938dee8c4bde4a8ba03ca556c58f865f7e7",
+  "Lessons/L20/practice/src/lib.rs": "24adaec6342813806dccffafce9ec59ca6cd79cd",
+  "Lessons/L20/src/lib.rs": "3e92fc48b4d1d8bd8faf7399e64200fa1d3236e8",
+  "Lessons/L21/L21.pdf": "1b20964c3d6b5b6fe9782819eba581b7ab3556de",
+  "Lessons/L21/L21.tex": "a0ad06a2a251e21c6d0865d45dc8b35651091da4",
+  "Lessons/L21/claude_notes.md": "40d9c346fb680e13c7e37d403b0c2b8f7a3fd0ce",
+  "Lessons/L21/src/lib.rs": "563bc9b8e3f674b8322406f45b81459f35ef3f5c",
   "Lessons/L3/L3.pdf": "c695b0f9b4aeb301a79c0648bd65d23efd2e276e",
   "Lessons/L3/L3.tex": "404a6c12f209f9577b7b8827fa52f14a46b82a93",
   "Lessons/L3/claude_notes.md": "1d2ab4cef12bceeca41bb50548da433c83c73181",
@@ -300,20 +310,8 @@
   "Lessons/L9/src/lib.rs": "6457f21086f998ef979551c21518c789f0391aa8",
   "Lessons/L9/src/prefix_sums.rs": "c1cd80c015eed69d579889eb7f96d91487df1ea2"
  },
- "last_run": "2026-12-02 12:07",
+ "last_run": "2026-12-08 14:34",
  "seen": {
-  "DOWNLOADS/L_15.MP4": {
-   "mtime": 1795954416,
-   "size": 708524191
-  },
-  "DOWNLOADS/L_18.MP4": {
-   "mtime": 1796211254,
-   "size": 338188770
-  },
-  "DOWNLOADS/L_19.MP4": {
-   "mtime": 1796211242,
-   "size": 428265850
-  },
   "Lessons/L10/Cargo.toml": {
    "mtime": 1792416710,
    "size": 89
@@ -909,6 +907,82 @@
   "Lessons/L2/test_naive_sol.py": {
    "mtime": 1789983046,
    "size": 748
+  },
+  "Lessons/L20/Cargo.toml": {
+   "mtime": 1796740486,
+   "size": 89
+  },
+  "Lessons/L20/L_20.MP4": {
+   "mtime": 1796739290,
+   "size": 1064322008
+  },
+  "Lessons/L20/dp_template.pdf": {
+   "mtime": 1796638279,
+   "size": 401749
+  },
+  "Lessons/L20/notes.md": {
+   "mtime": 1796224575,
+   "size": 5277
+  },
+  "Lessons/L20/src/dag.rs": {
+   "mtime": 1796740486,
+   "size": 999
+  },
+  "Lessons/L20/src/lcs.rs": {
+   "mtime": 1796740486,
+   "size": 3478
+  },
+  "Lessons/L20/src/lib.rs": {
+   "mtime": 1796740486,
+   "size": 909
+  },
+  "Lessons/L20/src/min_cost_path.rs": {
+   "mtime": 1796740486,
+   "size": 2682
+  },
+  "Lessons/L20/src/robber.rs": {
+   "mtime": 1796740486,
+   "size": 3204
+  },
+  "Lessons/L20/src/rod_dag.rs": {
+   "mtime": 1796740486,
+   "size": 1748
+  },
+  "Lessons/L20/src/snakes.rs": {
+   "mtime": 1796740486,
+   "size": 1837
+  },
+  "Lessons/L21/Cargo.toml": {
+   "mtime": 1796740486,
+   "size": 89
+  },
+  "Lessons/L21/notes.md": {
+   "mtime": 1796644544,
+   "size": 3796
+  },
+  "Lessons/L21/src/coin_change.rs": {
+   "mtime": 1796740486,
+   "size": 2195
+  },
+  "Lessons/L21/src/fractional.rs": {
+   "mtime": 1796740486,
+   "size": 1163
+  },
+  "Lessons/L21/src/knapsack.rs": {
+   "mtime": 1796740486,
+   "size": 3452
+  },
+  "Lessons/L21/src/lib.rs": {
+   "mtime": 1796740486,
+   "size": 906
+  },
+  "Lessons/L21/src/pairs.rs": {
+   "mtime": 1796740486,
+   "size": 1447
+  },
+  "Lessons/L21/src/subset_sum.rs": {
+   "mtime": 1796740486,
+   "size": 3017
   },
   "Lessons/L3/Cargo.toml": {
    "mtime": 1790347157,

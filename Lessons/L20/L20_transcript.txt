@@ -1,0 +1,1011 @@
+# Trascrizione AUTOMATICA (sherpa-onnx, parakeet-tdt-0.6b) di L_20.MP4, non rivista: contiene errori di riconoscimento. Formato [MMM:SS] testo.
+[000:00] Uh Dana Program Mink.
+[000:03] And we discussed the last lecture an introdu introduction of
+[000:09] uh dynamic programming.
+[000:11] Okay, the main idea of dynamic programming, let me uh
+[000:16] Restate it.
+[000:18] It's that uh
+[000:20] Uh you can uh
+[000:22] speed up the solution of uh problems uh by using uh
+[000:27] Uh just one observation.
+[000:30] Uh in many cases uh
+[000:32] uh you have to solve a problem and you can apply a
+[000:37] Divide and conquer approach.
+[000:39] Take the problem, you split it into pieces, then you solve recursively the sub-pieces, and then you come back and you combine the answer for the sub-problem.
+[000:54] Okay. Uh this can be used uh
+[000:59] and sometimes is giving you faster solutions.
+[001:03] But sometimes the solution is not so fast just because you are keeping
+[001:09] keeping solving the same sub-problems.
+[001:13] More and more.
+[001:15] And then uh you have uh potentially few distinct sub-problems.
+[001:21] But you are uh
+[001:24] Achieving uh
+[001:26] slow algorithm just because you are keeping solving the same problems more and more.
+[001:32] uh during the uh computation. Okay, so
+[001:36] A very elusive example is the computation of Fibonacci now.
+[001:42] Tibolatch numbers you have uh
+[001:44] Uh
+[001:46] Yeah.
+[001:47] Carrance to solve.
+[001:50] And these recovered so
+[001:51] is telling you how you can get uh the hand number giving the principle.
+[002:00] And there are two base cases.
+[002:02] is always a base case uh
+[002:05] one or more in divide and conquer approach.
+[002:08] And there is al always uh a recursive step.
+[002:12] The recursive steps solves two different problems.
+[002:16] Or more, huh?
+[002:18] uh two diff different uh sub problems.
+[002:22] Uh and uh uh you go on until you reach a basic.
+[002:29] Think for example uh
+[002:31] Mer sort in which uh you take the the array, which is a big
+[002:36] Problem, you split it in two parts.
+[002:39] are the two sub-problems to solve.
+[002:43] You ask Mercer to to solve them recursively and then you have to
+[002:49] add the some condition for stop.
+[002:51] usually the subarrays are small enough.
+[002:55] that you can uh solve them uh quickly without the hand.
+[003:01] Here is the same if you think about it, because uh we have two base cases that stop the recursion.
+[003:08] and a recursion uh sorry recursive function that tells you
+[003:13] Uh how you can uh what are the two sub-problems we we want to solve.
+[003:19] Fibonacci number n minus one and Fibonacci number n n minus two. You solve the two and there is a a way to combine the solutions, which is in this case just adding the two.
+[003:30] The two solutions.
+[003:32] Okay? And you get uh the answer for the bigger subtropical.
+[003:37] A sub-problem.
+[003:38] split in two parts.
+[003:42] add the so solve recursively the two parts and then add them
+[003:47] uh to combine and get the answer for the original uh problem. Okay? So this is the other and cocktail.
+[003:55] Okay, so you can easily implement this.
+[004:00] So this is a very
+[004:01] Angie.
+[004:02] This is an introductive, very introductory problem just because the recursion is already given. It's the definition of what you have to say.
+[004:11] Sometimes the the hard part of the approach is to
+[004:17] Extrapolate.
+[004:19] The recursion.
+[004:21] Passifacho from
+[004:23] The statement of the
+[004:26] Yeah, everything is given.
+[004:29] got these uh
+[004:31] currents you implement.
+[004:34] They got Einstein you got
+[004:37] This is working. This is the value.
+[004:41] The problem of this is that if you write the running time as uh
+[004:48] Car rates?
+[004:50] You get the the time to answer
+[004:53] Some problem of size n.
+[004:55] takes constant time if n is small, otherwise it takes time
+[005:02] uh T n minus one, which is the cost of uh finding the solution for T n minus one.
+[005:09] T i minus two.
+[005:13] cost of both branches of the recovery.
+[005:19] plus constant time needed to combine the two.
+[005:23] Okay.
+[005:26] If you solve the recurrence,
+[005:28] Uh you can do with the treat. You know that uh now
+[005:32] Uh you have uh
+[005:35] constant time per for each node. Okay?
+[005:39] So the problem, why constant time for each node is because in the recurrence three.
+[005:44] Cost of
+[005:45] order one and generates two sub trees.
+[005:51] one for n minus one and one for n minus one.
+[005:55] This is exactly the problem, okay? So you have a a
+[005:58] Recurrence for any.
+[006:00] We have to build a tree.
+[006:03] the cost.
+[006:04] And this is essentially the three for n minus one and the three for n for n minus.
+[006:12] So it's very inefficient just because you are making very small progresses every time you move recursively left and right.
+[006:20] A merge sort is very efficient.
+[006:22] Because you are splitting the t the the sub problem of sites and in two sub problems of sites and divided by two each.
+[006:29] Greek province.
+[006:32] If you draw the tree, then uh you realize that this is a super big tree.
+[006:37] Just because uh you have uh sub problem of size n gives you two sub problems of almost the same size.
+[006:46] And then a big sub three year and a big sub three year. Okay? So very, very expensive.
+[006:53] But what you can immediately realize is the fact that the sub problems
+[006:58] are actually repeating.
+[007:01] So we have n possible sub problems.
+[007:06] East in sub-province.
+[007:08] And most of them
+[007:11] all of them are repeating uh within the three.
+[007:14] Man.
+[007:15] For example, the sub problem n minus two occurs twice.
+[007:20] The sub-problem and manuscript cool ones.
+[007:24] The sub problem M minus 3
+[007:27] three times.
+[007:29] And for each of these sub problems we have a super large substrate.
+[007:38] only n these uh problems to solve. But
+[007:43] but a very big circle.
+[007:46] Okay, and this gives you exponential
+[007:52] What's uh the intuition of dynamic protection?
+[007:56] Well dynamic programming is dividing conquer approach in which you have few distinct sub-problems.
+[008:03] So the answer is
+[008:05] solution is okay, do not solve the same sub problems more and more.
+[008:11] Just solve each sub-problem once.
+[008:15] And use a table to memorise uh the answers for those up.
+[008:23] So now
+[008:25] All the subtrees, most of the sub-trees cancel out, cancel out. And what
+[008:34] What remains is uh the left chain that goes from n to zero.
+[008:42] And then for each uh node in this very long uh left most uh
+[008:48] chain we have
+[008:51] the chain that continues continues on the left and a child on the right.
+[008:57] The child on the right is uh a node.
+[009:01] Which is a leaf.
+[009:02] because it's a sub problem that occurs on the left.
+[009:07] 'Kay?
+[009:09] n n minus one plugin
+[009:12] So essentially uh the dynamic programming approach uh is just uh
+[009:19] To say okay.
+[009:21] Uh
+[009:26] This is what uh what you have to do. Uh just memorise the answer for the sub problems.
+[009:33] Enite it.
+[009:35] What kind of table? Well, if your sub-problems can be numbered from one to n, just use a table of size n.
+[009:45] If your sub problems cannot be numbered from one to n,
+[009:51] Difficult?
+[009:52] Uh you can use a two D mat matrix, for example, or a three D matrix.
+[009:57] If your sub problems are on one axis from one to some value, and the other axis from one to some other value, then use it to detail.
+[010:08] If instead your problems sub problems cannot be numbered from one to something, then use just a match table in which you hash
+[010:20] uh the identifiers of the va of the different sub
+[010:26] Make sense?
+[010:28] Okay, this is essentially a dynamic program.
+[010:33] Just store the possible.
+[010:40] Okay.
+[010:43] Uh
+[010:59] I was checking the name. Okay, dynamic programming has been invented by Belman.
+[011:08] very funny the fact that he's work he was working for the American uh for the US Army.
+[011:16] Soldiers.
+[011:18] in the maybe fifties, sixties, something like that.
+[011:22] So he was uh a researcher, so he invented uh
+[011:27] the technique.
+[011:28] Technique consists in exactly what I told you.
+[011:33] You you have uh
+[011:35] Divide and conquer approach.
+[011:38] You realize that you are spending a lot of time, but most of this time is spent in repeating.
+[011:45] They're saying competition.
+[011:48] Just because you have few distinct sub-problems and you are recomputing the answer for two sub-problems.
+[011:55] Tor the after.
+[011:57] At that period uh this was I mean a nice result, okay.
+[012:02] science or justice.
+[012:04] Hmm.
+[012:05] mole field.
+[012:08] It was a great result, but he he was employed by US Army.
+[012:14] and they were not uh interested uh in this kind of algorithmic stuff.
+[012:20] Okay.
+[012:20] So he decided to
+[012:23] So
+[012:25] Choose a name.
+[012:26] dynamic programming, which has nothing to do with the technique.
+[012:30] you realize there is no dynamicity and it's not the programming at all.
+[012:36] And programming uh is not uh
+[012:39] developing programming, but it's programming in the sense that uh decide uh what you have to do, okay?
+[012:46] Uh so the name uh was just to I mean I mean to hidden his uh own research within uh US uh soldiers.
+[013:02] The name was just I mean to to justify what he was doing. Because the because uh in the US Army were very interested in the possibility of making programming, so choosing uh
+[013:19] Logistic stuff and so on in a dynamic scenario. Okay, so dynamic programming was that.
+[013:26] chosen exactly for the
+[013:29] Okay.
+[013:30] So very terrible name now, but uh that m at the moment was uh quite justified.
+[013:36] Okay. So
+[013:39] So the idea is the following essentially, okay use a table.
+[013:44] Um
+[013:47] And remember for each sub problem you have the answer.
+[013:52] you have already computed.
+[013:54] That answer.
+[013:55] If the answer is not yet computed, then go records way down.
+[014:01] uh in this sub problem and try to solve it.
+[014:05] Once you have the answer, story.
+[014:08] 'Cause later on you will need this answer.
+[014:12] Uh again
+[014:14] In this way we solve each sub problem exactly once.
+[014:21] This means that the number of computations you have to do is proportional to the number of these three problems.
+[014:31] That's
+[014:33] How many distinct problems do we have uh even
+[014:39] For purification numbers, we have a number of sub problems which is proportional to ten.
+[014:46] The number you would like to compute.
+[014:48] Do you agree?
+[014:51] Okay, so the running time will be proportional to the
+[014:54] Proportional because uh it could happen that uh
+[014:58] answering combining uh some problems may take more than constant time.
+[015:04] But uh
+[015:07] Look watch.
+[015:09] Okay, so what we have to do? Well, this is uh the Fibonacci main moderation, which is linear.
+[015:15] What we are doing, say in base cases.
+[015:19] Same case here.
+[015:22] The only difference uh is that before asking uh to solve the problem recursively,
+[015:29] First we check if we have already computed the answer.
+[015:33] If we have already computed the answer, we are ready to hand it, otherwise we compute it.
+[015:40] Every sub-problem is computed exactly once.
+[015:45] Okay, so uh how it works? Well, we start with Fibonacci N
+[015:51] In this case that.
+[015:54] And we ask ourselves, is it a base case? No, it's not.
+[015:58] Is uh M already filled?
+[016:02] No, it's not. So we have to
+[016:05] Compute Fibonacci n minus one and Fibonacci n minus two.
+[016:12] Nine and eight.
+[016:14] So we asked for nine.
+[016:15] We ask for I is it the best case no?
+[016:19] Uh do we have the answer for it? No. So let's compute eight and seven.
+[016:25] Fix.
+[016:27] Okay, let's compute eight uh it's the best case, no. Seven and six are the answers you need.
+[016:35] Let's compute C, seven. Do we have the answer? No, blah, blah, blah. We come back to we go back back to the array.
+[016:43] One
+[016:45] Do we have the answer for one? Yes, we have. It's a base case.
+[016:49] Do we have the answer for zero? Yes, we have. It's a basic.
+[016:53] So this
+[016:55] So the the the computation of two required these two.
+[016:59] So we we get the answer for this two, we compute this one.
+[017:04] Once we have two, we come back to three and we have the answer for both uh the sub problems and we compute three and so on. So we we start from the end of the array, go backward till the beginning and then fill uh the array
+[017:19] Uh forward.
+[017:22] 'Kay.
+[017:23] This is top-down approach.
+[017:26] down approach because uh if you imagine the three we start from the top of the tree.
+[017:31] and go down in the computer.
+[017:34] Um
+[017:36] And this is uh essentially uh
+[017:40] Easy to implement once you have uh
+[017:44] Dericot.
+[017:45] Once you have the recurrence, just uh uh implement with a couple of ifs the base cases and then the recursive case.
+[017:55] uh asked to compute the the sub proven circuit simply only if you don't have
+[018:00] if you do not have already the answers stored in the
+[018:06] So this works uh for Fibonacci but works for any possible problem.
+[018:13] So these are top down.
+[018:15] Well this is I mean easy once you have the recurrence, but actually it's quite uh involved. Because you start from the end of the table.
+[018:25] you go down to the beginning of the table and then you start
+[018:29] uh feeling the table forward.
+[018:33] Then uh you you also need recursion, which is not uh
+[018:38] Super efficient in practice.
+[018:40] Uh so
+[018:43] We need a better approach. The better approach is to observe what we were doing at the end.
+[018:50] At the end, we were starting from the beginning and going from left to right, filling our table.
+[018:57] Okay, bottom up approach is doing exactly this, without recursion, okay? So instead of starting from the end, going backward and come back again, we do exactly the last part.
+[019:13] Dide.
+[019:14] This is the bottom-up approach because we start from the bottom of the tree. We start from the base case
+[019:20] and go upward, upward.
+[019:26] we go from bot to from the bottom to the top of there.
+[019:30] What can?
+[019:34] Okay, this is the Fibonacci number. Okay, so what we do?
+[019:40] with uh in solving uh the anne programming problems is the following.
+[019:45] We
+[019:47] Try to understand the problem.
+[019:49] Define the recurrence. To define the recurrence you have to fix
+[019:55] a problem into your mind and you have to split it into sub-problems.
+[020:02] One, two, three.
+[020:04] Who knows?
+[020:07] And then you need a way to recombine the answers.
+[020:12] provided by the sub-problems
+[020:15] to get the answer of the region.
+[020:18] you are able to do this, you can imagine that recursion is solving you.
+[020:23] uh your sub problems magically and then uh uh that's the end of the story.
+[020:28] Once you have the recurrence, you can use the the top uh
+[020:36] by writing the recurrence.
+[020:39] translate the currency into a program and use
+[020:43] a table to store the results, but actually most of the time it's better to go directly with the bottom up approach.
+[020:51] You realize that you have a table which is just uh one array, or a table which is a two D array or three D or four D or whatever.
+[021:02] Let's see let's uh consider the cases uh that we are going to consider in the courts, so just one array or a table.
+[021:09] A matrix.
+[021:11] Usually you start from left to right into an array, or if you have a table, you start from uh
+[021:19] Left leftmost top corner and you move on the
+[021:26] on the table from left to right, top down.
+[021:29] feel like
+[021:33] Okay, so most of the time it's better to go directly to the bottom up approach, which is the easier one to to be to implement and the most
+[021:42] user for to reason about.
+[021:46] Okay, apart from uh this part that we discussed last time, uh we considered the first problem, which was uh road cutting.
+[021:56] Road cutting is a problem in which uh
+[021:59] You are grown.
+[022:01] Steven?
+[022:09] that you want to cut into pieces.
+[022:12] pieces of any possible length from one to N.
+[022:16] And for each length length you have a price at which you can sell the piece.
+[022:23] Uh a piece of the track.
+[022:26] have relented the cost, the the prices.
+[022:29] Your goal is to
+[022:31] cut the steel into pieces in order to maximize the overall revenue.
+[022:40] And what we realized uh last time
+[022:44] Yeah.
+[022:45] A bit of effort.
+[022:47] Who's that?
+[022:49] Yeah, they can't answer for the problem.
+[022:53] F R with R is the
+[022:56] Why did you?
+[022:58] So the revenue of a steel of sites steel rod of sites zero is zero.
+[023:06] and the value for a steel robe of size n
+[023:12] is what? Well, it's the maximum revenue that you can get uh
+[023:17] From for each possible length, you take the price of
+[023:23] uh a piece of that length.
+[023:26] Plus the total optimal revenue of a steel road of sides which is n minus the length.
+[023:35] So it's like assuming that you have a steel
+[023:39] Uh rod of size n
+[023:41] remove the last uh piece of any possible length.
+[023:46] And for each of these possible length you assume you know
+[023:50] optimal solution for the remaining
+[023:57] Makes sense?
+[024:01] we have the recurrence one once we have the recurrence, well the solution is trivial.
+[024:07] Because now what you do?
+[024:09] Well just translate
+[024:11] the uh recurrence uh into
+[024:16] solution.
+[024:17] What does it take? Well, just
+[024:21] Form.
+[024:22] This parenthesis into that.
+[024:26] Just transform this the meaning of R, which is no longer a function, it's uh a narray.
+[024:36] So position zero of this array equals to zero, position n
+[024:42] general position J if you prefer.
+[024:45] is equal to what?
+[024:46] Go backward in there, right?
+[024:49] For every possible length, you add the length L that allows you to reach J.
+[024:58] So J minus L for each possible N.
+[025:04] And among all the these possibilities, you take the maximum.
+[025:09] Okay. So that's the suture.
+[025:12] And this is the code.
+[025:14] For every possible okay, you you initialize to zero all the entries in this table.
+[025:20] For every eye.
+[025:22] I said j but I of course is the same.
+[025:25] uh from one to n plus one for every possible length uh
+[025:31] Plus one.
+[025:33] You have uh all the possibilities and among all these possibilities you take the market.
+[025:39] I
+[025:40] Optimal
+[025:42] For I, so optimal revenue for a steel road of size I is equal to the maximum of those watts.
+[025:53] Okay?
+[025:59] Okay, to reach this uh so this is this was the end uh of the last lecture.
+[026:04] To reach uh this solution uh we uh used uh I mean a bit of uh
+[026:12] Uh our brain in the sense that uh I mean this is not effortless. You need to think about.
+[026:19] Let's try to make the solution almost automatic.
+[026:26] And we realized that uh actually computing the shortest part or longest path on a dog takes uh
+[026:33] time proportional to the number of edges.
+[026:38] We observe this by considering Dijstra algorithm.
+[026:43] For Doug doesn't need the heap.
+[026:46] And this was the last uh part of our
+[026:53] So solving longest path or shortest path.
+[026:58] In a way that Doug takes time proportional to the number of nodes plus
+[027:05] the number of edges.
+[027:06] Okay.
+[027:09] This is uh the last uh
+[027:13] of the last lect the last uh on Monday's lecture.
+[027:19] So
+[027:21] The good
+[027:23] About the problem of computing shortest part or longest part is the fact that most
+[027:31] Also.
+[027:33] Dynamic programming, so all the pro dynamic programming solutions can be translated into.
+[027:42] either shorter shortest or longest path in a particular
+[027:48] For most of the problem, actually thinking about
+[027:53] Uh
+[027:54] shortest path or longest path computation on a particular dog is actually a super nice
+[028:02] tend to find a solution for dynamics.
+[028:06] So if you are you believe some problem can be solved with dynamic programming, but you don't know how.
+[028:14] Let uh give a chance to this approach.
+[028:21] Okay.
+[028:24] We have uh
+[028:27] We have uh
+[028:29] Mm.
+[028:32] Hill road
+[028:34] Of sides uh let's say four.
+[028:42] And
+[028:43] Uh we want to decide uh how to cut uh it into pieces.
+[028:51] For each possible uh
+[028:54] Frank mean.
+[028:56] There's
+[028:57] So for each possible
+[029:00] a number from from zero to
+[029:04] maximum length, we create a node in our tab
+[029:10] This is
+[029:13] still wrote that
+[029:14] The beginning.
+[029:16] After one meter, after two meter, three meter and so on.
+[029:22] No.
+[029:24] Let's uh
+[029:25] and start adding edges.
+[029:29] Indeed.
+[029:31] How do we add the edges? Well, for each node we add the we make we want to make uh a complete dra dug.
+[029:40] So for each node
+[029:42] we uh add a verte uh an edge to the following uh vertices.
+[029:59] This one, this one.
+[030:03] This one
+[030:04] this one.
+[030:07] Uh this one and this one.
+[030:11] And this one.
+[030:18] What are these edges?
+[030:26] Okay, yeah. The so the we are we are creating uh a
+[030:32] weighted doc.
+[030:34] So we have to decide uh what we have to put uh into uh into ed each edge, which is uh what you answered. But what uh the uh what these uh edges correspond to?
+[030:52] all the possible ways to cut our steel.
+[030:57] Why? Well, if you are reaching somehow length one, you can go on and you can either cut a piece of length one, you reach two, or cut a piece of length three, you reach t uh sorry, two and you reach three.
+[031:16] piece of like the three and you reach four.
+[031:19] Okay? So for every
+[031:23] edge, so every edge corresponds to a cut.
+[031:28] What does a part from
+[031:32] the beginning to the end corresponds to.
+[031:40] So if you if I take a path.
+[031:43] like this. Or the path of the I
+[031:47] Things.
+[031:49] Each part corresponds to what?
+[031:57] A path corresponds to a possible way to cut the steel.
+[032:02] Are all the possible cuts of the steel road representable with a path in our dog?
+[032:13] Yeah, so there is w a one to one correspondence in between paths and a possible way to cut our dots.
+[032:22] Is this convincing?
+[032:25] Okay, now let's add a weight on top of each uh edge. And the weight is the the revenue you can get with a cut of that length. What's the length? The length is three minus zero, okay? So the distance in between the sorts
+[032:50] and the destination of the edge.
+[032:54] Here, for example, this one is four minus two, so P two.
+[033:01] Uh the other one is P3 and so on. So we label our dog by uh taking the revenues for the possible cuts we are representing.
+[033:13] Now what we are looking for so there is a one-to-one correspondence between possible way to cut the steel road and sh and path. We are we are waits waiting the dog.
+[033:28] So for each possible path here, we sum all the weights. At the end we get the cost or the revenue of that path. Do you agree?
+[033:41] So P1 plus P3 is the revenue of this stuff.
+[033:48] Okay, what we so so among all these these possible parts, what's the one we are looking for?
+[033:56] August.
+[033:58] Actually, I mean, if somebody asks you what's uh the worst possible way to cut our steamroad, well, you can take uh the shortest part.
+[034:10] shortest part, the longest part. In this case it's a maximization problem, we are looking for the longest part.
+[034:17] Okay, do you need to implement something? No, you just have the implementation for the longest part, shortest part, and that's the answer.
+[034:26] Okay, so longest uh
+[034:31] So yeah.
+[034:34] Okay.
+[034:36] So what's this useful for?
+[034:41] Well uh you don't know how to solve the problem instead of uh thinking a lot about
+[034:47] Possible recurrence, you just realize that actually every position in the still road may be a node in the dug.
+[034:58] and you add the edges accordingly.
+[035:02] Of course, the first time you see this, it's not obvious, but if you know that these transformations exist, you may try.
+[035:12] Most of the time you succeed.
+[035:20] Let's let's uh see if it actually
+[035:24] Easy to be applied.
+[035:27] Let's consider uh the following puzzle that has been given
+[035:32] uh for many years uh at uh Facebook uh
+[035:37] Facebook uh code interviews.
+[035:42] Okay, I know this parser not because uh
+[035:46] Not because I read about this into one of the systems that now exist, like Litcode, but actually because
+[035:56] One friend of mine applied to Facebook.
+[036:00] And uh this was uh one of the first uh problem
+[036:05] uh they give uh him.
+[036:09] Uh he just uh left by the way.
+[036:13] Meta, but uh he joined the Meta many years ago, like twelve years ago or something.
+[036:23] Uh I think uh he has no problem to pay.
+[036:28] And
+[036:31] Uh no.
+[036:33] Okay, but he joined the Facebook
+[036:37] also because of these passes.
+[036:41] Okay, any idea to solve this? The puzzle is this is as following. We have uh we are on on a street, okay?
+[036:51] On this street there are ten houses.
+[036:56] For each house we have the value of uh the money inside the house.
+[037:03] You are a robber and you want to steal oh, Matt I was thinking already thinking about uh stealing people.
+[037:10] Uh
+[037:12] I'm recording. Hello.
+[037:15] Uh
+[037:17] Uh okay.
+[037:20] So revenue.
+[037:23] Stealing uh you are a robber, you want to steal a a house.
+[037:29] And
+[037:31] Uh there is uh a constraint.
+[037:35] You cannot steal two consecutive houses.
+[037:40] If you are still in in this this house, this one and this one are forbidden.
+[037:46] You want to maximize your total revenue.
+[037:50] Which one of the houses you choose?
+[037:58] Of course, you don't know, I mean, this is just an example, you want to find a general search.
+[038:04] Which are the houses that you want to steal to maximize your revenue?
+[038:19] says never two adjacent houses but like in
+[038:24] sequence back. If I do fa uh house number one, three, five, seven is okay. If I go one then seven then I cannot compare to two? No, no, no, you I mean the order doesn't matter actually. Okay, as long as uh okay you select a subset of houses and no two houses may are consecutive in the
+[038:51] In there.
+[038:54] So
+[038:56] I mean it doesn't matter if you first go to one, then seven, then five and then three.
+[039:04] valid uh subset. Order doesn't matter.
+[039:09] Ah, because you for maybe you you it's because if you think that you can do one, seven and then two, because it's not concerned. Yeah. In that case it's trivial I guess. One, seven, two, six, three, five and four is a screw.
+[039:31] So there is always a way I think to
+[039:35] know how I mean not so trivial but it's uh not so hard.
+[039:42] Anyway, uh we start from the beginning and we want to decide all the houses we we steal and the other uh
+[039:53] behind.
+[039:55] Any idea?
+[039:59] Okay, we were discussing about duck.
+[040:03] as a easy way to reason about dynamic programming
+[040:09] Even if you are in trouble, so I mean
+[040:14] Yeah.
+[040:16] doing a code interview and you don't know what you have to do.
+[040:21] There is a safe
+[040:23] Always a safe uh possibility.
+[040:26] Which works uh
+[040:28] Very often.
+[040:31] Right.
+[040:38] Edge.
+[040:41] edge for uh house number three, adds nine to the to the revenue and deletes three of the possible uh like it deletes uh the possibilities of two the two three or four. Okay. Many times uh it's easier if you add uh a fake source and uh a fake destination.
+[041:06] Okay, then we want to model the fact that if you reach uh house number three, you get revenue.
+[041:15] Nine.
+[041:18] The revenue must be
+[041:27] Yeah, but uh if if we want to solve the shortest part uh it's better to put on the edges, right?
+[041:34] put the to put the okay, we all understood that we need to transform this into a dog.
+[041:46] Each house is an odd.
+[041:48] Do we all agree on this? Now we have to put an edge in between one node and another node.
+[041:56] Right?
+[041:59] but not uh two consecutive houses, because these are not possible to be in the same path.
+[042:06] Right?
+[042:08] Okay, so let me use uh uh an edge from two.
+[042:13] to four
+[042:15] What's uh the revenue of this uh edge?
+[042:21] Well, there are two possibilities, either seven or three.
+[042:27] Right?
+[042:29] Well, we can decide, okay, the revenue goes uh to the node we are reaching.
+[042:37] Okay? But in this case in this way, the first node, the node from which we start from,
+[042:47] Part that we don't know which one it is. But he is left without revenue.
+[042:54] Do you agree?
+[042:56] So my path cannot start from seven, these not. Because uh otherwise uh the first revenue is three, but seven is not considered.
+[043:05] To avoid this, it's enough to add a fake suit.
+[043:12] The fake source takes the revenue of the first.
+[043:19] Are you with me?
+[043:22] So imagine we completed the our graph with all the possible edges.
+[043:29] We choose the revenue of the node we reach to be on the edge.
+[043:39] We have for example this one
+[043:44] This one
+[043:49] This one.
+[043:52] And also
+[043:54] This one uh
+[043:59] with nine and blah blah blah. Okay? Almost complete that.
+[044:06] Okay.
+[044:07] The problem with this diagram is that, first, I don't know where to start from.
+[044:14] And either if I know where to start from
+[044:18] The revenue of the first node is not represented on the edges.
+[044:28] Uh
+[044:30] Course there is no, it's not a big issue, but it's uh I mean not very elegant, okay?
+[044:37] you can say, Okay, I can start for my main every node before starting uh apart from here I add the the cost, the revenue of that uh node. But actually it's easier to think about uh a
+[044:51] having uh
+[044:53] Fake source which is connected to every possible node.
+[045:01] And the re and the uh the edges are labeled with uh the destination.
+[045:09] So these fake fake fake root, fake shoots is uh making everything more elegant.
+[045:16] Okay? I my path all my paths must must start from here only.
+[045:24] And uh everything uh is okay because
+[045:30] the first no real node we catch is the first house we are still.
+[045:44] same code as the shortest remote.
+[045:48] So we split uh each node in two and you integrate uh in uh
+[045:53] Yes, yes, this is possible.
+[045:56] Yes, yes, this is possible, but uh the shorts, a fake shoots or a fake destination is useful uh in so many problems that it's better to think about this as a given approach. Plus, you in your solution you are not computing the shortest path uh in a proper way, because the shortest path starts uh always starts from one note.
+[046:25] It's the shortest part from one node to it is. Okay. And uh just instead of the So if you keep the s the if you keep the the sorts you have all all the nodes all the possible edges out going from the sorts. So it's better. Yes, but I wouldn't uh I would I would just uh split the pi I wouldn't put away the it works, but uh this one is uh
+[046:53] easier ones. And we also need uh a fake destination because uh because uh the shortest path or longest path goes from one source to one destination.
+[047:08] Even okay, without fake destination it is uh still possible to get the answer.
+[047:17] The answer would be uh the shortest path from this to any of the possible destinations.
+[047:26] If you put a fake destination, you know that it's the shortest path from the source to the destination. And the edges here are zero.
+[047:36] This one I mean completely uh optional.
+[047:42] But he simplifies a bit.
+[047:44] Okay.
+[047:47] Now what do we want? We want to compute
+[047:53] The shortest part from the source to the destination. So not the shortest longest part.
+[048:00] longest part from the sorts to the destination. What's the running time?
+[048:09] Well the running time of the longest part of computation is proportional to the number of edges we add.
+[048:15] So the running time here is
+[048:19] Uh n square.
+[048:27] Okay, my question now is, is it uh possible to do better?
+[048:36] Well, imagine uh uh I you have uh a recurrence.
+[048:43] for this problem.
+[048:44] Okay, the currents for this problem can be uh obtained, of course.
+[048:51] Uh but it's uh harder to reason about uh that recurrence.
+[048:57] Now observe the the the dug.
+[049:04] What's uh to improve the solution? What's uh the goal?
+[049:11] Well, longest part. Omidag, time proportional to the number of edges.
+[049:17] If I want to improve the running time, which is time proportional to the number of edges, what do I need to do?
+[049:25] decrease uh the number of edges.
+[049:47] Ugh.
+[049:51] possible one and on the next one so that we skip
+[049:57] So so currently we have uh this.
+[050:11] We have uh these uh
+[050:26] So what we created is an almost uh complete graph.
+[050:33] What's your uh idea?
+[050:43] Okay, this one actually was not there, of course.
+[050:46] So just keep the first two like this and
+[050:50] one we can reach
+[050:57] two edges that we keep. Okay, so you want to keep only these two.
+[051:02] Okay, and the intuition is that to reach this node in any other of the following nodes, it's enough to do what? Well, if your goal is to reach this one with this edge, then it's better to do what? Go here and then follow this edge, which is possible.
+[051:23] Okay. So
+[051:28] So the
+[051:31] This one?
+[051:36] and any of the subsequent ones.
+[051:40] are dominated by what? Are dominated by
+[051:46] It is valid.
+[051:50] Edges
+[051:52] Which are this one?
+[051:55] plus this one.
+[051:57] Why? Well, because uh the weight of this one is the same as the weight of this one.
+[052:04] Their revenue is positive, so
+[052:07] This one is less than this one, which is the same, plus something.
+[052:15] So your idea is to
+[052:18] uh to remove uh
+[052:22] all the next edges.
+[052:28] Yeah.
+[052:36] I think uh you need to remove uh all the negative weights.
+[052:44] Mm probably.
+[052:47] Or you add to everything
+[052:55] Can't add anything. If you remove the negative once and then
+[053:05] Hmm, well no.
+[053:15] Well don't know, we have to think about this.
+[053:23] the longest path and because there are no
+[053:27] Exactly.
+[053:32] If there is a negative edgy edge, like this one for example, then this one may be better than this one.
+[053:51] So I don't know if we have networks.
+[053:56] Okay, what's the running time of this second solution? Well, time proportional to the number of edges. How many edges do we have? Well, we pruned most of the edges, so the number of edges is two n.
+[054:09] So the running time is linear. So we moved from quadratic to linear just by this observation.
+[054:17] Uh I don't know if the structure of the tag helped you, but uh this helps me a lot. Uh you can uh I'm I mean I'm much better at reasoning about DAX rather than uh reasoning about recurrences. In particular it's uh easier
+[054:36] uh to find properties of the edges and uh decide which one you can remove.
+[054:45] Okay another problem that can be reduced to a DAG computation is this one. Uh I don't know if you know this this uh game.
+[054:55] Is a game uh
+[054:57] Like Joco del Loca.
+[054:59] No.
+[055:01] No
+[055:03] Ability is needed, just throw dice. And the players start from this.
+[055:12] like this look.
+[055:16] still reaching 25.
+[055:19] or one hundred actually in reality.
+[055:22] Okay.
+[055:24] Okay. Uh so a player wins once uh he reaches uh the
+[055:30] Oh, thirty, sorry. Uh you reach the the highest uh value.
+[055:36] Usually it's one hundred, it's the top uh left uh left uh corner in this.
+[055:44] Okay. In this uh board there are two special uh uh things. One are the states
+[055:57] It stands maybe like this or like this, so
+[056:00] its own colour.
+[056:03] Not horizontal.
+[056:05] Uh and uh snake, sir. This is a snake.
+[056:12] Okay, if you touch a stair, you part yourself to the end of the stair. So you go up.
+[056:22] If you reach uh the the tail of a snake, you go down. So stakes are the benefits, uh snakes are the penalties.
+[056:35] The goal of this problem is to decide, given the configuration, what's the num minimum number of
+[056:46] Throws you need to reach the end of the game in the best possible case.
+[056:56] always you are always so luck lucky that you get exactly the number you want.
+[057:04] How many?
+[057:05] Uh let's uh move on and I give you uh this as a exercise uh for you.
+[057:26] Yes, yes.
+[057:29] You have to do something about cycles, but you can, I don't know.
+[057:36] Assume there is no cycle.
+[057:41] Okay.
+[057:46] Okay, another uh easy exercise uh is this one.
+[057:52] Okay, this is another way, easy way.
+[057:56] Um so a problem which becomes super easy once you uh know how to transform it into a DAC.
+[058:05] not know how to transform it into a DAG, just knowing that DAGS helps.
+[058:13] Ah, when um when you have rotic product.
+[058:17] Okay, in this uh uh problem uh you are given a matrix with numbers.
+[058:26] This matrix you start from the top right corner and you want to reach the left sorry top left top right corner and reach the top the bottom left and you have no top left right bottom right we'll
+[058:51] Guess you all have less than 90.
+[058:54] Okay, we start from here and reach this one. We have two options. Move right or move down.
+[059:00] Only
+[059:02] Right down.
+[059:06] Okay, what we we want? We want to find the minimum uh possible path.
+[059:16] assuming that each of these uh numbers are costs.
+[059:23] ER, two year minimum cost.
+[059:28] What does it suggest we?
+[059:32] Well just transform these
+[059:39] into notes.
+[059:42] Each of them becomes becomes an odd.
+[059:50] Oh. And then we what? We
+[059:54] encode the the possible moves uh into this uh
+[060:00] Notes
+[060:08] We start from a fake source.
+[060:13] And uh we have uh only two possibilities.
+[060:21] Yeah, we have one, two and zero.
+[060:25] From this right down. From this right right
+[060:31] down, down, down and so on.
+[060:37] Okay.
+[060:41] Well, this is a dug.
+[060:44] So let's uh
+[060:46] Start from the
+[060:49] Fake shorts.
+[060:53] The last uh node.
+[060:56] in our God.
+[060:58] Nothing more.
+[061:02] Okay, so if you know that dynamic programming is easier with DAGS,
+[061:11] Well, try it, okay? In your checklist uh you must have this transformation.
+[061:17] M many, many times, many, many problems, uh it helps a lot.
+[061:24] Either to find a first solution or to find a better solution, like in the meta uh puzzle.
+[061:36] Okay.
+[061:40] Okay, so this is uh an introduction to dynamic programming. Now in this uh in the end of this lecture, in the beginning uh probably the whole uh next lecture I will uh
+[061:54] I will uh present uh classic problems.
+[062:00] These are
+[062:01] Superclassic ones on.
+[062:04] worth uh knowing that.
+[062:07] The first classic problem that we want to discuss with you is called the longest common sub sequence.
+[062:17] Can we have sequences?
+[062:20] Two sequences.
+[062:24] See?
+[062:27] Do you know what a substring is?
+[062:31] Substring is like uh a subarray for strings.
+[062:39] I mean sub piece concertly symbols is a substance.
+[062:45] The sub-sequence instead is a ordered selection of the elements in the sequence.
+[062:54] For example,
+[063:00] You can select this one, this one and this one, and you have a sub sequence.
+[063:08] Does it make sense?
+[063:11] Yes or no?
+[063:13] Instead, the substrings are consecutive symbols. So, like this one, for example, or this one.
+[063:22] or this one and so on. Okay, these are substrings forced to be selection symbols which are consecutive.
+[063:31] Instead the subsequences there is no need to be consecutive, okay? For example, this one is also another subsequence.
+[063:41] Okay, so the problem here is the following. You are given two sequences, and your goal is to find
+[063:51] what is called L C S.
+[063:55] The longest or a longest, because there may be more than one answer, and that's why we asked for the length of the longest common subsequence. A longest common subsequence. So it says subsequence which is in common to both. What does it mean? It means that you have a subsequence which is a subsequence of both.
+[064:22] So this is uh a for example common
+[064:26] Sub-sequence
+[064:30] Do you agree with me? So B C is a common subsequence.
+[064:35] While uh
+[064:38] The longest common subsequence uh I don't remember what it is, so let me check.
+[064:47] The longest A longest because there may be many.
+[064:54] Subsequence is this one.
+[065:02] Okay? And the length is uh four.
+[065:08] Okay? This is the longest common subsequence. Among all the possible common subsequences, we are looking for the longest one.
+[065:25] Okay, also this problem can be solved uh with uh
+[065:29] Uh
+[065:32] with the shortest or longest path in a DAG. Because all the problems can be solved with the longest or shortest part in a DAG. But not for all the problems using DAG is convenient for us.
+[065:48] In this case, and many other classic, actually this is not convenient, and there ex there exist ad hoc ad hoc solutions.
+[065:58] As we are going to see, the solutions are more or less always the same. So it's just a matter of doing exercises.
+[066:09] to familiarize me.
+[066:13] The running time we expect is essentially quadratic n times m, where n and m are the two lengths of the two two sub sequences uh to the sub sequences. No, sequences.
+[066:33] Okay, what we have to decide in order to find the solution are
+[066:39] What are the sub
+[066:43] Problems in our case.
+[066:50] Yeah. And uh I'll
+[067:00] them.
+[067:03] Okay.
+[067:09] Once we have this, then we obtain a recurrence. Once we have the recurrence bottom-up approach.
+[067:17] Feel uh feel
+[067:20] A
+[067:21] an an array or a table. In this case
+[067:26] The running time n times m suggests that we have a table with n rows and m columns.
+[067:40] My brain uh is the opposite. Uh
+[067:43] Switching left and right, and I said the rows and columns. Okay? It's the cloth effect.
+[067:53] Okay.
+[067:55] You see that uh large language model are able to modify the weights uh in uh less powerful uh
+[068:05] works in order to improve them.
+[068:09] Yeah.
+[068:12] I mean, super nice experiment, there is no result.
+[068:18] Okay.
+[068:21] Funny okay. Um
+[068:25] So sub problems. What are the sub problems here?
+[068:35] Well, you may think, okay, any
+[068:39] Substring.
+[068:42] of my sequences
+[068:46] I take uh substrings
+[068:48] All my sequences.
+[068:51] Those are the sub problems, so I want to compute the lowest, longest common sub sequence of these two substrings.
+[068:59] Uh and these are my sub problems.
+[069:03] Okay, the problem of substring is that there are many of them, quadratic number of them for each of the two.
+[069:10] Too much.
+[069:12] Instead of considering all the possible substrings, usually in this problem we fix a common prefix. So there is no need to be to have a variable beginning, okay? The beginning is fixed at the beginning of the subsequence of the sequences.
+[069:34] So what are the sub-problems?
+[069:38] Well, for the two we have L C S of what? A prefix of the two sequences.
+[069:50] So S one up to position I
+[069:57] And S two up to position J. Maybe it's better to say one j.
+[070:08] Okay? So the subproblems are compute the longest common sub sequence of two prefixes
+[070:16] Oh my sequence.
+[070:21] Does it make sense?
+[070:25] Good.
+[070:26] So now
+[070:29] I want to compute what? The L C S of a prefix
+[070:46] Okay.
+[070:48] This is what I want to compute.
+[070:50] And what can I assume? I can assume that I already have
+[070:56] The L C S in between any
+[071:00] pair of short prefixes of these two prefixes.
+[071:08] So how it works dynamic programming. Okay, it works like this. You fix the sub-problems.
+[071:16] The easiest possible sub-problems.
+[071:19] that are okay for your problem.
+[071:22] Then you need to fix uh a way to combine the the solution of some problems into a solution for a
+[071:30] whole problem.
+[071:34] Are you with me?
+[071:36] In doing this you must you may assume you want to assume that you already have
+[071:43] The solution of all the sub-problems
+[071:46] You want to combine some of them to get the answer of a bigger problem.
+[071:54] What we have to decide decide now is what's the way to combine.
+[072:02] And what are the sub-problems I'm interested in?
+[072:08] So let me.
+[072:11] Okay, let me consider this, okay. This is uh
+[072:16] What I want to compute. I have uh S1 and its prefix up up to position I.
+[072:24] I uh the other prefix up position J. J may be here or here, no man, n I mean, no no problem.
+[072:36] It's not required that the first one be bigger than the second one.
+[072:40] Okay, I add these two prefixes.
+[072:43] I know that I have the solution so I can assume that I have the solution for any shorter prefix here and shorter prefix here.
+[072:55] add to this position.
+[073:01] Actually more. I can assume that I have the solution of for every prefix here, including the wool,
+[073:11] against uh any other sub-problem up to this position.
+[073:21] And also yeah, the
+[073:25] the solutions or all the prefixes of this one including this one and this one up to this position. So the only two prefixes are excluded are the one that in both cases we end as the last positions.
+[073:42] Because there are this is the problem I want to solve.
+[073:46] All the others are smaller than some.
+[073:52] 'Kay.
+[073:56] Okay, what I have to do to combine the solution for the sub-problems to get the answer for the longer one.
+[074:08] Well, there are two cases.
+[074:18] Case number one.
+[074:22] Consider this symbol and this symbol.
+[074:26] This is C one and this is C two.
+[074:32] Case number one, C one is equal to C two. So we have a match at that position.
+[074:43] Okay. In this case
+[074:47] L C S
+[074:50] I j let me use this, okay meaning that uh we end uh position I the first one, uh position j the second one is equal to one plus what? L C S I minus one J minus one.
+[075:12] Okay why?
+[075:16] First, what does it mean?
+[075:18] means that the L C F's for the wood graphics
+[075:24] The word prefixes, sorry, is equal to one because of this match.
+[075:31] Plus, forget about these the H CFs of the remaining shorter two shorter preferences.
+[075:41] This is what that form money.
+[075:48] is convincing. So if you have a match
+[075:52] Doesn't matter what the other sub-problems are achieving. For sure better take attention.
+[076:02] for the other.
+[076:05] Choose the best one or the shorter one.
+[076:09] Okay.
+[076:10] You may also think about
+[076:14] saying, okay, it's uh one plus uh okay, let's forget about this, I will tell you later. Okay, because otherwise I'm revealing too much.
+[076:23] Let me okay, is this case uh case number one clear to everybody?
+[076:31] Case number two.
+[076:38] It's the opposite.
+[076:42] These two are different.
+[076:47] Okay. So L C S I J is equal to what?
+[076:59] L C S I minus one J minus one
+[077:15] Yeah.
+[077:16] Yeah.
+[077:17] The two possible cases are one symbol less for the first prefix, but the wool other sef prefix, or
+[077:30] L C S
+[077:33] i j minus one.
+[077:36] These are the two possible cases.
+[077:39] Which one I taking?
+[077:47] Marks in between the two.
+[077:51] No, my question
+[077:53] From before, is, actually was.
+[077:56] Why? In the first case we have one plus L C S of these two shorter prefixes rather than one plus this or this one or this one and take the max.
+[078:23] The other two can't beat uh the first one uh because of the one plus.
+[078:29] The best you can hope for by removing uh a symbol is to have a match on the last symbol.
+[078:37] That's it.
+[078:38] So, if you consider this one, the best you can hope for with this is to have a match somewhere here. Okay?
+[078:47] But if you are waiting for a match somewhere here or the opposite, a match for this somewhere here, then uh it's better to take the match immediately, which is one plus, you're sure there is a match, and the remaining uh shorter uh preferences.
+[079:08] Is this convincing? Okay.
+[079:11] No.
+[079:15] Um okay, so this is the recurrence. Once we have the recurrence,
+[079:23] Then uh
+[079:27] We have to
+[079:31] Well, when we have the way to combine, we have two bright recurrence. Two bright recurrence is uh essentially
+[079:43] The combination we have already we already described. So it's one plus L C S I minus one J minus one.
+[079:56] or ma if C one equals to C two or max
+[080:04] Of what?
+[080:07] L C S I
+[080:11] J minus one
+[080:13] L C S
+[080:15] i minus one j otherwise.
+[080:20] Okay.
+[080:22] Especially copying what we already said, plus what? Plus a base case that we always need for recursion and the base case when happen when well when O one or two so the first one or the second one are empty
+[080:48] So you keep doing this until one of the two becomes empty. Once one of the two is empty, the L C S is zero.
+[080:59] If i equal to zero,
+[081:04] or j is equal to zero.
+[081:09] Okay.
+[081:15] Now, once we have the recurrence, what we have to do to apply the
+[081:21] uh bottom up approach uh is to transform these two
+[081:27] parentheses in two brackets.
+[081:35] I'd implement this.
+[081:39] Uh how? Well, I have to fill a matrix matrix because there are two indexes.
+[081:47] From uh
+[081:49] Top left.
+[081:53] going down.
+[081:56] Start from top left, go right and then go down.
+[082:01] This way.
+[082:02] So row wise, and then we get at the end the solution.
+[082:10] Let's see. Okay, this is our matrix.
+[082:14] Claude saved me a lot of rose.
+[082:19] Um
+[082:21] So zero, one, two, three, four, five, and six, zero, one, two, three, five, four, five, six, and seven. These are my numbers. Uh the base cases are when uh
+[082:39] I is equal to zero.
+[082:42] or j is equal to
+[082:46] Zero.
+[082:49] Now I feel this matrix row wise.
+[082:53] At every entry I'm looking at uh the two symbols to see if they match or not.
+[083:03] If they do not match, I'm taking either the solution coming from up
+[083:12] or from left.
+[083:16] Here I take the maximum of the two.
+[083:20] You agree?
+[083:22] In this case it's zero.
+[083:24] Now, D versus A.
+[083:28] No match. C A no match. A A we have a match.
+[083:35] I'm taking the solution from uh
+[083:39] Uh the diacral.
+[083:42] Why? Because uh
+[083:44] Uh the solution is for I minus one j minus one.
+[083:50] Why i minus one and j minus one?
+[083:54] and not i in j minus one, for example.
+[083:57] Well, because if uh
+[084:01] So why
+[084:03] is this one plus one and not this one plus one, this one plus one. So why not taking the maximum of these three plus one?
+[084:22] Yeah, exactly. For example, if this one is all uh A's, then uh I will uh match the same A more more than once.
+[084:34] So this is forbidden because this would be will mean multiple matches for the same symbol.
+[084:43] Okay, we take this one plus one and uh it's one. B versus B
+[084:49] Sorry, V versus A one.
+[084:54] Not uh taking this one.
+[084:58] A versus A
+[085:02] Well, this one
+[085:04] But this is one of the cases we excluded before.
+[085:10] in the sense that uh we said okay I'm using one plus L C S I minus one J minus one without taking the max of the other two because this one is for sure bigger than or equal to the other ones.
+[085:29] Here is one case uh in which you can also use this one uh without using the match to get an equivalent uh solution.
+[085:39] Can
+[085:43] So doing this, so only one here one line here is removing solutions.
+[085:52] Okay.
+[085:57] Okay, B versus B match B D one
+[086:03] One from this one. Uh C D no match. A B
+[086:10] No match. Uh B B two
+[086:16] Uh these two corresponds to what? A match here and a match here.
+[086:23] Subsequence of like two.
+[086:42] We have a two here because of this.
+[086:46] D is NB.
+[086:50] Okay, and then I keep doing this uh uh with uh two
+[086:59] To
+[087:02] Okay, we can uh do this uh uh from left to right. So essentially, and that's uh what we are going to see, it's uh
+[087:13] Portal Starways.
+[087:15] what we what we will do is take a number from the same row. So to fill a particular entry, I need this one, for example. I need either a value
+[087:29] From my role.
+[087:32] But before
+[087:34] or a value from the previous row
+[087:43] This one or before.
+[087:45] What you usually
+[087:48] Indeed, this corresponds to smaller indexes in both or at least one of the two directions, which means some problems. We are using the sub provenance.
+[088:02] Okay.
+[088:05] Okay.
+[088:09] Questions?
+[088:13] Well, my question now is what's the time? Well, the time uh is the time to fill the matrix. What's the space? The space is the space of the matrix.
+[088:38] Try again.
+[088:47] Software that's low or we can
+[088:50] No, you need to go
+[088:52] Go till the end.
+[088:55] Uh let's see if we can have an example here.
+[088:59] Okay, B versus B uh is one.
+[089:03] Here is the case, okay. We have a match here.
+[089:07] Uh but now we have to uh continue because uh now uh we have another B.
+[089:16] And this B gives three.
+[089:20] Okay.
+[089:21] So we don't know if the match for this B usually it is not uh is the f not the first occurrence, the best match, but you have to wait till the end to match uh one uh late one of the latest B because uh at the end of the row you have bigger numbers.
+[089:42] Okay, let's uh complete complete this, which will uh what we are doing for today's lecture. Uh B versus uh D one, D versus D two, C versus D two A versus D
+[090:01] Cool.
+[090:02] B versus D three
+[090:05] A versus D
+[090:07] Uh three.
+[090:10] A versus B.
+[090:12] One versus D two versus C two
+[090:18] Verse A three.
+[090:21] Uh where choose the B three
+[090:26] A versus A four. This is another case in which uh it's not a good idea to stop. Uh B versus B is a one.
+[090:39] Uh B versus D is true.
+[090:43] Two
+[090:45] Three
+[090:46] B versus B is four.
+[090:49] B versus A is four in two directions.
+[090:55] Okay, I labelled the the decisions uh with uh with uh
+[091:02] design just because uh this allows me to reconstruct uh the the solution.
+[091:09] This is the length of the longest common subsequence.
+[091:17] Okay, there are cases in which my result is the maximum in the wood table or the maximum in the last row or the maximum in the last column or, like in this case, just the maximum in this last entry of our
+[091:36] This is because uh this is the last longest common uh substring in between the longest possible prefix and the longest possible
+[091:46] Uh prefix in the other string.
+[091:49] Um yeah.
+[091:51] So from this point of or from the position giving you the best solution, you can
+[091:59] Throw that symmetrics backwards.
+[092:03] Yeah, reconstruct.
+[092:05] one optimal solution.
+[092:07] Indeed there are many. For example, here we have two possible moves with the same value, meaning that there are two different uh solutions.
+[092:19] Okay. Let's uh move uh in this direction.
+[092:23] Okay, here we are going up, so we have uh a B.
+[092:28] The last match is in me.
+[092:31] Me.
+[092:34] A
+[092:37] Hey.
+[092:41] Mm-hmm.
+[092:45] B D A B
+[092:48] is the longest common sub sequence.
+[092:51] In the other case uh we have
+[092:54] Yeah.
+[092:59] Mm-hmm.
+[093:04] See?
+[093:09] B C D B
+[093:13] I don't remember what I have said.
+[093:16] Uh
+[093:18] Be the last problem?
+[093:22] Uh no, sorry, A, the last one.
+[093:25] So it's uh I don't remember. Anyway, another solution.
+[093:30] 'Kay.
+[093:32] You see? So A
+[093:35] Uh
+[093:37] Um
+[093:41] Mm.
+[093:44] Baby.
+[093:46] BA
+[093:48] B D C B A.
+[094:03] Okay.
+[094:05] Go backward and reconstruct uh the
+[094:07] Uh death.
+[094:10] Okay, I think uh it's uh enough for today's lecture, next lecture on Monday.
+[094:18] Uh Knapsack problem.
+[094:24] Subset sum is a variant of the Knife Sec problem.
+[094:28] Fractional exact problem, quite interesting.
+[094:34] I pazul
+[094:36] and uh many other
+[094:39] classic solutions including long increasing subsequence which is one of the last problems
+[094:47] Uh we are going to see.
+[094:50] Maybe I'll ask.
+[094:51] On Wednesday
+[094:53] Uh if we finished dynamic programming.
+[094:56] Soon enough, we will go on with the 3D algorithms.
+[095:06] Thank you very much.
+[095:07] Have a nice weekend uh.
+[095:12] Uh next uh

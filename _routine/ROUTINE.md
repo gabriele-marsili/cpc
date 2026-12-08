@@ -339,3 +339,14 @@ stesse box. È lo standard da mantenere.
   Note del prof sulla DP non ancora uscite. Pagina del corso: nessuna riga dopo il 18/11. Mandatory = in grassetto sulla pagina: Tree and Queries (16/11)
   NON è mandatory (L17.pdf lo diceva per errore). Dispensa: capitoli 20 (colored range queries, salti) e 21 (DP 1), codice in Dispensa/codice/src/colori.rs e dp.rs
   (cargo test -p dispensa ok), 120 pagine. Per sovrascrivere file esistenti sul Mac: `cat nuovo > vecchio` (tar/mv non possono, niente unlink).
+- (08/12) L20 (mercoledì 02/12/2026, metadati 02/12, 95 min) fatta dalla registrazione (Lessons/L20/L_20.MP4, spostata da Download con sha1 e
+  cancellazione autorizzata). Fonti anche: Lessons/L20/notes.md (Octech) e Lessons/L20/dp_template.pdf = il MAZZO DI SLIDE VUOTO del prof per tutta la DP
+  (38 slide: Fibonacci ... rod cutting, DAG, robber, Snakes and Ladders, Min Cost Path, LCS, 0/1 knapsack, subset sum, coin change, fractional knapsack,
+  Pairs of Coins #1-#3, LIS (anche n log n), Longest Bitonic Subsequence, Erdős–Szekeres, Largest Independent Set on trees): usarlo per gli esempi esatti.
+  Contenuto L20: ripasso (0-26), DAG come metodo, rod cutting come DAG e Facebook Robber (DAG completo Θ(n²) -> potato a 2n archi Θ(n)) = soluzioni dei
+  compiti di L19, Snakes and Ladders (dato come esercizio; tabella letta dal disegno: scale 3->22, 5->8, 11->26, 20->29, serpenti 27->1, 21->9, 17->4, 19->7;
+  risposta 3; ha cicli -> BFS), Min Cost Path (solo impostato, risposta 7), LCS completa (tabella, ricostruzione). Crate l20 + practice E83-E86.
+- (08/12) L21 (lunedì 07/12/2026) PROVVISORIA: niente registrazione; da Lessons/L21/notes.md + esempi del template (p. 20-27): 0/1 knapsack, subset sum,
+  coin change (nelle note la formula usa la riga sopra: segnalato, quella giusta usa la stessa riga), knapsack frazionario, Pairs of Coins solo enunciato.
+  Crate l21 (knapsack, subset_sum, coin_change, fractional, pairs brute). Niente practice finché provvisoria: quando arriva L_21.MP4 rifarla e aggiungere
+  practice da E87. Dispensa: capitoli 22 (DAG + LCS) e 23 (knapsack, provvisorio), codice dp_dag.rs e zaino.rs, 130 pagine.

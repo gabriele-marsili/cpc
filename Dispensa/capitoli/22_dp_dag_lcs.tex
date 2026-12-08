@@ -1,0 +1,91 @@
+\chapter{Programmazione dinamica (2): i DAG come metodo, LCS}
+\label{cap:dpdag}
+\textit{Lezione L20 (02/12). Codice: \texttt{codice/src/dp\_dag.rs}. Esercizi: \texttt{practice} L19 E81--E82 (i due compiti, risolti in questa lezione), L20 E83--E86.}
+
+\section{Il metodo: ridurre a un cammino su un DAG}
+\begin{idea}[La trasformazione da avere nella checklist]
+\hlb{Quasi ogni DP (``in realtà tutte'') è un cammino minimo o massimo su un DAG opportuno}, che si calcola in $\Theta(|V|+|E|)$ (capitolo~\ref{cap:dp}). Se pensi che un problema si risolva con la DP ma non trovi la ricorrenza,
+\hly{costruisci il DAG}: nodi = stati, archi = scelte, pesi = guadagni o costi. ``La maggior parte delle volte funziona.''
+\end{idea}
+\begin{trappola}
+Non sempre conviene: per i problemi classici (LCS, knapsack) la ricorrenza diretta è più comoda. E spesso servono \hlb{una sorgente finta} (e una destinazione finta) per avere un solo punto di partenza e di arrivo.
+\end{trappola}
+
+\parte{Rod cutting come cammino più lungo}
+Nodi $0,1,\dots,n$ = punti della sbarra; \hlb{arco $i\to j$ per ogni $j>i$ con peso $p_{j-i}$} (vendo un pezzo lungo $j-i$). \hlb{Cammini $0\to n$ $\leftrightarrow$ modi di tagliare}; ricavo = somma dei pesi: \hlb{cammino più lungo}.
+$n(n+1)/2$ archi: $\Theta(n^2)$, la stessa DP del capitolo~\ref{cap:dp} vista come grafo. ``Serve implementare qualcosa? No.''
+
+\section{Facebook Robber}
+\begin{definizione}[Il problema]
+Case in fila, la casa $i$ contiene $r_i\ge0$ euro: \hlb{massimo bottino senza mai rapinare due case adiacenti}. Esempio: $[2,7,9,3,1,5,8]$, risposta $20=2+9+1+8$.
+\end{definizione}
+\parte{Il DAG}
+Un nodo per casa, \hlb{arco $i\to j$ se $j\ge i+2$}. \hlb{Sul\-l'arco il valore della casa in cui si arriva}; allora la prima casa del cammino non sarebbe contata: \hlb{sorgente finta} collegata a tutte le case
+(con il valore della casa), \hlb{destinazione finta} raggiungibile da tutte con peso 0. Cammino più lungo: \hlp{$\Theta(n^2)$ archi}.
+\begin{idea}[Togliere archi senza guardarli]
+Il costo è il numero di archi: per migliorare, \hlb{toglili}. \hlb{Un arco $i\to k$ con $k\ge i+4$ è dominato dal cammino ammesso $i\to i+2\to k$}: stesso peso finale $r_k$, più $r_{i+2}\ge0$ in mezzo.
+Restano gli archi verso $i+2$ e $i+3$: \hlg{$\approx2n$ archi, $\Theta(n)$}. ``Da quadratico a lineare con una sola osservazione.''
+\end{idea}
+La ricorrenza che il DAG nasconde: \hlb{$R(i)=\max(R(i-1),\,R(i-2)+r_i)$}, spazio $O(1)$.
+\codice{dp_dag}{robber}
+\begin{trappola}
+La potatura usa \hlp{pesi non negativi}: con valori negativi un arco lungo può battere la deviazione (domanda di uno studente; per il problema basta non rapinare mai una casa negativa).
+\end{trappola}
+
+\section{Snakes and Ladders e Minimum Cost Path}
+\parte{Snakes and Ladders (esercizio)}
+Caselle $1..30$, dado $1..6$, scale (su) e serpenti (giù): \hlb{minimo numero di lanci} da 1 a 30. Un nodo per casella, 6 archi (uno per faccia), e chi arriva su una scala o un serpente finisce direttamente in fondo.
+\hlp{I serpenti creano cicli}: il prof dice di supporre che non ce ne siano; ma \hlb{tutti gli archi costano 1, quindi basta una BFS}. Sulla tabella della slide: \textbf{3 lanci} ($1\to3\uparrow22\to26\to30$).
+\codice{dp_dag}{snakes}
+\parte{Minimum Cost Path}
+Matrice $A$; cammino di costo minimo dall'angolo in alto a sinistra a quello in basso a destra, \hlb{solo giù o destra}. DAG: una cella = un nodo, archi verso destra e verso il basso, sorgente finta.
+Come ricorrenza: \hlb{$M(i,j)=A[i][j]+\min(M(i-1,j),M(i,j-1))$}, $\Theta(nm)$. Slide: $A=\bigl[\begin{smallmatrix}1&2&6&9\\0&0&3&1\\1&7&7&2\end{smallmatrix}\bigr]$, costo minimo \textbf{7}.
+\codice{dp_dag}{mincost}
+
+\section{Longest Common Subsequence (LCS)}
+\begin{definizione}[Il problema]
+Una \hlb{sottostringa} è fatta di simboli consecutivi; una \hlb{sottosequenza} è una selezione \emph{ordinata}, non necessariamente consecutiva.
+Date $S_1$ ($n$) e $S_2$ ($m$), \hlb{la lunghezza di una loro sottosequenza comune più lunga}. Esempio: \texttt{ABCBDAB}, \texttt{BDCABA}: 4 (\texttt{BCBA}, \texttt{BDAB}, \ldots).
+\end{definizione}
+\parte{I sottoproblemi: i prefissi}
+\hlp{Tutte le coppie di sottostringhe sono troppe} (quadratiche per ognuna). \hlb{$\textsf{LCS}(i,j)$ = LCS di $S_1[1..i]$ e $S_2[1..j]$}: \hly{``in questi problemi di solito si fissa un prefisso''}.
+\begin{idea}[Guarda gli ultimi due simboli]
+\[
+\textsf{LCS}[i,j]=\begin{cases}0 & i=0 \text{ o } j=0\\ 1+\textsf{LCS}[i-1,j-1] & S_1[i]=S_2[j]\\ \max(\textsf{LCS}[i,j-1],\textsf{LCS}[i-1,j]) & \text{altrimenti}\end{cases}
+\]
+\end{idea}
+\parte{Perché funziona}
+\begin{enumerate}[nosep]
+\item \textbf{Match}: perché non il massimo con $\textsf{LCS}(i-1,j)$, $\textsf{LCS}(i,j-1)$? \hlb{Togliendo un simbolo, il meglio che puoi sperare è che l'altro ultimo simbolo trovi un match più indietro}: tanto vale prenderlo subito, $1+$ i due prefissi più corti.
+\item \textbf{Niente match}: almeno uno dei due ultimi simboli non è nella LCS, quindi si toglie l'uno o l'altro e si prende il meglio.
+\item \hlp{Sul match la diagonale, non ``sinistra $+1$''}: con una riga di sole A lo stesso simbolo verrebbe usato più volte.
+\end{enumerate}
+\begin{costo}
+Tabella $(n+1)\times(m+1)$ riempita \hlb{per righe}: \hlb{$\Theta(nm)$ tempo e spazio}. Ogni casella usa la stessa riga (a sinistra) e la riga precedente: \hlg{per la sola lunghezza bastano due righe, $O(m)$ spazio}.
+\end{costo}
+\begin{center}\small
+\begin{tabular}{c|ccccccc}
+ & $\emptyset$ & B & D & C & A & B & A\\\hline
+$\emptyset$ & 0&0&0&0&0&0&0\\ A & 0&0&0&0&1&1&1\\ B & 0&1&1&1&1&2&2\\ C & 0&1&1&2&2&2&2\\
+B & 0&1&1&2&2&3&3\\ D & 0&1&2&2&2&3&3\\ A & 0&1&2&2&3&3&4\\ B & 0&1&2&2&3&4&\textbf{4}\\
+\end{tabular}
+\end{center}
+La risposta è l'ultima casella (in altri problemi: il massimo della tabella, dell'ultima riga o colonna). \hlb{Ricostruzione}: si salvano le ``frecce'' e si torna indietro dall'ultima casella; con i pareggi si ottengono LCS diverse.
+\codice{dp_dag}{lcs}
+
+\section{Domande d'orale}
+\begin{domanda}Come si trasforma una DP in un cammino su un DAG? Fallo per il rod cutting.\end{domanda}
+\begin{domanda}Facebook Robber: il DAG, perché servono la sorgente e la destinazione finte, e come si passa da $\Theta(n^2)$ a $\Theta(n)$.\end{domanda}
+\begin{domanda}Snakes and Ladders: perché non è un DAG e come si risolve lo stesso?\end{domanda}
+\begin{domanda}LCS: sottoproblemi, ricorrenza, perché sul match non serve il massimo con gli altri due casi, costo, ricostruzione.\end{domanda}
+
+\section{Risposte}
+\begin{enumerate}[label=\textbf{D22.\arabic*},leftmargin=3.2em,itemsep=3pt]
+\item Nodi = stati (sottoproblemi), archi = scelte con il loro guadagno; la soluzione è un cammino. Rod cutting: nodi $0..n$, arco $i\to j$ con peso $p_{j-i}$, cammino più lungo $0\to n$.
+\item Nodi = case, archi $i\to j$ ($j\ge i+2$) con il valore della casa d'arrivo; la sorgente finta fa contare anche la prima casa e dà un'unica partenza. Gli archi lunghi ($k\ge i+4$) sono dominati da $i\to i+2\to k$ perché i valori sono $\ge0$: restano $2n$ archi.
+\item I serpenti tornano indietro e creano cicli. Ma ogni lancio costa 1: il cammino minimo in un grafo con archi di costo unitario è una BFS.
+\item Prefissi; $1+\textsf{LCS}(i-1,j-1)$ sul match, altrimenti il massimo tra togliere l'uno o l'altro ultimo simbolo; prendere subito il match non è mai peggio; $\Theta(nm)$; si torna indietro con le frecce.
+\end{enumerate}
+
+\section{Esercizi}
+\textbf{L19 E81, E82} --- rod cutting come DAG e Facebook Robber. \textbf{L20 E83} --- Snakes and Ladders. \textbf{E84} --- Minimum Cost Path con il cammino. \textbf{E85} --- LCS con la sottosequenza. \textbf{E86} --- LCS in due righe.

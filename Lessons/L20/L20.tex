@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,xcolor,listings,booktabs,enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{2B6CB0}
+\definecolor{warn}{HTML}{C53030}
+\newtcolorbox{keybox}[1][]{colback=accent!5,colframe=accent,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{warnbox}{colback=warn!5,colframe=warn,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+
+\lstdefinelanguage{Rust}{
+  keywords={fn,let,mut,if,else,for,in,while,return,use,pub,struct,impl,loop,break,Some,None,as,match,const,Self,self},
+  morekeywords=[2]{usize,i32,i64,u64,f64,bool,Vec,VecDeque,BTreeSet,BTreeMap,BinaryHeap,HashMap,Option,str},
+  sensitive=true, morecomment=[l]{//}, morestring=[b]"}
+\lstset{language=Rust,basicstyle=\ttfamily,keywordstyle=\color{accent}\bfseries,
+  keywordstyle=[2]\color{teal},commentstyle=\color{gray}\itshape,stringstyle=\color{warn},
+  frame=single,rulecolor=\color{gray!40},backgroundcolor=\color{gray!4},
+  numbers=left,numberstyle=\tiny\color{gray},xleftmargin=1.5em,breaklines=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false}
+\lstdefinestyle{py}{language=Python,keywordstyle=\color{accent}\bfseries,morekeywords={True,False,None}}
+
+\theoremstyle{definition}\newtheorem*{definition}{Definition}
+
+\usepackage{soul}
+\definecolor{hlY}{HTML}{FFF3A0}\definecolor{hlG}{HTML}{C8F2C2}\definecolor{hlP}{HTML}{E6D2F7}\definecolor{hlB}{HTML}{CFE3FF}
+\newcommand{\hly}[1]{{\sethlcolor{hlY}\hl{#1}}}
+\newcommand{\hlg}[1]{{\sethlcolor{hlG}\hl{#1}}}
+\newcommand{\hlp}[1]{{\sethlcolor{hlP}\hl{#1}}}
+\newcommand{\hlb}[1]{{\sethlcolor{hlB}\hl{#1}}}
+\newcommand{\img}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\fcolorbox{gray!50}{white}{\includegraphics[width=#1]{#2}}\\[-2pt]{\footnotesize\textcolor{gray}{#3}}\end{minipage}\end{center}}
+\newcommand{\extra}{\textsuperscript{\textcolor{warn}{[extra]}}}
+\newcommand{\board}[3]{\img{#1}{board/#2}{Board, #3 (recording \texttt{L\_20.MP4})}}
+
+\title{\textbf{CPC --- Lecture 20}\\[2pt]\large \textbf{Dynamic programming} (2): recap $\cdot$ \textbf{DAGs as a method}: rod cutting as a longest path, Facebook Robber ($\Theta(n^2)\to\Theta(n)$ by pruning edges), Snakes and Ladders, Minimum Cost Path $\cdot$ \textbf{Longest Common Subsequence}}
+\author{Competitive Programming and Contests --- Wednesday 02/12/2026 (recording \texttt{L\_20.MP4}, 95 min)}
+\date{}
+
+\begin{document}\sloppy
+\maketitle
+\vspace{-1.5em}
+\begin{keybox}
+\textbf{Sources.} Recording \texttt{L\_20.MP4} (file metadata: recorded \textbf{02/12/2026}; 95 min, complete) and its automatic transcript \texttt{L20\_transcript.txt} (not revised);
+the prof's board, written on his slide deck (\texttt{board/l20\_*.jpg}); \textbf{the blank deck itself}, \texttt{dp\_template.pdf} (38 slides, the whole DP part of the course: used here for the exact examples);
+\textbf{your notes} \texttt{notes.md}, taken in class (checked against the recording: \S\ref{sec:yournotes}). \hlp{Still no notes of the prof on DP on the blog.} Everything marked \extra{} is mine.
+
+\smallskip
+\noindent Code: \texttt{Lessons/L20/src} (\texttt{cargo test -p l20}): \texttt{rod\_dag}, \texttt{robber} (complete and pruned DAG, recurrence), \texttt{snakes}, \texttt{min\_cost\_path}, \texttt{lcs} (table, reconstruction, two rows), \texttt{dag}.
+Exercises: \texttt{Lessons/L20/practice}, E83--E86 (rod cutting as a DAG and Facebook Robber are E81--E82 in \texttt{Lessons/L19/practice}).
+
+\smallskip
+\noindent\textbf{Highlights:} \hly{general / to remember} \quad \hlg{good: works, efficient, correct} \quad \hlp{bad: pitfalls, wrong ideas, costs} \quad \hlb{definitions and key results}
+\end{keybox}
+
+\begin{keybox}[colback=gray!4,colframe=gray!60]
+\textbf{Where we are.} L19 (30/11) introduced DP and left two problems: rod cutting as a DAG and Facebook Robber. This lecture: a long recap (0--26 min), \hlb{the two problems solved} (26--54),
+Snakes and Ladders (given as an exercise, 54--57), Minimum Cost Path (57--61), and the first ``super classic'' problem, \hlb{LCS} (62--94). Next: knapsack and variants (L21), then LIS, then greedy.
+\end{keybox}
+
+\tableofcontents
+
+%==========================================================
+\section{Recap of L19 (0:00--26:00)}
+%==========================================================
+\begin{itemize}[nosep]
+\item \hlb{DP = divide and conquer where the sub-problems repeat}: base case(s), a recursive step that solves two or more sub-problems, a way to combine them (for Fibonacci, the sum).
+      \hlp{Fibonacci by recursion makes ``very small progress''} ($n\to n-1, n-2$): a huge tree in which $F_{n-2}$ appears twice, $F_{n-3}$ three times, \ldots; merge sort halves the size, so it is fine.
+\item \hlb{Store each answer once}: only the left chain $n\to0$ remains, plus a leaf on the right of each node: $\Theta(n)$. \hly{Table}: an array if the sub-problems are numbered $1..n$, a 2D/3D matrix if they have two/three indices, \hlb{a hash table on the identifiers otherwise}.
+\item \hly{The name} (11:00): Bellman invented the technique while working for the US military, which was not interested in ``algorithmic stuff'', so he picked a name that sounded like planning (``programming'' = deciding what to do) in a dynamic scenario:
+      ``\hlp{there is no dynamicity and it's not programming at all}''. \extra{} (Bellman was at the RAND Corporation, working for the US Air Force, in the 1950s.)
+\item \hlb{Top-down} (memoization: start from $n$, go down to the base cases, fill forward) vs \hlb{bottom-up} (fill the table from the base cases, no recursion): \hly{``most of the time it's better to go directly with bottom-up''}.
+\item \hlb{The method}: understand the problem; \hlb{fix the sub-problems}; \hlb{find how to combine their answers}, assuming recursion solves them ``magically''; that is the recurrence; then the table (array: left to right; matrix: row by row from the top-left corner).
+\item Rod cutting: $R(0)=0$, $R(n)=\max_{\ell}\bigl(R(n-\ell)+p_\ell\bigr)$, ``remove the last piece of any possible length and assume you know the optimal solution for the rest''; $\Theta(n^2)$.
+      \hlp{The slide still writes \mbox{$\ell\in[0,\dots,n]$}} (and so do your notes): $\ell$ starts from 1.
+\end{itemize}
+
+%==========================================================
+\section{DAGs as a method (26:00--34:30)}
+%==========================================================
+\begin{keybox}
+\hlb{Most (``actually all'') DP solutions can be translated into a shortest or longest path on a particular DAG}, computed in \hlb{\mbox{$\Theta(|V|+|E|)$}} (Dijkstra without heap, nodes in topological order).
+\hly{``If you believe some problem can be solved with DP but you don't know how, give a chance to this approach''}; \hly{``in your checklist you must have this transformation''}. The first time it is not obvious; ``most of the time you succeed''.
+\end{keybox}
+
+\subsection{Rod cutting as a DAG (the homework of L19)}
+\begin{itemize}[nosep]
+\item \hlb{A node for each position along the rod}, $0,1,\dots,n$ (``the beginning, after one meter, after two meters, \ldots'').
+\item \hlb{An edge \mbox{$i\to j$} for every \mbox{$j>i$}}: a complete DAG. \hlb{An edge is a cut}: from position $i$ you sell a piece of length $j-i$. \hlb{Weight \mbox{$p_{j-i}$}} (e.g.\ $2\to4$ weighs $p_2$).
+\item \hlb{Paths \mbox{$0\to n$} \mbox{$\leftrightarrow$} ways to cut the rod} (one-to-one); the sum of the weights is the revenue. Maximization $\Rightarrow$ \hlb{longest path}. (``If somebody asks the worst way to cut, take the shortest path.'')
+\item \hly{``Do you need to implement something? No''}: the longest-path code already exists. \extra{} Edges: $n(n+1)/2$, so $\Theta(n^2)$: the same computation as the DP of L19, seen as a graph (\texttt{l20::rod\_dag}, checked against $R=[0,1,5,8,10,13,17,18,22]$).
+\end{itemize}
+\board{0.58\textwidth}{l20_rod_dag.jpg}{35:00: $n=4$, all the edges $i\to j$, weights $p_{j-i}$ (e.g.\ $p_{3-0}$, $p_{4-2}$): longest path}
+
+%==========================================================
+\section{Facebook Robber (35:30--54:20)}
+%==========================================================
+\begin{definition}[Facebook Robber]
+Houses in a row, house $i$ holds $r_i\ge0$ euros. \hlb{Rob as much as possible, but never two adjacent houses.} Example: $r=[2,7,9,3,1,5,8]$. (``Given for many years at Facebook code interviews''; a friend of the prof got it.)
+\end{definition}
+\noindent The order of the robberies does not matter: \hly{you choose a subset of houses with no two consecutive}.
+
+\subsection{The DAG}
+\begin{itemize}[nosep]
+\item \hlb{A node per house}; \hlb{an edge \mbox{$i\to j$} for every \mbox{$j\ge i+2$}} (consecutive houses cannot be on the same path).
+\item \textbf{Weights}: the edge $2\to4$ could carry 7 or 3. \hlb{Put on the edge the revenue of the house you reach.} \hlp{But then the first house of the path is not counted}, and ``I don't know where to start from''.
+\item \hlb{Fake source}: connected to every house, with the value of the house as weight; ``all my paths must start from here''. \hlb{Fake destination}: reachable from every house with weight 0 --- optional, but then the answer is ``the longest path from the source to the destination''.
+      \hly{``A fake source or a fake destination is useful in so many problems that it's better to think of it as a given approach.''} (A student proposed splitting each node in two: possible, but this is simpler.)
+\item \hlb{Longest path from source to destination}: \hlp{\mbox{$\Theta(n^2)$} edges, \mbox{$\Theta(n^2)$} time}.
+\end{itemize}
+\board{0.60\textwidth}{l20_robber_dag.jpg}{49:40: fake source (left), the edges labelled with the value of the house reached, fake destination with 0; $\Theta(n^2)$ time}
+
+\subsection{Improving it: prune edges without looking at them}
+\hly{``The running time is proportional to the number of edges. To improve it: decrease the number of edges.''}
+\begin{itemize}[nosep]
+\item A student: \hlb{from each house keep only the edges to \mbox{$i+2$} and \mbox{$i+3$}}.
+\item Why: \hlb{an edge \mbox{$i\to k$} with \mbox{$k\ge i+4$} is dominated by the valid path \mbox{$i\to i+2\to k$}}: same final weight $r_k$, plus $r_{i+2}$ in the middle, and \hlb{the revenues are positive}: the longer path is at least as good.
+\item \hlg{\mbox{$\approx2n$} edges: \mbox{$\Theta(n)$} time.} \hly{``We moved from quadratic to linear just by this observation.''} \hly{``I'm much better at reasoning about DAGs than about recurrences; in particular it's easier to find properties of the edges and decide which ones to remove.''}
+\item A student asked about \hlp{negative weights}: then a long edge may be better than the detour, and the prof was not sure what to do (``we have to think about this''). \extra{} Here money is $\ge0$; with negative values a house is simply never robbed.
+\end{itemize}
+\board{0.50\textwidth}{l20_robber_pruned.jpg}{54:20: the red edge is dominated by the blue path through $i+2$: cut it; $\Theta(n)$ time}
+\noindent\extra{} The recurrence the DAG hides: $R(i)=\max\bigl(R(i-1),\,R(i-2)+r_i\bigr)$ (skip house $i$, or rob it and not $i-1$), $O(1)$ space. On the example: \hlb{20} $=2+9+1+8$. (\texttt{l20::robber}, all three versions against brute force.)
+
+%==========================================================
+\section{Snakes and Ladders (54:40--57:40, exercise)}
+%==========================================================
+\begin{definition}[Snakes and Ladders]
+A board of squares $1..30$ and a die $1..6$. \hlb{A ladder moves you up, a snake down.} \hlb{Minimum number of throws to go from square 1 to square 30}, assuming you always get the number you want.
+\end{definition}
+\board{0.55\textwidth}{l20_snakes.jpg}{57:20: the board of the slide (green: ladders, red: snakes)}
+\noindent \hlb{Given as an exercise} (``let's move on and I give you this as an exercise''), as a ``variant of the shortest path on a DAG''. To a student: \hly{``you have to do something about cycles, \ldots{} assume there is no cycle''}.
+
+\noindent\extra{} Reading the drawing: ladders $3\to22$, $5\to8$, $11\to26$, $20\to29$; snakes $27\to1$, $21\to9$, $17\to4$, $19\to7$ (it is the classic board of this example).
+\hlp{The snakes go back, so the graph of throws has cycles}: not a DAG. \hlb{But all edges cost 1 (one throw): a BFS gives the shortest path}, $\Theta(6n)$. Answer: \hlb{3 throws} ($1\xrightarrow{2}3\to22\xrightarrow{4}26\xrightarrow{4}30$). $\to$ E83.
+
+%==========================================================
+\section{Minimum Cost Path (57:40--61:30)}
+%==========================================================
+\begin{definition}[Minimum Cost Path]
+A matrix $A$ ($n\times m$) of integers: \hlb{a path of minimum cost from the top-left to the bottom-right corner, moving only down or right}.
+\end{definition}
+\noindent ``A problem which becomes super easy once you know how to transform it into a DAG'': \hlb{each cell is a node}, \hlb{edges for the two possible moves} (right, down), weight = cost of the cell reached,
+\hlb{a fake source before the first cell}; shortest path from the fake source to the last cell. ``Nothing more.''
+\board{0.62\textwidth}{l20_min_cost_path.jpg}{61:00: the matrix of the slide with the fake source (top left) and the first edges}
+\noindent\extra{} (Not computed in class.) The same as a recurrence: $M(i,j)=A[i][j]+\min\bigl(M(i-1,j),M(i,j-1)\bigr)$, first row and column with a single way in, $\Theta(nm)$. On $A=\bigl[\begin{smallmatrix}1&2&6&9\\0&0&3&1\\1&7&7&2\end{smallmatrix}\bigr]$:
+$M=\bigl[\begin{smallmatrix}1&3&9&18\\1&1&4&5\\2&8&11&7\end{smallmatrix}\bigr]$, \hlb{minimum cost 7}: $1\downarrow0\to0\to3\to1\downarrow2$. $\to$ E84.
+
+\smallskip
+\noindent\hly{``If you know that DP is easier with DAGs, well, try it. Either to find a first solution, or to find a better solution, like in the Meta puzzle.''}
+
+%==========================================================
+\section{Longest Common Subsequence (62:00--94:10)}
+%==========================================================
+``Now classic problems, \hly{super classic ones, worth knowing}.''
+\begin{definition}[LCS]
+A \hlb{substring} is made of consecutive symbols (a subarray of a string); a \hlb{subsequence} is an \hlb{ordered selection} of the symbols, not necessarily consecutive.
+Given $S_1$ ($|S_1|=n$) and $S_2$ ($|S_2|=m$), find \hlb{the length of a longest common subsequence} (``a'' longest: there may be many, so we ask for the length).
+\end{definition}
+\noindent Example: $S_1=\texttt{ABCBDAB}$, $S_2=\texttt{BDCABA}$: \texttt{BC} is a common subsequence; \hlb{\mbox{$|\textsf{LCS}|=4$}} (e.g.\ \texttt{BCBA}, \texttt{BDAB}, \texttt{BCAB}).
+\begin{itemize}[nosep]
+\item \hly{``Also this problem can be solved with a longest path on a DAG, because all of them can; but here it's not convenient, and there exist ad hoc solutions. The solutions are more or less always the same: it's a matter of doing exercises.''}
+\item Expected time: \hlb{\mbox{$\Theta(nm)$}}, which suggests \hlb{a table with \mbox{$n$} rows and \mbox{$m$} columns}.
+\end{itemize}
+
+\subsection{Sub-problems: prefixes}
+\hlp{All pairs of substrings: too many} (quadratic for each of the two). \hly{``Usually in this kind of problem we fix a prefix''}: \hlb{\mbox{$\textsf{LCS}(i,j)=$} length of the LCS of \mbox{$S_1[1..i]$} and \mbox{$S_2[1..j]$}}.
+\hly{The DP rule}: you may assume you already have the answer for \emph{every} pair of prefixes except the one you are computing (shorter on one side and any on the other).
+
+\subsection{Combine: the last two symbols $c_1=S_1[i]$, $c_2=S_2[j]$}
+\begin{itemize}[nosep]
+\item \textbf{Case \#1, \mbox{$c_1=c_2$}} (a match): \hlb{\mbox{$\textsf{LCS}(i,j)=1+\textsf{LCS}(i-1,j-1)$}}. ``If you have a match, it doesn't matter what the other sub-problems achieve: take it.''
+      \textbf{Why not the max with $\textsf{LCS}(i-1,j)$ and $\textsf{LCS}(i,j-1)$?} \hlb{The best you can hope for after removing one symbol is a match of the other last symbol somewhere before: then it's better to take the match immediately}, $1+$ the two shorter prefixes.
+\item \textbf{Case \#2, \mbox{$c_1\ne c_2$}}: one of the two last symbols is not in the LCS: \hlb{\mbox{$\textsf{LCS}(i,j)=\max\bigl(\textsf{LCS}(i-1,j),\textsf{LCS}(i,j-1)\bigr)$}}.
+      (A student first proposed $\textsf{LCS}(i-1,j-1)$: \hlp{it loses the cases where one of the two symbols matches earlier}.)
+\end{itemize}
+\board{0.55\textwidth}{l20_lcs_combine.jpg}{79:00: case \#1 (match) and case \#2 (no match, max of the two)}
+\begin{keybox}
+\[
+\textsf{LCS}[i,j]=\begin{cases}0 & \text{if } i=0 \text{ or } j=0\\ 1+\textsf{LCS}[i-1,j-1] & \text{if } S_1[i]=S_2[j]\\ \max\bigl(\textsf{LCS}[i,j-1],\ \textsf{LCS}[i-1,j]\bigr) & \text{otherwise}\end{cases}
+\]
+\hlb{Base case: one of the two prefixes is empty.} Brackets instead of parentheses: fill the matrix \hlb{row by row from the top-left}. \hlg{Time \mbox{$\Theta(nm)$}, space \mbox{$\Theta(nm)$}.}
+\end{keybox}
+
+\subsection{The table (82:00--94:00)}
+\begin{center}\small
+\begin{tabular}{c|ccccccc}
+ & $\emptyset$ & B & D & C & A & B & A\\\hline
+$\emptyset$ & 0&0&0&0&0&0&0\\
+A & 0&0&0&0&1&1&1\\
+B & 0&1&1&1&1&2&2\\
+C & 0&1&1&2&2&2&2\\
+B & 0&1&1&2&2&3&3\\
+D & 0&1&2&2&2&3&3\\
+A & 0&1&2&2&3&3&4\\
+B & 0&1&2&2&3&4&\textbf{4}\\
+\end{tabular}
+\end{center}
+\board{0.50\textwidth}{l20_lcs_table.jpg}{94:00: the table filled with the arrows (where each value comes from)}
+\begin{itemize}[nosep]
+\item \hlb{On a match take the diagonal}, and \hlp{not ``left \mbox{$+1$}'' or ``up \mbox{$+1$}''}: \hlp{with a row of all A's you would match the same symbol more than once} (84:00).
+\item Sometimes up/left gives the same value as the match (85:30): one of the cases excluded by the argument above; ``only one line here is removing solutions''.
+\item Each entry needs \hlb{a value from the same row (before) or from the previous row}: smaller indices in at least one direction, i.e.\ sub-problems.
+\item \hlp{Don't stop at the first match}: a later B in the row gives a bigger value (89:00): ``at the end of the row you have bigger numbers''.
+\item \hlb{The answer is the last entry} (the two longest prefixes). \hly{In other problems the answer is the max of the whole table, or of the last row or column.}
+\item \hlb{Reconstruction}: \hly{label the decisions with arrows}, then \hlb{walk back from the answer}; ties = different optimal solutions. On the board: \texttt{BDAB}, and another one (the prof hesitated: ``I don't remember what I have said'').
+      \extra{} Going up on ties gives \texttt{BCBA} (\texttt{l20::lcs::one\_lcs}). Only the length needs \hlg{two rows: \mbox{$O(m)$} space} (E86).
+\end{itemize}
+
+%==========================================================
+\section{Your notes, checked against the recording}\label{sec:yournotes}
+%==========================================================
+\begin{keybox}[colback=gray!4,colframe=gray!60]
+\texttt{notes.md} matches the lecture (recap, rod cutting DAG, robber with fake source/destination and pruning to $2n$ edges, Snakes and Ladders, Minimum Cost Path, LCS with recurrence, table and $\Theta(nm)$). Two details:
+the rod-cutting recurrence with $\ell\in[0..n]$ copies the slip of the slide (it is $\ell\ge1$); in the robber, ``if I can reach $k$ from $i$ passing by $j$ then it is surely better than going directly from $i$ to \emph{$j$}'': it should be ``directly from $i$ to $k$''.
+The LCS of your notes ends there; the knapsack is in \texttt{Lessons/L21/notes.md} (L21).
+\end{keybox}
+
+%==========================================================
+\section{Exercises}
+%==========================================================
+\begin{keybox}
+\textbf{Course page (checked 08/12/2026): no row after 18/11/2026}, no DP notes, no DP exercises.
+
+\smallskip
+\textbf{Spoken today}: Snakes and Ladders, given as an exercise (E83). The two problems of L19 were solved in class (E81, E82 in \texttt{Lessons/L19/practice}).
+
+\smallskip
+\textbf{Still open, from earlier rows of this year's table}: \textbf{Powerful Array} (CF 86D), mandatory, row of \textbf{16/11/2026}; \textbf{Nested Segments with segment trees}, mandatory, row of \textbf{26/10/2026};
+\textbf{Nested Segments} (CF 652D), mandatory, row of \textbf{21/10/2026}; \textbf{Update the Array} (SPOJ UPDATEIT), mandatory, row of \textbf{19/10/2026}.
+
+\smallskip
+\textbf{Practice L20}: E83 Snakes and Ladders, E84 Minimum Cost Path with the path, E85 LCS with one subsequence, E86 LCS length in two rows.
+\end{keybox}
+
+%==========================================================
+\section{Next time}
+%==========================================================
+``Next lecture on Monday'': \hlb{0/1 knapsack, subset sum (a variant), fractional knapsack (``quite interesting''), a puzzle, and other classic problems including the longest increasing subsequence}.
+``If we finish dynamic programming soon enough, we will go on with greedy algorithms'' (Wednesday).
+
+\end{document}

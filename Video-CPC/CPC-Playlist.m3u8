@@ -1,0 +1,49 @@
+#EXTM3U
+#EXTINF:222,CPC · L11 · Fenwick tree
+CPC-L11-fenwick-tree.mp4
+#EXTINF:138,CPC · L12 · Applicazioni del Fenwick tree
+CPC-L12-applicazioni-del-fenwick-tree.mp4
+#EXTINF:93,CPC · L13 · Segment tree
+CPC-L13-segment-tree.mp4
+#EXTINF:72,CPC · L14 · Strutture nei nodi e triplette
+CPC-L14-strutture-nei-nodi-e-triplette.mp4
+#EXTINF:67,CPC · L15 · Lazy propagation
+CPC-L15-lazy-propagation.mp4
+#EXTINF:64,CPC · L16 · Segment tree persistente
+CPC-L16-segment-tree-persistente.mp4
+#EXTINF:66,CPC · L17 · Mo's algorithm
+CPC-L17-mo-s-algorithm.mp4
+#EXTINF:81,CPC · L18 · RMQ statico
+CPC-L18-rmq-statico.mp4
+#EXTINF:103,CPC · L19 · RMQ costante e spazio lineare
+CPC-L19-rmq-costante-e-spazio-lineare.mp4
+#EXTINF:66,CPC · L20 · RMQ come mattoncino
+CPC-L20-rmq-come-mattoncino.mp4
+#EXTINF:95,CPC · L21 · Programmazione dinamica
+CPC-L21-programmazione-dinamica.mp4
+#EXTINF:66,CPC · L01 · Primi problemi su array
+CPC-L01-primi-problemi-su-array.mp4
+#EXTINF:69,CPC · L02 · Sliding window maxima
+CPC-L02-sliding-window-maxima.mp4
+#EXTINF:42,CPC · L03 · Trapping rain water
+CPC-L03-trapping-rain-water.mp4
+#EXTINF:53,CPC · L04 · Elemento duplicato e Floyd
+CPC-L04-elemento-duplicato-e-floyd.mp4
+#EXTINF:69,CPC · L05 · Maggioranza e heavy hitters
+CPC-L05-maggioranza-e-heavy-hitters.mp4
+#EXTINF:71,CPC · L06 · Binary search for the answer
+CPC-L06-binary-search-for-the-answer.mp4
+#EXTINF:64,CPC · L07 · Two pointers
+CPC-L07-two-pointers.mp4
+#EXTINF:65,CPC · L08 · Sweep line
+CPC-L08-sweep-line.mp4
+#EXTINF:70,CPC · L09 · Frogs and Mosquitoes
+CPC-L09-frogs-and-mosquitoes.mp4
+#EXTINF:73,CPC · L10 · Prefix sums e differenze
+CPC-L10-prefix-sums-e-differenze.mp4
+#EXTINF:97,CPC · Rust · Rust per CPC
+CPC-Rust-rust-per-cpc.mp4
+#EXTINF:75,CPC · L99 · I puzzle della dispensa
+CPC-L99-i-puzzle-della-dispensa.mp4
+#EXTINF:46,CPC · L00 · Come usare la dispensa
+CPC-L00-come-usare-la-dispensa.mp4
